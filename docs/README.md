@@ -7,6 +7,7 @@
 | [Основы LLM](fundamentals/llm-core.md) | Токены, контекст, инференс, сжатие и локальный запуск | Базовое руководство без текущих модельных рейтингов |
 | [Агенты и стоимость](agent-engineering/harnesses-and-costs.md) | Харнесы, стоимость задачи, локальные модели и безопасность | Практические принципы без тарифных таблиц |
 | [Рабочий цикл агента](agent-engineering/workflow.md) | Постановка задач, контекст, проверка и отчёт | Практическое руководство |
+| [Проектирование custom skills](agent-engineering/skills-design.md) | Контракты, context budget, маршрутизация, eval и поддержка | Практическое руководство |
 | [Оценка агентов](agent-engineering/evaluation.md) | Свои задачи, метрики качества/цены/времени | Методика без привязки к одному вендору |
 | [Оптимизация OpenCode](opencode/token-optimization-plan.md) | Измерение, инструкции, compaction, skills и MCP | План; конфигурацию сверять с актуальной документацией |
 | [Skills и агенты OpenCode](opencode/skills-and-agents.md) | Форматы, обнаружение, роли и проверка skills | Сверено с OpenCode V2 на 24.11.2026 |
@@ -20,6 +21,7 @@
 | [Оценка AI-систем](ai-engineering/evaluation.md) | Offline/online eval, метрики, judges, safety testing и release gates | Практическая процедура |
 | [Управление AI-рисками](ai-engineering/risk-management.md) | Threat modeling, controls, eval gates, инциденты и governance | Практическая процедура; не юридическая рекомендация |
 | [Privacy и AI-инциденты](ai-engineering/privacy-and-incidents.md) | Data flows, logs, retention, containment, escalation и postmortem | Практическая памятка; сверяйте локальные требования |
+| [InfoSec и legal readiness](ai-engineering/infosec-and-legal.md) | Security controls, provider/contract review и checklist для юриста | Не является аудитом или юридическим заключением |
 | [Постановка задачи и выбор модели](ai-engineering/problem-framing-and-model-choice.md) | Baseline, критерии, hosted/local, архитектурный выбор и pilot | Практическая процедура без рейтингов |
 | [Prompting и context engineering](ai-engineering/prompting-and-context.md) | Контракт задачи, контекст, структурированный вывод, тесты и token-оптимизация | Практическая процедура |
 | [Стоимость и эффективность AI](ai-engineering/cost-and-efficiency.md) | Полная стоимость, baseline, ресурсы, бюджеты и измеряемая оптимизация | Практическая процедура без тарифных таблиц |

@@ -13,10 +13,10 @@
 | Prompting и orchestration | Инструкции, structured output, tools, агенты, retries, state, контекст и prompt injection | [Prompting и контекст](prompting-and-context.md), [agents и orchestration](agents-and-orchestration.md) |
 | Поиск и grounding | Embeddings, retrieval, RAG, индексация, обновление источников, цитирование и оценка groundedness | [RAG и retrieval-системы](rag-systems.md) |
 | Оценка | Offline/online evals, тестовые наборы, метрики, качество, latency, стоимость, сравнение и human review | [Оценка AI-систем](evaluation.md); [coding agents](../agent-engineering/evaluation.md) |
-| Безопасность и доверие | Threat modeling, доступы, инъекции, утечки, вредоносный вывод, red teaming и incident response | [Управление рисками AI-систем](risk-management.md), [privacy и инциденты](privacy-and-incidents.md) |
+| Безопасность и доверие | Threat modeling, доступы, инъекции, утечки, вредоносный вывод, red teaming и incident response | [Управление рисками](risk-management.md), [privacy и инциденты](privacy-and-incidents.md), [InfoSec и legal readiness](infosec-and-legal.md) |
 | Интеграция и deployment | API, model serving, batching, streaming, fallbacks, versioning, rollout и rollback | [Serving и эксплуатация](serving-and-operations.md) |
 | Эксплуатация | Мониторинг качества, drift, latency, ошибки, стоимость, feedback loops и обновление моделей/индексов | [Serving и эксплуатация](serving-and-operations.md) |
-| Управление | Документация, audit trail, ответственность, политики, соответствие требованиям и жизненный цикл | [Управление рисками AI-систем](risk-management.md), [privacy и инциденты](privacy-and-incidents.md); [качество материалов](../QUALITY.md) |
+| Управление | Документация, audit trail, ответственность, политики, соответствие требованиям и жизненный цикл | [Управление рисками](risk-management.md), [privacy и инциденты](privacy-and-incidents.md), [InfoSec и legal readiness](infosec-and-legal.md); [качество материалов](../QUALITY.md) |
 | Эффективность | Контекст, токены, вычисления, cache, hardware, маршрутизация и оптимизация полной стоимости | [Стоимость и эффективность](cost-and-efficiency.md); [план оптимизации OpenCode](../opencode/token-optimization-plan.md) |
 
 ## Принципы

@@ -17,12 +17,16 @@
 ├── opencode.jsonc
 ├── agents/
 │   ├── fact-checker.md
-│   └── knowledge-reviewer.md
+│   ├── knowledge-reviewer.md
+│   └── code-reviewer.md
 └── skills/
     ├── fact-verification/SKILL.md
     ├── knowledge-curation/SKILL.md
     ├── agent-efficiency/SKILL.md
-    └── mcp-evaluation/SKILL.md
+    ├── mcp-evaluation/SKILL.md
+    ├── code-change/SKILL.md
+    ├── secure-review/SKILL.md
+    └── legal-intake/SKILL.md
 ```
 
 Skill ID задаётся путём каталога, например `.opencode/skills/fact-verification/SKILL.md` → `fact-verification`. У skill должны быть уникальный ID и ясное описание, чтобы агент мог выбрать его для подходящей задачи. Поддерживаемые поля frontmatter и их интерпретация зависят от OpenCode; поля переносимого формата могут не влиять на поведение конкретного клиента.
@@ -54,8 +58,12 @@ Skill ID задаётся путём каталога, например `.openco
 - `knowledge-curation` — размещение фактов без дублирования.
 - `agent-efficiency` — измерение полной стоимости задачи.
 - `mcp-evaluation` — оценка необходимости, безопасности и overhead MCP.
+- `code-change` — bounded workflow безопасного изменения кода.
+- `secure-review` — read-only анализ security-sensitive diff.
+- `legal-intake` — подготовка проверяемых вопросов юристу без юридических выводов.
 - `fact-checker` — subagent для проверки данных, без прав редактирования и shell.
 - `knowledge-reviewer` — subagent для проверки достоверности, актуальности и дублей.
+- `code-reviewer` — subagent для read-only review кода с запрещёнными edit и shell permissions.
 
 ## Актуализация
 
