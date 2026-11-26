@@ -28,8 +28,6 @@
 | [Predictive ML](ai-engineering/predictive-ml.md) | Target, feature leakage, split, метрики, batch/online deployment и drift | Практическое руководство для non-generative ML |
 | [Синхронизируемые источники](reference/README.md) | Allowlist и fingerprints первичных технических документов | Автоматически обновляются еженедельно; тексты не зеркалируются |
 Репозиторий содержит project-scoped конфигурацию OpenCode и компактные skills в [`.opencode/`](../.opencode/). Она не меняет глобальные настройки пользователя.
-Продуктовый код расширения ведётся отдельно в `Price-nearby`; здесь остаются benchmark-копии и отчёты эксперимента.
-
 ## Как развивать материалы
 
 1. Перепроверять быстро меняющиеся сведения перед публикацией.

@@ -30,7 +30,3 @@
 ```bash
 python3 scripts/check_docs.py
 ```
-
-## Эксперимент с baseline
-
-Предварительные результаты сравнения двух реализаций — в [отчёте эксперимента](experiments/RESULTS.md).
