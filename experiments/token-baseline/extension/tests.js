@@ -1,0 +1,23 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { identifyStore, parseSelectedPrice, fullPrice, sameGroup, minimumFor } = require("./logic.js");
+
+assert.equal(identifyStore("https://www.ozon.ru/product/x"), "Ozon");
+assert.equal(identifyStore("https://wildberries.ru/catalog/1"), "Wildberries");
+assert.equal(identifyStore("https://market.yandex.ru/product/1"), "Яндекс Маркет");
+assert.equal(identifyStore("https://www.aliexpress.com/item/1"), "AliExpress");
+assert.equal(identifyStore("https://example.com"), null);
+assert.equal(parseSelectedPrice("1 234,50 ₽"), 1234.5);
+assert.equal(parseSelectedPrice("1.234,50 ₽"), 1234.5);
+assert.equal(parseSelectedPrice("1,234.50 ₽"), 1234.5);
+assert.equal(parseSelectedPrice("Старая цена 1 999 ₽, новая цена 1 499 ₽"), null);
+assert.equal(parseSelectedPrice("Цена 1 499 ₽"), 1499);
+assert.equal(parseSelectedPrice("12,50 ₽"), 12.5);
+assert.equal(parseSelectedPrice("нет цены"), null);
+const base = { title: "Чайник", variant: "белый", condition: "новый", region: "Москва", currency: "RUB", price: 100, delivery: 10, fees: 2 };
+const cheaper = { ...base, price: 90, delivery: 0, fees: 0 };
+assert.equal(fullPrice(base), 112);
+assert.equal(sameGroup(base, cheaper), true);
+assert.equal(minimumFor(base, [base, cheaper]), 90);
+assert.equal(sameGroup(base, { ...cheaper, variant: "чёрный" }), false);
+console.log("OK: 16 локальных проверок");
