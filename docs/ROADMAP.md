@@ -17,6 +17,7 @@
 - [x] Добавить руководство по model serving, rollout, observability и production-эксплуатации.
 - [x] Добавить методику eval AI-систем, отдельно от coding-agent benchmark.
 - [x] Добавить риск-ориентированное руководство по безопасности и governance AI-систем.
+- [x] Добавить единый шаблон risk register для угроз, controls, evidence и остаточного риска.
 - [x] Добавить критерии постановки AI-задачи и выбора модели/архитектуры.
 - [x] Добавить общие практики prompting, context engineering и измеряемой оптимизации prompt.
 - [x] Описать agentic orchestration, границы tool use, state и human handoff в AI-продуктах.

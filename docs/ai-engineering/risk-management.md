@@ -27,6 +27,27 @@
 
 Для каждой угрозы запишите актив, предпосылки, путь атаки/сбоя, последствия, существующие контроли, остаточный риск и владельца. Рассматривайте, как минимум, prompt injection, отравление источника/данных, утечку секретов/PII, обход авторизации, вредный или неверный вывод, tool misuse, denial of service, зависимости и сбои поставщиков.
 
+### Шаблон risk register
+
+```text
+System / version:
+Risk ID / date:
+Asset and affected users:
+Threat or harm scenario:
+Preconditions and trust boundary:
+Impact / severity:
+Likelihood and confidence:
+Preventive / detective controls:
+Evidence and test result:
+Residual risk:
+Mitigation owner / due date:
+Acceptance owner / rationale:
+Monitoring signal / stop condition:
+Status: open | mitigated | accepted | closed
+```
+
+Отделяйте подтверждённый факт от предположения. «Accepted» требует явного владельца решения, основания и срока пересмотра; это не эквивалентно устранению риска.
+
 ## 3. Контроли по слоям
 
 - **Данные:** происхождение и права, минимизация, доступ по необходимости, сроки хранения и проверяемое удаление.
