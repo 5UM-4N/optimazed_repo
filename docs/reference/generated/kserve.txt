@@ -1,0 +1,4 @@
+source_id=kserve
+topic=deployment-and-serving
+normalized_text_sha256=6e221851a8cf7669604e5643075c93c5ec127f247ef07c73da024bb4545fae16
+normalized_text_characters=6220

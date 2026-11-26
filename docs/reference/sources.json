@@ -1,0 +1,72 @@
+[
+  {
+    "id": "openai-api",
+    "topic": "models-and-apis",
+    "url": "https://raw.githubusercontent.com/openai/openai-python/main/README.md"
+  },
+  {
+    "id": "anthropic-api",
+    "topic": "models-and-apis",
+    "url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/README.md"
+  },
+  {
+    "id": "google-genai",
+    "topic": "models-and-apis",
+    "url": "https://aistudio.google.com/docs"
+  },
+  {
+    "id": "pytorch",
+    "topic": "data-and-training",
+    "url": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md"
+  },
+  {
+    "id": "huggingface-transformers",
+    "topic": "models-and-training",
+    "url": "https://huggingface.co/docs/transformers/index"
+  },
+  {
+    "id": "huggingface-datasets",
+    "topic": "data-and-training",
+    "url": "https://huggingface.co/docs/datasets/index"
+  },
+  {
+    "id": "langchain",
+    "topic": "rag-and-orchestration",
+    "url": "https://docs.langchain.com/oss/python/langchain/overview"
+  },
+  {
+    "id": "llamaindex",
+    "topic": "rag-and-orchestration",
+    "url": "https://developers.llamaindex.ai/python/framework/"
+  },
+  {
+    "id": "mlflow",
+    "topic": "evaluation-and-operations",
+    "url": "https://mlflow.org/docs/latest/index.html"
+  },
+  {
+    "id": "owasp-genai",
+    "topic": "security",
+    "url": "https://genai.owasp.org/llm-top-10/"
+  },
+  {
+    "id": "nist-ai-rmf",
+    "topic": "governance-and-risk",
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+  },
+  {
+    "id": "vllm",
+    "topic": "inference-and-serving",
+    "url": "https://docs.vllm.ai/en/latest/"
+  },
+  {
+    "id": "kserve",
+    "topic": "deployment-and-serving",
+    "url": "https://kserve.github.io/website/docs/admin-guide/overview"
+  },
+  {
+    "id": "opentelemetry-genai",
+    "topic": "monitoring-and-observability",
+    "url": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/README.md"
+  }
+]

@@ -12,6 +12,21 @@
 | [Skills и агенты OpenCode](opencode/skills-and-agents.md) | Форматы, обнаружение, роли и проверка skills | Сверено с OpenCode V2 на 24.11.2026 |
 | [Выбор MCP](mcp/README.md) | Принципы выбора, безопасность и измерение пользы | Практическая политика проекта |
 | [Обзор практик репозиториев](ecosystem/repository-patterns.md) | Skills, workflow и инструменты контекста | Срез 24.11.2026; без рейтинга по популярности |
+| [Карта AI/ML lifecycle](ai-engineering/README.md) | Полный цикл создания и эксплуатации AI-систем | Карта покрытия и приоритетов |
+| [Данные для AI-систем](ai-engineering/data-governance.md) | Происхождение, качество, безопасность, разделение и эксплуатация наборов данных | Практическая процедура |
+| [Обучение и адаптация](ai-engineering/training-and-adaptation.md) | Выбор prompting/RAG/fine-tuning, eval, воспроизводимость и релиз | Практическая процедура |
+| [RAG и retrieval](ai-engineering/rag-systems.md) | Ingestion, индексация, поиск, grounded generation, eval и безопасность | Практическая процедура |
+| [Serving и эксплуатация](ai-engineering/serving-and-operations.md) | Production serving, SLO, нагрузка, fallback, rollout, observability и privacy | Практическая процедура |
+| [Оценка AI-систем](ai-engineering/evaluation.md) | Offline/online eval, метрики, judges, safety testing и release gates | Практическая процедура |
+| [Управление AI-рисками](ai-engineering/risk-management.md) | Threat modeling, controls, eval gates, инциденты и governance | Практическая процедура; не юридическая рекомендация |
+| [Privacy и AI-инциденты](ai-engineering/privacy-and-incidents.md) | Data flows, logs, retention, containment, escalation и postmortem | Практическая памятка; сверяйте локальные требования |
+| [Постановка задачи и выбор модели](ai-engineering/problem-framing-and-model-choice.md) | Baseline, критерии, hosted/local, архитектурный выбор и pilot | Практическая процедура без рейтингов |
+| [Prompting и context engineering](ai-engineering/prompting-and-context.md) | Контракт задачи, контекст, структурированный вывод, тесты и token-оптимизация | Практическая процедура |
+| [Стоимость и эффективность AI](ai-engineering/cost-and-efficiency.md) | Полная стоимость, baseline, ресурсы, бюджеты и измеряемая оптимизация | Практическая процедура без тарифных таблиц |
+| [Agents и orchestration](ai-engineering/agents-and-orchestration.md) | Tool use, autonomy, state, limits, handoff и production eval | Практическая процедура |
+| [Мультимодальные AI-системы](ai-engineering/multimodal-systems.md) | Изображения, аудио, потоки кадров, preprocessing, eval, privacy и resource limits | Практическая процедура без привязки к API |
+| [Predictive ML](ai-engineering/predictive-ml.md) | Target, feature leakage, split, метрики, batch/online deployment и drift | Практическое руководство для non-generative ML |
+| [Синхронизируемые источники](reference/README.md) | Allowlist и fingerprints первичных технических документов | Автоматически обновляются еженедельно; тексты не зеркалируются |
 Репозиторий содержит project-scoped конфигурацию OpenCode и компактные skills в [`.opencode/`](../.opencode/). Она не меняет глобальные настройки пользователя.
 Продуктовый код расширения ведётся отдельно в `Price-nearby`; здесь остаются benchmark-копии и отчёты эксперимента.
 
@@ -22,5 +37,6 @@
 3. Любые рекомендации по настройкам сопровождать областью применимости и датой проверки.
 4. Измерять одинаковые реальные задачи до и после изменения; учитывать качество и число повторных попыток.
 5. Переносить удачные процедуры в небольшие skills, а не раздувать общие инструкции.
+6. Использовать машинно-синхронизируемые fingerprints как сигнал для проверки первоисточника, не как автоматически одобренный совет.
 
 Приоритетные будущие разделы указаны в [плане развития](ROADMAP.md).

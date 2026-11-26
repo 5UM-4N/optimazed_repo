@@ -1,0 +1,4 @@
+source_id=openai-api
+topic=models-and-apis
+normalized_text_sha256=abb2dbade15f71aff8a5384de78e2dfc63788317fa0e1d4a08e01a4b8dc313ef
+normalized_text_characters=40582
