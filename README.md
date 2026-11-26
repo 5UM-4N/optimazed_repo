@@ -29,4 +29,8 @@
 
 ```bash
 python3 scripts/check_docs.py
+python3 scripts/prompt_inventory.py
+python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+`prompt_inventory.py` показывает размер исходных prompt/config-файлов, не фактический token count.

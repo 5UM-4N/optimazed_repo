@@ -1,0 +1,23 @@
+name: Quality
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check documentation and project configuration
+        run: python3 scripts/check_docs.py
+      - name: Report prompt/config source inventory
+        run: python3 scripts/prompt_inventory.py
+      - name: Test local tooling
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
