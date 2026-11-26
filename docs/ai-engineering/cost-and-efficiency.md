@@ -58,6 +58,7 @@
 ## Связанные материалы
 
 - [Оценка AI-систем](evaluation.md) — критерии, измерения и holdout.
+- [Постановка задачи и выбор модели](problem-framing-and-model-choice.md) — routing и escalation без скрытой смены privacy/safety условий.
 - [Prompting и управление контекстом](prompting-and-context.md) — уменьшение передачи без потери ограничений.
 - [Serving и эксплуатация](serving-and-operations.md) — latency, throughput, инфраструктура и fallback.
 - [План оптимизации OpenCode](../opencode/token-optimization-plan.md) — конкретный кейс управления агентным контекстом.
