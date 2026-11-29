@@ -20,6 +20,7 @@
 - [x] Добавить единый шаблон risk register для угроз, controls, evidence и остаточного риска.
 - [x] Добавить критерии постановки AI-задачи и выбора модели/архитектуры.
 - [x] Описать измеряемый model routing/escalation с budget и сохранением safety/privacy gates.
+- [x] Описать контроль allowance подписки/Go и безопасный fallback без обхода privacy/safety gates.
 - [x] Добавить общие практики prompting, context engineering и измеряемой оптимизации prompt.
 - [x] Описать agentic orchestration, границы tool use, state и human handoff в AI-продуктах.
 - [x] Добавить проверки и operational considerations для мультимодальных AI-систем.

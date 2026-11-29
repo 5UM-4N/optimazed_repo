@@ -9,6 +9,7 @@
 | [Рабочий цикл агента](agent-engineering/workflow.md) | Постановка задач, контекст, проверка и отчёт | Практическое руководство |
 | [Проектирование custom skills](agent-engineering/skills-design.md) | Контракты, context budget, маршрутизация, eval и поддержка | Практическое руководство |
 | [Оценка агентов](agent-engineering/evaluation.md) | Свои задачи, метрики качества/цены/времени | Методика без привязки к одному вендору |
+| [OpenCode в репозитории](opencode/README.md) | Навигация по материалам OpenCode для этого проекта | Индекс раздела |
 | [Оптимизация OpenCode](opencode/token-optimization-plan.md) | Измерение, инструкции, compaction, skills и MCP | План; конфигурацию сверять с актуальной документацией |
 | [Skills и агенты OpenCode](opencode/skills-and-agents.md) | Форматы, обнаружение, роли и проверка skills | Сверено с OpenCode V2 на 24.11.2026 |
 | [Выбор MCP](mcp/README.md) | Принципы выбора, безопасность и измерение пользы | Практическая политика проекта |

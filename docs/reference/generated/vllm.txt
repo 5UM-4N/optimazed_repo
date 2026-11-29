@@ -1,4 +1,4 @@
 source_id=vllm
 topic=inference-and-serving
-normalized_text_sha256=40bf6b183237d7cb4b636223d0fc7358a7dfddd48770b4f3d55463ad4a1845c7
-normalized_text_characters=10967
+normalized_text_sha256=e61614ccbc73ecf312eaeacefe5577f231cac6393136a365d99ea426281db410
+normalized_text_characters=10979
