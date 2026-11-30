@@ -24,6 +24,8 @@
 | [Privacy и AI-инциденты](ai-engineering/privacy-and-incidents.md) | Data flows, logs, retention, containment, escalation и postmortem | Практическая памятка; сверяйте локальные требования |
 | [InfoSec и legal readiness](ai-engineering/infosec-and-legal.md) | Security controls, provider/contract review и checklist для юриста | Не является аудитом или юридическим заключением |
 | [Legal review tracker](ai-engineering/legal-review-tracker.md) | Вопросы, evidence и статус review у профильного специалиста | Шаблон; не юридическое заключение |
+| [System card](ai-engineering/system-card-template.md) | Назначение, данные, eval, oversight, security, legal и эксплуатация в одной карточке | Шаблон; заполняется фактами |
+| [Human oversight](ai-engineering/human-oversight.md) | Уровни автономии, review UX, automation bias, эскалация и метрики контроля | Практическое руководство |
 | [Постановка задачи и выбор модели](ai-engineering/problem-framing-and-model-choice.md) | Baseline, критерии, hosted/local, архитектурный выбор и pilot | Практическая процедура без рейтингов |
 | [Prompting и context engineering](ai-engineering/prompting-and-context.md) | Контракт задачи, контекст, структурированный вывод, тесты и token-оптимизация | Практическая процедура |
 | [Стоимость и эффективность AI](ai-engineering/cost-and-efficiency.md) | Полная стоимость, baseline, ресурсы, бюджеты и измеряемая оптимизация | Практическая процедура без тарифных таблиц |

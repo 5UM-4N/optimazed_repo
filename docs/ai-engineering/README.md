@@ -6,7 +6,7 @@
 
 | Этап | Что учитывать | Текущее покрытие |
 |---|---|---|
-| Проблема и продукт | Пользовательская задача, критерии ценности, baseline без ИИ, цена ошибки, UX и human-in-the-loop | [Постановка задачи и выбор модели](problem-framing-and-model-choice.md) |
+| Проблема и продукт | Пользовательская задача, критерии ценности, baseline без ИИ, цена ошибки, UX и human-in-the-loop | [Постановка задачи и выбор модели](problem-framing-and-model-choice.md); [human oversight](human-oversight.md) |
 | Данные | Источники, лицензии, согласие, качество, смещения, разметка, приватность, хранение и удаление | [Подготовка и управление данными](data-governance.md) |
 | Модель | Критерии выбора, возможности и ограничения, hosted/local, лицензия, контекст и мультимодальность | [Постановка задачи и выбор модели](problem-framing-and-model-choice.md); [predictive ML](predictive-ml.md); [мультимодальные системы](multimodal-systems.md); [LLM](../fundamentals/llm-core.md) |
 | Обучение и адаптация | Подготовка данных, fine-tuning, вычислительный бюджет, воспроизводимость, checkpoints и сравнение с baseline | [Обучение и адаптация моделей](training-and-adaptation.md); [predictive ML](predictive-ml.md) |
@@ -16,7 +16,7 @@
 | Безопасность и доверие | Threat modeling, доступы, инъекции, утечки, вредоносный вывод, red teaming и incident response | [Управление рисками](risk-management.md), [privacy и инциденты](privacy-and-incidents.md), [InfoSec и legal readiness](infosec-and-legal.md) |
 | Интеграция и deployment | API, model serving, batching, streaming, fallbacks, versioning, rollout и rollback | [Serving и эксплуатация](serving-and-operations.md) |
 | Эксплуатация | Мониторинг качества, drift, latency, ошибки, стоимость, feedback loops и обновление моделей/индексов | [Serving и эксплуатация](serving-and-operations.md) |
-| Управление | Документация, audit trail, ответственность, политики, соответствие требованиям и жизненный цикл | [Управление рисками](risk-management.md), [privacy и инциденты](privacy-and-incidents.md), [InfoSec и legal readiness](infosec-and-legal.md); [качество материалов](../QUALITY.md) |
+| Управление | Документация, audit trail, ответственность, политики, соответствие требованиям и жизненный цикл | [Управление рисками](risk-management.md), [privacy и инциденты](privacy-and-incidents.md), [InfoSec и legal readiness](infosec-and-legal.md), [system card](system-card-template.md), [human oversight](human-oversight.md); [качество материалов](../QUALITY.md) |
 | Эффективность | Контекст, токены, вычисления, cache, hardware, маршрутизация и оптимизация полной стоимости | [Стоимость и эффективность](cost-and-efficiency.md); [план оптимизации OpenCode](../opencode/token-optimization-plan.md) |
 
 ## Принципы

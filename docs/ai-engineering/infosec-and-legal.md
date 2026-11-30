@@ -62,6 +62,7 @@ AI-система включает не только модель: в security/l
 До запуска назначьте владельца по каждому открытого пункту и сохраните:
 
 - architecture/data-flow и threat model;
+- [system card](system-card-template.md) целевой версии с ограничениями и human oversight;
 - data/model/software provenance и проверенные лицензии/договоры;
 - security/privacy тесты, результаты, exceptions и остаточный риск;
 - перечень provider/subprocessor, scopes, retention, egress и logging controls;

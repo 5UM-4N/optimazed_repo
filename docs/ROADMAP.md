@@ -18,6 +18,8 @@
 - [x] Добавить методику eval AI-систем, отдельно от coding-agent benchmark.
 - [x] Добавить риск-ориентированное руководство по безопасности и governance AI-систем.
 - [x] Добавить единый шаблон risk register для угроз, controls, evidence и остаточного риска.
+- [x] Добавить шаблон system card для release review и эксплуатации.
+- [x] Добавить руководство по human oversight и UX проверки.
 - [x] Добавить критерии постановки AI-задачи и выбора модели/архитектуры.
 - [x] Описать измеряемый model routing/escalation с budget и сохранением safety/privacy gates.
 - [x] Описать контроль allowance подписки/Go и безопасный fallback без обхода privacy/safety gates.

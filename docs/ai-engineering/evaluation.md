@@ -97,4 +97,4 @@ Human review и ограничения:
 Решение: pass | fail | ограниченный rollout | недостаточно данных
 ```
 
-См. также [управление данными](data-governance.md), [RAG evaluation](rag-systems.md), [обучение и адаптацию](training-and-adaptation.md) и [eval coding agents](../agent-engineering/evaluation.md).
+См. также [управление данными](data-governance.md), [RAG evaluation](rag-systems.md), [обучение и адаптацию](training-and-adaptation.md), [human oversight](human-oversight.md) и [eval coding agents](../agent-engineering/evaluation.md).
