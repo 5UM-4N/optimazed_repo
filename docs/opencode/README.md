@@ -11,4 +11,5 @@
 
 - [Агенты и стоимость](../agent-engineering/harnesses-and-costs.md) — выбор связки, allowance/бюджеты и безопасность.
 - [Рабочий цикл агента](../agent-engineering/workflow.md) — постановка задачи, проверка и отчёт.
+- [AI SDLC Control Plane](../sdlc/README.md) — gates, артефакты и пример полного цикла.
 - [Выбор MCP](../mcp/README.md) — когда подключать интеграции и как измерять overhead.

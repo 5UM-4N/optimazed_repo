@@ -1,0 +1,96 @@
+# AI SDLC Control Plane
+
+Операционный контур для управления полным циклом разработки с помощью ИИ. Это не курс и не каталог ссылок: продукт задаёт артефакты, роли, gates и проверки, которые делают обход verification, security, privacy, legal и human oversight видимым и требуют evidence.
+
+## Зачем это нужно
+
+ИИ ускоряет генерацию, но систематически ошибается в планировании, проверке, безопасности и оценке собственного результата. Продукт снижает риски этих слабостей не обещаниями, а обязательными артефактами и evidence. Карта контролей находится в [слабостях ИИ](weaknesses.md), полный процесс — в [жизненном цикле](lifecycle.md).
+
+## Быстрый старт
+
+Создайте рабочее пространство задачи:
+
+```bash
+python3 scripts/sdlc.py new demo-task --title "Проверка входного значения" --owner "team-or-person"
+```
+
+Команда создаёт `work/demo-task/` с `task.json` и шаблонами артефактов. Каталог `work/` не коммитится. Для отдельного примера в репозитории можно указать `--output examples/demo-task`; существующий `examples/sdlc-demo` уже заполнен и не пересоздаётся.
+
+Проверьте состояние:
+
+```bash
+python3 scripts/sdlc.py status work/demo-task
+```
+
+`status` показывает gates и возвращает `0`, если всё закрыто, `3` при открытых gates и `1` при структурной ошибке. После заполнения артефактов и закрытия gates запустите:
+
+```bash
+python3 scripts/sdlc.py check work/demo-task
+```
+
+`check` проверяет обязательные поля `task.json`, наличие артефактов, обязательные разделы и закрытие gates; открытые gates дают exit 1. `check --all` проверяет `examples` и `work`, либо каталоги из `--root`. Проверка структурная: содержательность evidence оценивает человек или отдельный reviewer.
+
+## Что входит
+
+- [Жизненный цикл](lifecycle.md) — этапы, entry/exit criteria, артефакты и gates.
+- [Слабости ИИ и контроли](weaknesses.md) — какие риски снижает продукт и какое evidence требует.
+- [Роли и skills](roles.md) — кто принимает решение и какие процедуры использует.
+- [Шаблоны](templates/README.md) — task contract, context pack, design, system card, risk register, eval plan, release checklist, decision log и optional incident report.
+- [Пример](../../examples/sdlc-demo/README.md) — синтетическая задача с pass и waived gates, показывающая границу evidence.
+- `scripts/sdlc.py` — создание workspace, status и проверка gates.
+
+## Модель задачи
+
+Каждая задача — отдельный каталог:
+
+```text
+work/<task-id>/
+├── task.json
+├── task-contract.md
+├── context-pack.md
+├── design.md
+├── system-card.md
+├── risk-register.md
+├── eval-plan.md
+├── release-checklist.md
+└── decision-log.md
+```
+
+`task.json` хранит идентификатор, владельца, риск, текущий этап и статусы gates. Артефакты содержат evidence, а не только намерения. `incident-report.md` не создаётся автоматически и добавляется при инциденте.
+
+## Сценарий с агентом
+
+1. Агент применяет [sdlc-intake](../../.opencode/skills/sdlc-intake/SKILL.md) и заполняет task contract.
+2. Вы создаёте workspace через `new` или вручную и подтверждаете границы и риск.
+3. Агент вносит минимальный diff и обновляет decision log.
+4. Агент применяет [sdlc-verify](../../.opencode/skills/sdlc-verify/SKILL.md) и заполняет eval plan только реальным evidence.
+5. Перед release агент или человек применяет [sdlc-release](../../.opencode/skills/sdlc-release/SKILL.md).
+6. Для независимой проверки используйте read-only [sdlc-release-reviewer](../../.opencode/agents/sdlc-release-reviewer.md).
+
+Агент не получает право отмечать gate `pass` без evidence. Если evidence нет, правильный результат — `pending` или `fail`.
+
+## Gates
+
+| Gate | Когда pass | Минимум evidence |
+|---|---|---|
+| intake | Задача, пользователи, критерии и non-goals зафиксированы | task-contract |
+| design | Решение, альтернативы, риски и rollback описаны | design, system card |
+| plan | План, stop conditions и владельцы определены | task-contract |
+| implementation | Изменение ограничено и воспроизводимо | decision-log.md с diff/commit |
+| verification | Критерии проверены тестами или eval | eval-plan |
+| review | Риски, security и privacy проверены независимо | risk-register, review notes |
+| release | Rollback, мониторинг и владелец готовы | release-checklist |
+
+Gate со статусом `pass` требует непустые `owner` и `evidence`, а evidence должен ссылаться на ожидаемый артефакт; для implementation evidence — `decision-log.md` с diff/commit внутри. `waived` дополнительно требует причину. Release не может быть `pass`, пока предыдущие gates не `pass` или `waived`. Соответствие evidence таблице проверяется структурно; его достаточность оценивает человек.
+
+## Правила
+
+- Не отмечайте gate `pass`, если evidence не воспроизводится.
+- Не заменяйте eval, security review и legal review ссылкой на этот документ.
+- Не используйте автоматическое обновление источников как подтверждение содержания.
+- Не публикуйте секреты, персональные данные и локальные пути в артефактах.
+- Высокорисковые решения требуют human approval и профильного review.
+
+## Ограничения
+
+Продукт помогает организовать работу и сделать пробелы видимыми. Он не гарантирует корректность модели, не заменяет юридическое заключение, аудит безопасности и предметную экспертизу. Если evidence отсутствует, правильный статус — `pending` или `fail`, а не `pass`.

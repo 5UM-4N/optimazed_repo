@@ -50,6 +50,9 @@ Skill — небольшой загружаемый процесс для пов
 | `code-change` | «Исправь проверку входного значения, добавь тест и покажи diff» | «Объясни, как работает эта функция; ничего не меняй» | «Почини всё» без указания поведения или критериев |
 | `secure-review` | «Проверь этот diff на утечки и обход авторизации, только отчёт» | «Реализуй исправление» — это задача изменения кода, не review-only | «Просканируй весь production» без scope/разрешений или с запросом на внешнее действие |
 | `legal-intake` | «Составь список вопросов юристу для AI-функции, работающей с этими категориями данных в указанных регионах» | «Объясни термин из документа» — не требует compliance intake | «Подтверди, что продукт соответствует закону» — skill не выносит юридических заключений |
+| `sdlc-intake` | «Разбери новый запрос, определи риск, критерии и stop conditions» | «Объясни, как работает эта функция» — это не intake задачи | «Сделай всё» без пользователя, границ и критериев |
+| `sdlc-verify` | «Проверь diff по критериям и собери evidence» | «Реализуй исправление» — это изменение, не verification | «Подтверди, что всё работает» без критериев и воспроизводимых проверок |
+| `sdlc-release` | «Оцени release readiness по gates и остаточным рискам» | «Напиши release notes» — это не release gate | «Одобри high-risk релиз» без human sign-off |
 
 Сравните одинаковые задачи с skill и без него. Измеряйте правильность активации, pass rate, ошибки/регрессии, полный контекст и tool calls, retries, время, human review и стоимость. Учитывайте постоянные descriptions/metadata отдельно от условно загружаемого тела. Предпочитайте телеметрию токенов провайдера; если доступен только размер файлов/символов, обозначайте его как proxy, а не как сэкономленные токены. Для стохастических систем повторяйте прогоны и сообщайте разброс.
 
@@ -71,4 +74,7 @@ Skill — небольшой загружаемый процесс для пов
 - [`code-change`](../../.opencode/skills/code-change/SKILL.md) — безопасный bounded workflow изменения кода.
 - [`secure-review`](../../.opencode/skills/secure-review/SKILL.md) — проверка security-sensitive diff без редактирования.
 - [`legal-intake`](../../.opencode/skills/legal-intake/SKILL.md) — подготовка вопросов и evidence для qualified counsel, не юридическое заключение.
+- [`sdlc-intake`](../../.opencode/skills/sdlc-intake/SKILL.md) — task contract, риск и stop conditions.
+- [`sdlc-verify`](../../.opencode/skills/sdlc-verify/SKILL.md) — независимая verification и evidence.
+- [`sdlc-release`](../../.opencode/skills/sdlc-release/SKILL.md) — release readiness по gates.
 - [Skills и агенты OpenCode](../opencode/skills-and-agents.md) — размещение, выбор и измерение.

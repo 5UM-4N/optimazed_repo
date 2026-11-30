@@ -1,6 +1,6 @@
 # Skills и агенты в OpenCode
 
-**Проверено:** 24.11.2026 по текущему поведению OpenCode V2. Поведение конфигурации может измениться — перед миграцией повторно проверьте установленную версию.
+**Проверено:** 24.11.2026 на проектной конфигурации OpenCode V2; точная версия клиента не фиксировалась. Поведение может измениться — перед миграцией проверьте установленную версию.
 
 ## Разделение ролей
 
@@ -18,7 +18,8 @@
 ├── agents/
 │   ├── fact-checker.md
 │   ├── knowledge-reviewer.md
-│   └── code-reviewer.md
+│   ├── code-reviewer.md
+│   └── sdlc-release-reviewer.md
 └── skills/
     ├── fact-verification/SKILL.md
     ├── knowledge-curation/SKILL.md
@@ -26,7 +27,10 @@
     ├── mcp-evaluation/SKILL.md
     ├── code-change/SKILL.md
     ├── secure-review/SKILL.md
-    └── legal-intake/SKILL.md
+    ├── legal-intake/SKILL.md
+    ├── sdlc-intake/SKILL.md
+    ├── sdlc-verify/SKILL.md
+    └── sdlc-release/SKILL.md
 ```
 
 Skill ID задаётся путём каталога, например `.opencode/skills/fact-verification/SKILL.md` → `fact-verification`. У skill должны быть уникальный ID и ясное описание, чтобы агент мог выбрать его для подходящей задачи. Поддерживаемые поля frontmatter и их интерпретация зависят от OpenCode; поля переносимого формата могут не влиять на поведение конкретного клиента.
@@ -61,10 +65,14 @@ Skill ID задаётся путём каталога, например `.openco
 - `code-change` — bounded workflow безопасного изменения кода.
 - `secure-review` — read-only анализ security-sensitive diff.
 - `legal-intake` — подготовка проверяемых вопросов юристу без юридических выводов.
+- `sdlc-intake` — превращение запроса в task contract с риском и критериями.
+- `sdlc-verify` — независимая проверка критериев и сбор evidence.
+- `sdlc-release` — оценка release readiness по gates и остаточным рискам.
 - `fact-checker` — subagent для проверки данных, без прав редактирования и shell.
 - `knowledge-reviewer` — subagent для проверки достоверности, актуальности и дублей.
 - `code-reviewer` — subagent для read-only review кода с запрещёнными edit и shell permissions.
+- `sdlc-release-reviewer` — read-only subagent для проверки gates и release evidence.
 
 ## Актуализация
 
-Структура и поведение описаны для OpenCode V2 на 24.11.2026. Перед переносом на другую версию проверьте обнаружение файлов, поля разрешений, порядок загрузки и список доступных skills/agents в самом проекте.
+Структура и поведение описаны для проектной конфигурации OpenCode V2 на 24.11.2026; точная версия клиента не фиксировалась. Перед переносом на другую версию проверьте обнаружение файлов, поля разрешений, порядок загрузки и список доступных skills/agents в самом проекте.

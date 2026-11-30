@@ -24,6 +24,10 @@ FRONTMATTER = {
     "name": re.compile(r"^name:\s*(.+)$", re.MULTILINE),
     "description": re.compile(r"^description:\s*(.+)$", re.MULTILINE),
 }
+AGENT_FRONTMATTER = {
+    "description": re.compile(r"^description:\s*(.+)$", re.MULTILINE),
+    "mode": re.compile(r"^mode:\s*(primary|subagent|all)\s*$", re.MULTILINE),
+}
 
 
 def markdown_files() -> list[Path]:
@@ -109,6 +113,11 @@ def check_markdown(path: Path) -> list[str]:
         file_part = file_part.split("?", maxsplit=1)[0]
         anchor = unquote(anchor)
         target_path = (path.parent / file_part).resolve() if file_part else path.resolve()
+        try:
+            target_path.relative_to(ROOT)
+        except ValueError:
+            errors.append(f"{relative}: link escapes repository: {file_part}")
+            continue
 
         if file_part and not target_path.exists():
             errors.append(f"{relative}: broken internal link: {file_part}")
@@ -135,8 +144,27 @@ def check_skills() -> list[str]:
             match = pattern.search(text)
             if not match:
                 errors.append(f"{relative}: missing {field}")
+            elif not match.group(1).strip():
+                errors.append(f"{relative}: empty {field}")
             elif field == "name" and match.group(1).strip() != skill_file.parent.name:
                 errors.append(f"{relative}: name must match directory ID")
+    return errors
+
+
+def check_agents() -> list[str]:
+    errors: list[str] = []
+    for agent_file in (ROOT / ".opencode/agents").glob("*.md"):
+        text = agent_file.read_text(encoding="utf-8")
+        relative = agent_file.relative_to(ROOT)
+        for field, pattern in AGENT_FRONTMATTER.items():
+            match = pattern.search(text)
+            if not match:
+                errors.append(f"{relative}: missing or invalid {field}")
+            elif not match.group(1).strip():
+                errors.append(f"{relative}: empty {field}")
+        body = text.split("---", maxsplit=2)
+        if len(body) < 3 or not body[2].strip():
+            errors.append(f"{relative}: missing instruction body")
     return errors
 
 
@@ -145,6 +173,7 @@ def main() -> int:
     for path in markdown_files():
         errors.extend(check_markdown(path))
     errors.extend(check_skills())
+    errors.extend(check_agents())
 
     config_path = ROOT / ".opencode/opencode.jsonc"
     try:
@@ -156,7 +185,7 @@ def main() -> int:
         print("\n".join(errors), file=sys.stderr)
         return 1
 
-    print(f"Docs check passed ({len(markdown_files())} Markdown files, skills, and OpenCode config).")
+    print(f"Docs check passed ({len(markdown_files())} Markdown files, skills, agents, and OpenCode config).")
     return 0
 
 

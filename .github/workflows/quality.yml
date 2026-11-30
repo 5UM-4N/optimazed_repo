@@ -14,9 +14,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
       - name: Check documentation and project configuration
         run: python3 scripts/check_docs.py
+      - name: Validate SDLC task workspaces and gates
+        run: python3 scripts/sdlc.py check --all
       - name: Report prompt/config source inventory
         run: python3 scripts/prompt_inventory.py
       - name: Test local tooling

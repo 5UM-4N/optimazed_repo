@@ -1,6 +1,7 @@
 .DS_Store
 .serena/
 /harness2/
+/work/
 /dist/
 __pycache__/
 *.py[cod]

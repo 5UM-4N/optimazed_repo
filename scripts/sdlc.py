@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""Scaffold and validate AI SDLC task workspaces."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sys
+from datetime import date
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE_DIR = ROOT / "docs" / "sdlc" / "templates"
+DEFAULT_WORK_DIR = ROOT / "work"
+DEFAULT_EXAMPLE_DIR = ROOT / "examples"
+
+TASK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
+RISK_LEVELS = {"low", "medium", "high"}
+STAGES = (
+    "intake",
+    "discovery",
+    "design",
+    "plan",
+    "implementation",
+    "verification",
+    "review",
+    "release",
+    "operate",
+    "learn",
+)
+GATES = ("intake", "design", "plan", "implementation", "verification", "review", "release")
+GATE_STATUSES = {"pending", "pass", "fail", "waived"}
+GATE_EVIDENCE_HINTS = {
+    "intake": ("task-contract.md",),
+    "design": ("design.md", "system-card.md"),
+    "plan": ("task-contract.md",),
+    "implementation": ("decision-log.md",),
+    "verification": ("eval-plan.md",),
+    "review": ("risk-register.md",),
+    "release": ("release-checklist.md",),
+}
+ARTIFACTS = (
+    "task-contract.md",
+    "context-pack.md",
+    "design.md",
+    "system-card.md",
+    "risk-register.md",
+    "eval-plan.md",
+    "release-checklist.md",
+    "decision-log.md",
+)
+REQUIRED_HEADINGS = {
+    "task-contract.md": (
+        "## Goal",
+        "## Users",
+        "## Acceptance criteria",
+        "## Non-goals",
+        "## Risks",
+        "## Plan",
+        "## Stop conditions",
+    ),
+    "context-pack.md": (
+        "## Task",
+        "## Relevant context",
+        "## Constraints",
+        "## Commands",
+        "## Out of scope",
+        "## Refresh triggers",
+    ),
+    "design.md": ("## Context", "## Decision", "## Alternatives", "## Risks", "## Rollback"),
+    "system-card.md": (
+        "## Идентификация",
+        "## Назначение и границы",
+        "## Данные",
+        "## Модель и tools",
+        "## Оценка",
+        "## Human oversight",
+        "## Security и privacy",
+        "## Эксплуатация",
+    ),
+    "risk-register.md": ("## Risks",),
+    "eval-plan.md": ("## Criteria", "## Evidence", "## Results"),
+    "release-checklist.md": ("## Checks", "## Rollback", "## Owner"),
+    "decision-log.md": ("## Decisions",),
+}
+
+
+def display(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return f"<external>/{path.name}"
+
+
+def clean_text(value: str, limit: int) -> str:
+    value = value.replace("\x00", "").replace("{{", "").replace("}}", "")
+    value = " ".join(value.split())
+    return value[:limit].strip()
+
+
+def is_nonempty_str(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_task_id(task_id: str) -> None:
+    if not TASK_ID.fullmatch(task_id):
+        raise ValueError("task id must match ^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+def render_template(name: str, values: dict[str, str]) -> str:
+    text = (TEMPLATE_DIR / name).read_text(encoding="utf-8")
+    return PLACEHOLDER.sub(lambda match: values.get(match.group(1), match.group(0)), text)
+
+
+def without_fenced_code(text: str) -> str:
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    lines: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if fence is None and (stripped.startswith("```") or stripped.startswith("~~~")):
+            fence = stripped[:3]
+            lines.append("")
+            continue
+        if fence is not None:
+            if stripped.startswith(fence):
+                fence = None
+            lines.append("")
+            continue
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def has_heading(text: str, heading: str) -> bool:
+    pattern = r"^" + re.escape(heading) + r"\s*$"
+    return re.search(pattern, without_fenced_code(text), re.MULTILINE) is not None
+
+
+def create_task(
+    output: Path,
+    task_id: str,
+    title: str,
+    owner: str,
+    risk: str = "medium",
+    today: str | None = None,
+) -> list[Path]:
+    validate_task_id(task_id)
+    if risk not in RISK_LEVELS:
+        raise ValueError(f"risk must be one of {sorted(RISK_LEVELS)}")
+    title = clean_text(title, 200)
+    owner = clean_text(owner, 100)
+    if not title:
+        raise ValueError("title must not be empty")
+    if not owner:
+        raise ValueError("owner must not be empty")
+
+    if output.exists():
+        existing = [path for path in output.iterdir() if path.name != ".DS_Store"]
+        if existing:
+            raise FileExistsError(f"{display(output)} is not empty")
+    today = today or date.today().isoformat()
+
+    manifest = {
+        "schema_version": 1,
+        "id": task_id,
+        "title": title,
+        "owner": owner,
+        "risk_level": risk,
+        "stage": "intake",
+        "created_at": today,
+        "updated_at": today,
+        "gates": {
+            gate: {"status": "pending", "owner": "", "evidence": ""}
+            for gate in GATES
+        },
+    }
+    values = {
+        "id": task_id,
+        "title": title,
+        "owner": owner,
+        "risk": risk,
+        "date": today,
+        "goal": "Опишите цель и ожидаемый результат.",
+        "users": "Опишите пользователей и затронутых лиц.",
+    }
+
+    rendered = {artifact: render_template(artifact, values) for artifact in ARTIFACTS}
+    written: list[Path] = []
+    created_here = False
+    try:
+        try:
+            output.mkdir(parents=True, exist_ok=False)
+            created_here = True
+        except FileExistsError:
+            existing = [path for path in output.iterdir() if path.name != ".DS_Store"]
+            if existing:
+                raise FileExistsError(f"{display(output)} is not empty") from None
+        manifest_path = output / "task.json"
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        written.append(manifest_path)
+        for artifact, text in rendered.items():
+            path = output / artifact
+            path.write_text(text, encoding="utf-8")
+            written.append(path)
+    except BaseException:
+        if created_here:
+            shutil.rmtree(output, ignore_errors=True)
+        else:
+            for path in written:
+                path.unlink(missing_ok=True)
+        raise
+    return written
+
+
+def load_manifest(task_dir: Path) -> dict:
+    path = task_dir / "task.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("task.json must contain an object")
+    return data
+
+
+def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    manifest_path = task_dir / "task.json"
+    if not manifest_path.is_file():
+        return [f"{display(task_dir)}: missing task.json"], warnings, None
+    try:
+        manifest = load_manifest(task_dir)
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        return [f"{display(manifest_path)}: invalid task.json: {error}"], warnings, None
+
+    schema = manifest.get("schema_version")
+    if not (isinstance(schema, int) and not isinstance(schema, bool) and schema == 1):
+        errors.append(f"{display(manifest_path)}: unsupported schema_version")
+    for key in ("id", "title", "owner", "created_at", "updated_at"):
+        if not is_nonempty_str(manifest.get(key)):
+            errors.append(f"{display(manifest_path)}: {key} must be a non-empty string")
+    if is_nonempty_str(manifest.get("id")) and manifest["id"] != task_dir.name:
+        errors.append(
+            f"{display(manifest_path)}: id {manifest['id']!r} does not match directory {task_dir.name!r}"
+        )
+    risk_level = manifest.get("risk_level")
+    if not is_nonempty_str(risk_level) or risk_level not in RISK_LEVELS:
+        errors.append(f"{display(manifest_path)}: risk_level must be low, medium, or high")
+    stage = manifest.get("stage")
+    if not is_nonempty_str(stage) or stage not in STAGES:
+        errors.append(f"{display(manifest_path)}: unknown stage {stage!r}")
+
+    gates = manifest.get("gates")
+    if not isinstance(gates, dict):
+        errors.append(f"{display(manifest_path)}: gates must be an object")
+    else:
+        for gate in GATES:
+            entry = gates.get(gate)
+            if not isinstance(entry, dict):
+                errors.append(f"{display(manifest_path)}: missing gate {gate}")
+                continue
+            status = entry.get("status")
+            if not is_nonempty_str(status) or status not in GATE_STATUSES:
+                errors.append(f"{display(manifest_path)}: gate {gate} has invalid status {status!r}")
+                continue
+            if status in {"pass", "waived"}:
+                owner = entry.get("owner")
+                evidence = entry.get("evidence")
+                if not is_nonempty_str(owner):
+                    errors.append(f"{display(manifest_path)}: gate {gate} is {status} but owner is empty")
+                if not is_nonempty_str(evidence):
+                    errors.append(f"{display(manifest_path)}: gate {gate} is {status} but evidence is empty")
+                elif not any(hint in evidence.lower() for hint in GATE_EVIDENCE_HINTS[gate]):
+                    hints = ", ".join(GATE_EVIDENCE_HINTS[gate])
+                    errors.append(
+                        f"{display(manifest_path)}: gate {gate} is {status} but evidence should reference one of: {hints}"
+                    )
+            if status == "waived" and not is_nonempty_str(entry.get("reason")):
+                errors.append(f"{display(manifest_path)}: gate {gate} is waived but reason is empty")
+            if status in {"pending", "fail"}:
+                warnings.append(f"gate {gate} is {status}")
+        release = gates.get("release")
+        if isinstance(release, dict) and release.get("status") == "pass":
+            for gate in GATES[:-1]:
+                prior = gates.get(gate)
+                if not isinstance(prior, dict) or prior.get("status") not in {"pass", "waived"}:
+                    errors.append(
+                        f"{display(manifest_path)}: release gate is pass but {gate} gate is not pass/waived"
+                    )
+
+    for artifact in ARTIFACTS:
+        path = task_dir / artifact
+        if not path.is_file():
+            errors.append(f"{display(task_dir)}: missing {artifact}")
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as error:
+            errors.append(f"{display(path)}: unreadable: {error}")
+            continue
+        for heading in REQUIRED_HEADINGS[artifact]:
+            if not has_heading(text, heading):
+                errors.append(f"{display(path)}: missing heading {heading}")
+
+    return errors, warnings, manifest
+
+
+def gate_report(manifest: dict | None) -> dict[str, str]:
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("gates"), dict):
+        return {}
+    report: dict[str, str] = {}
+    for gate in GATES:
+        entry = manifest["gates"].get(gate)
+        if isinstance(entry, dict) and isinstance(entry.get("status"), str):
+            report[gate] = entry["status"]
+        else:
+            report[gate] = "invalid"
+    return report
+
+
+def next_gate(report: dict[str, str]) -> str | None:
+    for gate in GATES:
+        if report.get(gate) not in {"pass", "waived"}:
+            return gate
+    return None
+
+
+def find_tasks(root: Path) -> list[Path]:
+    return sorted(path.parent for path in root.glob("*/task.json"))
+
+
+def find_all_tasks(roots: list[Path]) -> list[Path]:
+    tasks = {task for root in roots for task in find_tasks(root)}
+    return sorted(tasks)
+
+
+def print_report(task_dir: Path, errors: list[str], warnings: list[str], manifest: dict | None) -> None:
+    title = manifest.get("title", "unknown") if isinstance(manifest, dict) else "unknown"
+    print(f"Task: {task_dir.name} — {title}")
+    if isinstance(manifest, dict):
+        print(
+            f"Owner: {manifest.get('owner', 'unknown')}; "
+            f"risk: {manifest.get('risk_level', 'unknown')}; "
+            f"stage: {manifest.get('stage', 'unknown')}"
+        )
+    report = gate_report(manifest)
+    for gate in GATES:
+        print(f"  {gate:14} {report.get(gate, 'missing')}")
+    upcoming = next_gate(report)
+    if upcoming:
+        print(f"Next gate: {upcoming}")
+    else:
+        print("All gates are pass or waived.")
+    for warning in warnings:
+        print(f"Warning: {warning}")
+    for error in errors:
+        print(f"Error: {error}", file=sys.stderr)
+
+
+def cmd_new(args: argparse.Namespace) -> int:
+    output = Path(args.output).expanduser() if args.output else DEFAULT_WORK_DIR / args.id
+    try:
+        written = create_task(output, args.id, args.title, args.owner, args.risk)
+    except (ValueError, FileExistsError, OSError) as error:
+        print(f"Cannot create task: {error}", file=sys.stderr)
+        return 1
+    print(f"Created {display(output)} ({len(written)} files)")
+    print(f"Next: fill task-contract.md, then update gates in {display(output / 'task.json')}.")
+    print(f"Check: python3 scripts/sdlc.py check {display(output)}")
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    if args.all:
+        roots = [Path(path).expanduser() for path in args.root] if args.root else [DEFAULT_EXAMPLE_DIR, DEFAULT_WORK_DIR]
+        if args.root:
+            missing = [root for root in roots if not root.is_dir()]
+            if missing:
+                if args.json:
+                    print("[]")
+                print(
+                    f"Root does not exist: {', '.join(display(root) for root in missing)}",
+                    file=sys.stderr,
+                )
+                return 1
+        tasks = find_all_tasks(roots)
+        if not tasks:
+            if args.json:
+                print("[]")
+            else:
+                print("No task workspaces found.")
+            return 1
+    else:
+        if not args.path:
+            print("Provide a task directory or use --all.", file=sys.stderr)
+            return 2
+        tasks = [Path(args.path).expanduser()]
+
+    results: list[dict] = []
+    failed = False
+    for task_dir in tasks:
+        errors, warnings, manifest = validate_task(task_dir)
+        report = gate_report(manifest)
+        open_gates = [gate for gate, status in report.items() if status not in {"pass", "waived"}]
+        task_failed = bool(errors) or bool(open_gates)
+        failed = failed or task_failed
+        results.append(
+            {
+                "path": display(task_dir),
+                "errors": errors,
+                "warnings": warnings,
+                "gates": report,
+                "open_gates": open_gates,
+                "ready": not task_failed,
+            }
+        )
+        if not args.json:
+            print_report(task_dir, errors, warnings, manifest)
+            if open_gates:
+                print(f"Open gates: {', '.join(open_gates)}", file=sys.stderr)
+            if len(tasks) > 1:
+                print()
+
+    if args.json:
+        print(json.dumps(results, ensure_ascii=False, indent=2))
+        return 1 if failed else 0
+    if failed:
+        print("SDLC check failed: close errors and open gates.", file=sys.stderr)
+        return 1
+    print(f"SDLC check passed ({len(tasks)} task(s)).")
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    task_dir = Path(args.path).expanduser()
+    errors, warnings, manifest = validate_task(task_dir)
+    print_report(task_dir, errors, warnings, manifest)
+    if errors:
+        return 1
+    report = gate_report(manifest)
+    if any(status not in {"pass", "waived"} for status in report.values()):
+        return 3
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    new_parser = subparsers.add_parser("new", help="create a task workspace from templates")
+    new_parser.add_argument("id")
+    new_parser.add_argument("--title", required=True)
+    new_parser.add_argument("--owner", required=True)
+    new_parser.add_argument("--risk", choices=sorted(RISK_LEVELS), default="medium")
+    new_parser.add_argument("--output")
+    new_parser.set_defaults(func=cmd_new)
+
+    check_parser = subparsers.add_parser("check", help="validate task workspaces and closed gates")
+    check_parser.add_argument("path", nargs="?")
+    check_parser.add_argument("--all", action="store_true", help="check examples and work, or --root")
+    check_parser.add_argument("--root", action="append", help="root directory to scan; repeatable")
+    check_parser.add_argument("--json", action="store_true")
+    check_parser.set_defaults(func=cmd_check)
+
+    status_parser = subparsers.add_parser("status", help="show gate status for one task")
+    status_parser.add_argument("path")
+    status_parser.set_defaults(func=cmd_status)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

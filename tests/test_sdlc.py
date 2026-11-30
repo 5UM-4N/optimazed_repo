@@ -1,0 +1,247 @@
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import sdlc
+
+
+def make_task(directory: Path, task_id: str = "demo") -> Path:
+    output = directory / task_id
+    sdlc.create_task(output, task_id, "Demo task", "owner", "low", today="2026-11-30")
+    return output
+
+
+def update_manifest(task_dir: Path, mutate) -> None:
+    path = task_dir / "task.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    mutate(data)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def close_all_gates(task_dir: Path) -> None:
+    evidence = {
+        "intake": "task-contract.md: criteria",
+        "design": "design.md: decision",
+        "plan": "task-contract.md: plan",
+        "implementation": "decision-log.md: diff/commit",
+        "verification": "eval-plan.md: results",
+        "review": "risk-register.md: findings",
+        "release": "release-checklist.md: checks",
+    }
+
+    def mutate(data):
+        for gate, value in evidence.items():
+            data["gates"][gate] = {
+                "status": "pass",
+                "owner": "owner",
+                "evidence": value,
+            }
+
+    update_manifest(task_dir, mutate)
+
+
+class SdlcTests(unittest.TestCase):
+    def test_create_task_writes_manifest_and_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            manifest = json.loads((task_dir / "task.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["id"], "demo")
+            self.assertEqual(manifest["stage"], "intake")
+            self.assertEqual(set(manifest["gates"]), set(sdlc.GATES))
+            for artifact in sdlc.ARTIFACTS:
+                self.assertTrue((task_dir / artifact).is_file(), artifact)
+
+    def test_new_task_has_warnings_but_no_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            errors, warnings, _ = sdlc.validate_task(task_dir)
+            self.assertEqual(errors, [])
+            self.assertIn("gate intake is pending", warnings)
+
+    def test_pass_gate_requires_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"]["intake"].update({"status": "pass", "owner": "owner"})
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("evidence is empty" in error for error in errors))
+
+    def test_pass_gate_rejects_null_owner_and_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"]["intake"] = {"status": "pass", "owner": None, "evidence": None}
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("owner is empty" in error for error in errors))
+            self.assertTrue(any("evidence is empty" in error for error in errors))
+
+    def test_pass_gate_evidence_must_reference_expected_artifact(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"]["intake"].update(
+                    {"status": "pass", "owner": "owner", "evidence": "looks good"}
+                )
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("should reference one of" in error for error in errors))
+
+    def test_release_gate_requires_prior_gates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"]["release"].update(
+                    {"status": "pass", "owner": "owner", "evidence": "release-checklist.md"}
+                )
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("release gate is pass but intake gate" in error for error in errors))
+
+    def test_gate_report_handles_malformed_gate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"]["intake"] = "pass"
+
+            update_manifest(task_dir, mutate)
+            manifest = sdlc.load_manifest(task_dir)
+            self.assertEqual(sdlc.gate_report(manifest)["intake"], "invalid")
+
+    def test_unhashable_fields_are_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["risk_level"] = []
+                data["stage"] = {}
+                data["gates"]["intake"]["status"] = []
+
+            update_manifest(task_dir, mutate)
+            errors, _, manifest = sdlc.validate_task(task_dir)
+            self.assertTrue(any("risk_level" in error for error in errors))
+            self.assertTrue(any("unknown stage" in error for error in errors))
+            self.assertTrue(any("invalid status" in error for error in errors))
+            self.assertEqual(sdlc.gate_report(manifest)["intake"], "invalid")
+
+    def test_evidence_hint_rejects_negated_claim(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"]["review"].update(
+                    {"status": "pass", "owner": "owner", "evidence": "no review performed"}
+                )
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("should reference one of" in error for error in errors))
+
+    def test_status_returns_3_for_open_gates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["status", str(task_dir)])
+            self.assertEqual(code, 3)
+
+    def test_json_with_missing_root_is_empty_list(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "missing"
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["check", "--all", "--root", str(missing), "--json"])
+            self.assertEqual(code, 1)
+            self.assertEqual(json.loads(stdout.getvalue()), [])
+
+    def test_heading_inside_fence_is_not_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            design = task_dir / "design.md"
+            text = design.read_text(encoding="utf-8").replace("## Rollback", "## Undo")
+            design.write_text(text + "\n```text\n## Rollback\n```\n", encoding="utf-8")
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("missing heading ## Rollback" in error for error in errors))
+
+    def test_check_cli_fails_with_open_gates_and_json_is_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["check", str(task_dir), "--json"])
+            self.assertEqual(code, 1)
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(payload[0]["open_gates"][0], "intake")
+            self.assertFalse(payload[0]["ready"])
+
+    def test_check_cli_passes_when_all_gates_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            close_all_gates(task_dir)
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["check", str(task_dir)])
+            self.assertEqual(code, 0)
+            self.assertIn("SDLC check passed", stdout.getvalue())
+
+    def test_check_all_fails_on_empty_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["check", "--all", "--root", directory])
+            self.assertEqual(code, 1)
+            self.assertIn("No task workspaces", stdout.getvalue())
+
+    def test_template_placeholder_is_not_resubstituted(self):
+        text = sdlc.render_template(
+            "task-contract.md",
+            {
+                "id": "demo",
+                "title": "{{date}}",
+                "owner": "owner",
+                "risk": "low",
+                "date": "2026-11-30",
+            },
+        )
+        self.assertIn("# Task contract: {{date}}", text)
+
+    def test_create_refuses_non_empty_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "demo"
+            output.mkdir()
+            (output / "existing.txt").write_text("x", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                sdlc.create_task(output, "demo", "Demo", "owner")
+
+    def test_invalid_task_id_is_rejected(self):
+        with self.assertRaises(ValueError):
+            sdlc.create_task(Path("/tmp/does-not-matter"), "Bad ID", "Demo", "owner")
+
+    def test_demo_example_is_valid_and_complete(self):
+        example = Path(__file__).resolve().parents[1] / "examples" / "sdlc-demo"
+        if not example.exists():
+            self.skipTest("demo example is not created yet")
+        errors, warnings, manifest = sdlc.validate_task(example)
+        self.assertEqual(errors, [])
+        self.assertIsNotNone(manifest)
+        self.assertEqual(sdlc.next_gate(sdlc.gate_report(manifest)), None)
+        self.assertTrue(all(status in {"pass", "waived"} for status in sdlc.gate_report(manifest).values()))
+
+
+if __name__ == "__main__":
+    unittest.main()

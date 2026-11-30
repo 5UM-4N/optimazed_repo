@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +26,47 @@ class SlugTests(unittest.TestCase):
         text = "# Заголовок\n\n```text\n# Не заголовок\n[ссылка](missing.md)\n```\n"
         self.assertEqual(check_docs.heading_slugs(text), ["заголовок"])
         self.assertEqual(check_docs.link_targets(text), [])
+
+    def test_repository_agents_have_frontmatter(self):
+        self.assertEqual(check_docs.check_agents(), [])
+
+    def test_check_markdown_finds_broken_anchor(self):
+        with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
+            root = Path(directory)
+            (root / "target.md").write_text("# Раздел\n", encoding="utf-8")
+            source = root / "source.md"
+            source.write_text("[bad](target.md#missing)\n", encoding="utf-8")
+            errors = check_docs.check_markdown(source)
+            self.assertTrue(any("broken internal anchor" in error for error in errors))
+
+    def test_check_markdown_accepts_valid_anchor(self):
+        with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
+            root = Path(directory)
+            (root / "target.md").write_text("# Раздел\n", encoding="utf-8")
+            source = root / "source.md"
+            source.write_text("[ok](target.md#раздел)\n", encoding="utf-8")
+            self.assertEqual(check_docs.check_markdown(source), [])
+
+    def test_check_markdown_rejects_link_escape(self):
+        with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
+            source = Path(directory) / "source.md"
+            source.write_text("[bad](../../../../etc/passwd)\n", encoding="utf-8")
+            errors = check_docs.check_markdown(source)
+            self.assertTrue(any("link escapes repository" in error for error in errors))
+
+    def test_check_markdown_rejects_trailing_whitespace(self):
+        with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
+            source = Path(directory) / "source.md"
+            source.write_text("text \n", encoding="utf-8")
+            errors = check_docs.check_markdown(source)
+            self.assertTrue(any("trailing whitespace" in error for error in errors))
+
+    def test_check_markdown_rejects_forbidden_reference(self):
+        with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
+            source = Path(directory) / "source.md"
+            source.write_text("https://example.com\n", encoding="utf-8")
+            errors = check_docs.check_markdown(source)
+            self.assertTrue(any("forbidden" in error for error in errors))
 
 
 if __name__ == "__main__":

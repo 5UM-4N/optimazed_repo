@@ -9,6 +9,7 @@
 | [Практики репозиториев](ecosystem/repository-patterns.md) | Структура и механизмы сторонних проектов | 24.11.2026 | Ежеквартально или при существенном изменении проекта |
 | [Синхронизируемые источники](reference/README.md) | Fingerprints и доступность страниц | 30.11.2026 (baseline) | После каждого sync; при смене URL |
 | [Агенты и стоимость](agent-engineering/harnesses-and-costs.md) | Условия поставщиков, allowance, лимиты | 30.11.2026 | Перед покупкой, настройкой или сменой провайдера |
+| [AI SDLC Control Plane](sdlc/README.md) | CLI, gates, шаблоны и пример | 30.11.2026 | При изменении `scripts/sdlc.py` или шаблонов |
 | [InfoSec и legal readiness](ai-engineering/infosec-and-legal.md) | Применимые требования и формулировки | 30.11.2026 (intake) | Перед релизом, при смене юрисдикции или продукта |
 | [Legal review tracker](ai-engineering/legal-review-tracker.md) | Статус вопросов юристу и evidence | 30.11.2026 | При каждом изменении scope или ответе counsel |
 
