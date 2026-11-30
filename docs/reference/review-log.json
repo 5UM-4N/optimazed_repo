@@ -1,0 +1,160 @@
+{
+  "updated_at": "2026-11-30",
+  "note": "Fingerprints are change signals, not approval. Set status to reviewed and reviewed_at only after checking the primary source.",
+  "sources": [
+    {
+      "source_id": "anthropic-api",
+      "topic": "models-and-apis",
+      "sha256": "5d1dee28367923fa9586f58d37c2d3e6de53e58848ede70f63d273210f7d154c",
+      "characters": 1254,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "google-genai",
+      "topic": "models-and-apis",
+      "sha256": "30785c46366fdf94dceefc5138db8bdc84698771d647ef6fdc17390a4f31721f",
+      "characters": 37325,
+      "status": "reviewed",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": "2026-11-30",
+      "reviewer": "agent-assisted",
+      "notes": "Fetched 2026-11-30; author guide references source as pointer only; no product-specific claim required update."
+    },
+    {
+      "source_id": "huggingface-datasets",
+      "topic": "data-and-training",
+      "sha256": "212efe6d22f816d549cb7d2d3327b1b1f7c77523c3bd76aab34c3ee8cf35a61e",
+      "characters": 4042,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "huggingface-transformers",
+      "topic": "models-and-training",
+      "sha256": "fb096b256d213bf22dd5d037852275543aaa6fd69788a361cbd7873f98b7b03e",
+      "characters": 5268,
+      "status": "reviewed",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": "2026-11-30",
+      "reviewer": "agent-assisted",
+      "notes": "Fetched 2026-11-30; author guide references source as pointer only; no product-specific claim required update."
+    },
+    {
+      "source_id": "kserve",
+      "topic": "deployment-and-serving",
+      "sha256": "6e221851a8cf7669604e5643075c93c5ec127f247ef07c73da024bb4545fae16",
+      "characters": 6220,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "langchain",
+      "topic": "rag-and-orchestration",
+      "sha256": "f7178d6ca4b7c7d514c2f8fe429c869df5e79dda2e84aa82c5f26ae42e40657f",
+      "characters": 228584,
+      "status": "reviewed",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": "2026-11-30",
+      "reviewer": "agent-assisted",
+      "notes": "Fetched 2026-11-30; author guide references source as pointer only; no product-specific claim required update."
+    },
+    {
+      "source_id": "llamaindex",
+      "topic": "rag-and-orchestration",
+      "sha256": "11e9718eefd301e6007abe5c7dd11244dd377c7d95b8ae52a61139fe6b747323",
+      "characters": 18918,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "mlflow",
+      "topic": "evaluation-and-operations",
+      "sha256": "c597e4ba35e7413380c2d0a43fc02b2c5abbade875b40efb0e94c33f16ba724a",
+      "characters": 1131,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "nist-ai-rmf",
+      "topic": "governance-and-risk",
+      "sha256": "b3ba3e9204eddfbd1cf3dc9ab7d455c4f13e9dc674d22bc9df02d0c6a5c77b59",
+      "characters": 7133,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "openai-api",
+      "topic": "models-and-apis",
+      "sha256": "abb2dbade15f71aff8a5384de78e2dfc63788317fa0e1d4a08e01a4b8dc313ef",
+      "characters": 40582,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "opentelemetry-genai",
+      "topic": "monitoring-and-observability",
+      "sha256": "dfe6f1d455a75f178395fcf9f3933c5c30c396b7b7789dd13aebcae47f4a7791",
+      "characters": 1222,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "owasp-genai",
+      "topic": "security",
+      "sha256": "4c5437349c9a56b718876322d3a13c4ccf869815891d1877bc381126394b591b",
+      "characters": 3997,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "pytorch",
+      "topic": "data-and-training",
+      "sha256": "ffdf2f0ffd7f4ac74547a90b814719fc6339e63ae6e0ef28d1e6cb999f8ec1b3",
+      "characters": 23452,
+      "status": "baseline",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "vllm",
+      "topic": "inference-and-serving",
+      "sha256": "e61614ccbc73ecf312eaeacefe5577f231cac6393136a365d99ea426281db410",
+      "characters": 10979,
+      "status": "reviewed",
+      "baseline_at": "2026-11-30",
+      "reviewed_at": "2026-11-30",
+      "reviewer": "agent-assisted",
+      "notes": "Fetched 2026-11-30; author guide references source as pointer only; no product-specific claim required update."
+    }
+  ]
+}

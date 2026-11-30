@@ -23,6 +23,7 @@
 | [Управление AI-рисками](ai-engineering/risk-management.md) | Threat modeling, controls, eval gates, инциденты и governance | Практическая процедура; не юридическая рекомендация |
 | [Privacy и AI-инциденты](ai-engineering/privacy-and-incidents.md) | Data flows, logs, retention, containment, escalation и postmortem | Практическая памятка; сверяйте локальные требования |
 | [InfoSec и legal readiness](ai-engineering/infosec-and-legal.md) | Security controls, provider/contract review и checklist для юриста | Не является аудитом или юридическим заключением |
+| [Legal review tracker](ai-engineering/legal-review-tracker.md) | Вопросы, evidence и статус review у профильного специалиста | Шаблон; не юридическое заключение |
 | [Постановка задачи и выбор модели](ai-engineering/problem-framing-and-model-choice.md) | Baseline, критерии, hosted/local, архитектурный выбор и pilot | Практическая процедура без рейтингов |
 | [Prompting и context engineering](ai-engineering/prompting-and-context.md) | Контракт задачи, контекст, структурированный вывод, тесты и token-оптимизация | Практическая процедура |
 | [Стоимость и эффективность AI](ai-engineering/cost-and-efficiency.md) | Полная стоимость, baseline, ресурсы, бюджеты и измеряемая оптимизация | Практическая процедура без тарифных таблиц |
@@ -30,7 +31,10 @@
 | [Мультимодальные AI-системы](ai-engineering/multimodal-systems.md) | Изображения, аудио, потоки кадров, preprocessing, eval, privacy и resource limits | Практическая процедура без привязки к API |
 | [Predictive ML](ai-engineering/predictive-ml.md) | Target, feature leakage, split, метрики, batch/online deployment и drift | Практическое руководство для non-generative ML |
 | [Синхронизируемые источники](reference/README.md) | Allowlist и fingerprints первичных технических документов | Автоматически обновляются еженедельно; тексты не зеркалируются |
+| [Поддержка актуальности](MAINTENANCE.md) | Реестр изменчивых страниц, даты и триггеры перепроверки | Рабочий реестр |
+
 Репозиторий содержит project-scoped конфигурацию OpenCode и компактные skills в [`.opencode/`](../.opencode/). Она не меняет глобальные настройки пользователя.
+
 ## Как развивать материалы
 
 1. Перепроверять быстро меняющиеся сведения перед публикацией.

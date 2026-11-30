@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,9 @@ FORBIDDEN = re.compile(
     r"(?<!\w)\[\d{1,3}\]|/Users/|source-researcher|source-research",
     re.IGNORECASE,
 )
-LINK = re.compile(r"\[[^]]+\]\(([^)]+)\)")
+LINK = re.compile(r"!?\[[^]]*\]\(([^)]+)\)")
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+FENCE = re.compile(r"^\s*(```|~~~)")
 FRONTMATTER = {
     "name": re.compile(r"^name:\s*(.+)$", re.MULTILINE),
     "description": re.compile(r"^description:\s*(.+)$", re.MULTILINE),
@@ -31,6 +34,60 @@ def markdown_files() -> list[Path]:
     ]
 
 
+def without_fenced_code(text: str) -> str:
+    """Keep line count, but blank fenced code so links/headings inside it are ignored."""
+    lines: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if fence is None and FENCE.match(line):
+            fence = stripped[:3]
+            lines.append("")
+            continue
+        if fence is not None:
+            if stripped.startswith(fence):
+                fence = None
+            lines.append("")
+            continue
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def strip_inline_markdown(text: str) -> str:
+    text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"[*_~]", "", text)
+
+
+def slugify(text: str) -> str:
+    text = strip_inline_markdown(text).strip().lower()
+    text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
+    return re.sub(r"\s+", "-", text).strip("-")
+
+
+def heading_slugs(text: str) -> list[str]:
+    """Approximate GitHub heading anchors, including duplicate suffixes."""
+    slugs: list[str] = []
+    seen: dict[str, int] = {}
+    for line in without_fenced_code(text).splitlines():
+        match = HEADING.match(line)
+        if not match:
+            continue
+        base = slugify(match.group(2))
+        if not base:
+            continue
+        count = seen.get(base, 0)
+        seen[base] = count + 1
+        slugs.append(base if count == 0 else f"{base}-{count}")
+    return slugs
+
+
+def link_targets(text: str) -> list[str]:
+    return [target.strip() for target in LINK.findall(without_fenced_code(text))]
+
+
 def check_markdown(path: Path) -> list[str]:
     errors: list[str] = []
     text = path.read_text(encoding="utf-8")
@@ -43,10 +100,28 @@ def check_markdown(path: Path) -> list[str]:
     if FORBIDDEN.search(text):
         errors.append(f"{relative}: forbidden URL, citation, video, or local-path reference")
 
-    for target in LINK.findall(text):
-        target = target.split("#", maxsplit=1)[0]
-        if target and not (path.parent / target).resolve().exists():
-            errors.append(f"{relative}: broken internal link: {target}")
+    for target in link_targets(text):
+        if target.startswith("<") and target.endswith(">"):
+            target = target[1:-1]
+        if target.startswith(("mailto:", "tel:")):
+            continue
+        file_part, _, anchor = target.partition("#")
+        file_part = file_part.split("?", maxsplit=1)[0]
+        anchor = unquote(anchor)
+        target_path = (path.parent / file_part).resolve() if file_part else path.resolve()
+
+        if file_part and not target_path.exists():
+            errors.append(f"{relative}: broken internal link: {file_part}")
+            continue
+        if not anchor or not target_path.is_file() or target_path.suffix.lower() != ".md":
+            continue
+        try:
+            target_text = target_path.read_text(encoding="utf-8")
+        except OSError as error:
+            errors.append(f"{relative}: unreadable link target: {target}: {error}")
+            continue
+        if anchor not in set(heading_slugs(target_text)):
+            errors.append(f"{relative}: broken internal anchor: {target}")
 
     return errors
 

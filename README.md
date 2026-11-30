@@ -11,6 +11,7 @@
 - [Выбор MCP](docs/mcp/README.md) — проектная политика интеграций и безопасности.
 - [Карта AI/ML lifecycle](docs/ai-engineering/README.md) — области разработки ИИ-систем и пробелы в руководствах.
 - [Синхронизируемые источники](docs/reference/README.md) — еженедельно обновляемые fingerprints первичной документации.
+- [Поддержка актуальности](docs/MAINTENANCE.md) — какие страницы перепроверять и когда.
 
 ## Темы
 
@@ -29,8 +30,9 @@
 
 ```bash
 python3 scripts/check_docs.py
+python3 scripts/reference_review.py --check
 python3 scripts/prompt_inventory.py
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`prompt_inventory.py` показывает размер исходных prompt/config-файлов, не фактический token count.
+`reference_review.py` сравнивает fingerprints с review baseline и сигнализирует об изменениях, требующих проверки первоисточника. `prompt_inventory.py` показывает размер исходных prompt/config-файлов, не фактический token count.

@@ -1,0 +1,25 @@
+name: Reference review
+
+on:
+  push:
+    paths:
+      - "docs/reference/generated/**"
+      - "docs/reference/review-log.json"
+      - "docs/reference/sources.json"
+  pull_request:
+    paths:
+      - "docs/reference/**"
+
+permissions:
+  contents: read
+
+jobs:
+  review-status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check fingerprint baseline
+        run: python3 scripts/reference_review.py --check
