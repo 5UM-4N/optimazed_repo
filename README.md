@@ -5,6 +5,7 @@
 ## С чего начать
 
 - [AI SDLC Control Plane](docs/sdlc/README.md) — полный цикл с gates, шаблонами артефактов, CLI и примером.
+- [Автоматизация проекта](docs/automation.md) — что запускается само, а что остаётся на review человеку.
 - [Самообучение агентов](docs/agent-engineering/self-learning.md) — как превращать corrections и failures в проверяемые правила.
 - [Карта документации](docs/README.md) — где искать рекомендации и как читать материалы.
 - [План развития](docs/ROADMAP.md) — этапы превращения заметок в проверяемый практический репозиторий.
@@ -39,6 +40,7 @@ python3 scripts/sdlc.py check --all
 python3 scripts/repo_map.py --root .
 python3 scripts/prompt_inventory.py
 python3 -m unittest discover -s tests -p 'test_*.py'
+python3 scripts/automate.py --write reports/status.md
 ```
 
-`reference_review.py` сравнивает fingerprints с review baseline и сигнализирует об изменениях, требующих проверки первоисточника. `sdlc.py` проверяет артефакты и закрытие gates; открытые gates дают exit 1. `repo_map.py` показывает файлы, тесты, docs и entry points, не читая содержимое. `prompt_inventory.py` показывает размер исходных prompt/config-файлов, не фактический token count.
+`reference_review.py` сравнивает fingerprints с review baseline и сигнализирует об изменениях, требующих проверки первоисточника. `sdlc.py` проверяет артефакты и закрытие gates; открытые gates дают exit 1. `repo_map.py` показывает файлы, тесты, docs и entry points, не читая содержимое. `prompt_inventory.py` показывает размер исходных prompt/config-файлов, не фактический token count. `automate.py` запускает все проверки и собирает отчёт с human review queue; CI делает это еженедельно.

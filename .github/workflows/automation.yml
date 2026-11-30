@@ -1,0 +1,37 @@
+name: Project automation
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run deterministic project checks
+        run: python3 scripts/automate.py --write reports/status.md
+      - name: Publish report to job summary
+        if: always()
+        run: |
+          if [ -f reports/status.md ]; then
+            cat reports/status.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Report not generated; see job log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-status
+          path: reports/status.md
+          if-no-files-found: warn

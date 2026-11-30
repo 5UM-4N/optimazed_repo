@@ -2,6 +2,7 @@
 .serena/
 /harness2/
 /work/
+/reports/
 /dist/
 __pycache__/
 *.py[cod]

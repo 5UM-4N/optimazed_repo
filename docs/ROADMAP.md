@@ -85,6 +85,7 @@
 - [x] Добавить research pipeline с source status, relevance и citations.
 - [x] Усилить provenance и source coverage в QUALITY.
 - [x] Добавить безопасное сжатие контекста и измерение savings в token plan.
+- [x] Автоматизировать сводный отчёт, weekly CI audit и human review queue.
 
 ### 8. Поддержка актуальности
 
