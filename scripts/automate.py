@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,10 +18,42 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REPORT = ROOT / "reports" / "status.md"
+CHECK_ENV_KEYS = (
+    "PATH",
+    "HOME",
+    "USERPROFILE",
+    "TMPDIR",
+    "TMP",
+    "TEMP",
+    "SYSTEMROOT",
+    "WINDIR",
+    "PATHEXT",
+    "LANG",
+    "LC_ALL",
+)
 
 
-def portable(text: str) -> str:
+def portable(text: str | bytes) -> str:
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", errors="replace")
     return text.replace(str(ROOT), ".").replace(sys.executable, "python")
+
+
+def positive_int(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("must be a positive integer") from error
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return parsed
+
+
+def check_environment() -> dict[str, str]:
+    """Pass only process/runtime essentials, never ambient provider credentials."""
+    env = {key: os.environ[key] for key in CHECK_ENV_KEYS if key in os.environ}
+    env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"})
+    return env
 
 
 def run_check(name: str, args: list[str], timeout: int) -> dict:
@@ -30,9 +64,11 @@ def run_check(name: str, args: list[str], timeout: int) -> dict:
         completed = subprocess.run(
             command,
             cwd=ROOT,
-            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            env=check_environment(),
             text=True,
             capture_output=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
         return {
@@ -51,6 +87,15 @@ def run_check(name: str, args: list[str], timeout: int) -> dict:
             "duration_seconds": round(time.monotonic() - started, 2),
             "stdout": portable((error.stdout or "")[-8000:]),
             "stderr": f"timeout after {timeout}s",
+        }
+    except OSError as error:
+        return {
+            "name": name,
+            "command": display_command,
+            "returncode": -1,
+            "duration_seconds": round(time.monotonic() - started, 2),
+            "stdout": "",
+            "stderr": f"could not start check: {error}",
         }
 
 
@@ -123,7 +168,7 @@ def build_report(checks: list[dict], human_items: list[str], repo_summary: dict)
     failed = [check["name"] for check in checks if check["returncode"] != 0]
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "overall": "fail" if failed else "pass",
+        "automated_checks": "fail" if failed else "pass",
         "failed_checks": failed,
         "checks": checks,
         "human_review": human_items,
@@ -131,12 +176,18 @@ def build_report(checks: list[dict], human_items: list[str], repo_summary: dict)
     }
 
 
+def safe_inline(value: object) -> str:
+    text = " ".join(str(value).split())
+    return html.escape(text, quote=False).replace("|", "&#124;").replace("`", "&#96;")
+
+
 def render_markdown(report: dict) -> str:
     lines = [
         "# Project status",
         "",
         f"Generated: {report['generated_at']}",
-        f"Overall: **{report['overall'].upper()}**",
+        f"Automated checks: **{report['automated_checks'].upper()}**",
+        "Human review is tracked separately below; this status is not a release approval.",
         "",
         "## Automated checks",
         "",
@@ -158,28 +209,38 @@ def render_markdown(report: dict) -> str:
                 f"- Truncated: {repo.get('truncated')}",
                 f"- Tests: {repo.get('tests')}",
                 f"- Docs: {repo.get('docs')}",
-                f"- Languages: {', '.join(f'{key} ({value})' for key, value in repo.get('languages', {}).items())}",
+                f"- Languages: {', '.join(f'{safe_inline(key)} ({value})' for key, value in repo.get('languages', {}).items())}",
             ]
         )
 
     lines.extend(["", "## Human review queue", ""])
     if report["human_review"]:
-        lines.extend(f"- [ ] {item}" for item in report["human_review"])
+        lines.extend(f"- [ ] {safe_inline(item)}" for item in report["human_review"])
     else:
         lines.append("- [ ] Нет обязательных ручных пунктов.")
 
     lines.extend(["", "## Command output", ""])
     for check in report["checks"]:
-        lines.extend(
+        output = "\n".join(
             [
-                f"### {check['name']}",
-                "",
-                "```text",
                 f"$ {check['command']}",
                 f"exit={check['returncode']}",
                 check["stdout"].strip() or "(no stdout)",
                 check["stderr"].strip() or "(no stderr)",
-                "```",
+            ]
+        )
+        longest_backticks = max(
+            (len(match.group(0)) for match in re.finditer(r"`+", output)),
+            default=0,
+        )
+        fence = "`" * max(3, longest_backticks + 1)
+        lines.extend(
+            [
+                f"### {check['name']}",
+                "",
+                f"{fence}text",
+                output,
+                fence,
                 "",
             ]
         )
@@ -212,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", nargs="?", const=str(DEFAULT_REPORT), help="write Markdown report")
     parser.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
-    parser.add_argument("--timeout", type=int, default=120, help="per-check timeout in seconds")
+    parser.add_argument("--timeout", type=positive_int, default=120, help="per-check timeout in seconds")
     args = parser.parse_args(argv)
 
     checks = [
@@ -239,13 +300,14 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as error:
             print(f"Cannot write report: {error}", file=sys.stderr)
             return 1
-        print(f"Wrote {path}")
+        message = f"Wrote {path}"
+        print(message, file=sys.stderr if args.json else sys.stdout)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     elif not args.write:
         print(render_markdown(report))
-    return 0 if report["overall"] == "pass" else 1
+    return 0 if report["automated_checks"] == "pass" else 1
 
 
 if __name__ == "__main__":
