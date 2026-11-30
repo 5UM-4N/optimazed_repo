@@ -10,17 +10,22 @@
 | [Рабочий цикл агента](agent-engineering/workflow.md) | Постановка задач, контекст, проверка и отчёт | Практическое руководство |
 | [Проектирование custom skills](agent-engineering/skills-design.md) | Контракты, context budget, маршрутизация, eval и поддержка | Практическое руководство |
 | [Самообучение агентов](agent-engineering/self-learning.md) | Когда и как превращать corrections и failures в проверяемые правила, skills и тесты | Практическое руководство |
+| [Subagent workflow](agent-engineering/subagent-workflow.md) | Task brief, review package, fix loop и verification-before-completion | Практическое руководство |
+| [Repo map](agent-engineering/repo-map.md) | Дешёвая локальная карта файлов, тестов, docs и entry points | Практическое руководство и CLI |
+| [Research pipeline](agent-engineering/research-pipeline.md) | Source status, fanout, relevance, citations и честный no-finding | Практическое руководство |
 | [Оценка агентов](agent-engineering/evaluation.md) | Свои задачи, метрики качества/цены/времени | Методика без привязки к одному вендору |
 | [OpenCode в репозитории](opencode/README.md) | Навигация по материалам OpenCode для этого проекта | Индекс раздела |
 | [Оптимизация OpenCode](opencode/token-optimization-plan.md) | Измерение, инструкции, compaction, skills и MCP | План; конфигурацию сверять с актуальной документацией |
 | [Skills и агенты OpenCode](opencode/skills-and-agents.md) | Форматы, обнаружение, роли и проверка skills | Сверено с проектной конфигурацией на 24.11.2026 |
 | [Выбор MCP](mcp/README.md) | Принципы выбора, безопасность и измерение пользы | Практическая политика проекта |
+| [MCP tool design](mcp/tool-design.md) | Контракт tool, lifecycle, bounds, evidence и gateway | Практическое руководство |
 | [Обзор практик репозиториев](ecosystem/repository-patterns.md) | Skills, workflow и инструменты контекста | Срез 24.11.2026; без рейтинга по популярности |
 | [Карта AI/ML lifecycle](ai-engineering/README.md) | Полный цикл создания и эксплуатации AI-систем | Карта покрытия и приоритетов |
 | [Данные для AI-систем](ai-engineering/data-governance.md) | Происхождение, качество, безопасность, разделение и эксплуатация наборов данных | Практическая процедура |
 | [Обучение и адаптация](ai-engineering/training-and-adaptation.md) | Выбор prompting/RAG/fine-tuning, eval, воспроизводимость и релиз | Практическая процедура |
 | [RAG и retrieval](ai-engineering/rag-systems.md) | Ingestion, индексация, поиск, grounded generation, eval и безопасность | Практическая процедура |
 | [Serving и эксплуатация](ai-engineering/serving-and-operations.md) | Production serving, SLO, нагрузка, fallback, rollout, observability и privacy | Практическая процедура |
+| [Agent gateway](ai-engineering/agent-gateway-operations.md) | Сессии, tenant isolation, capacity, metering, transport borders и graceful shutdown | Практическая процедура |
 | [Оценка AI-систем](ai-engineering/evaluation.md) | Offline/online eval, метрики, judges, safety testing и release gates | Практическая процедура |
 | [Управление AI-рисками](ai-engineering/risk-management.md) | Threat modeling, controls, eval gates, инциденты и governance | Практическая процедура; не юридическая рекомендация |
 | [Privacy и AI-инциденты](ai-engineering/privacy-and-incidents.md) | Data flows, logs, retention, containment, escalation и postmortem | Практическая памятка; сверяйте локальные требования |

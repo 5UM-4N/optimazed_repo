@@ -99,6 +99,24 @@ OPTIONAL_HEADINGS = {
         "## Verification",
         "## Decision",
     ),
+    "task-brief.md": (
+        "## Task",
+        "## Context",
+        "## Constraints",
+        "## Acceptance criteria",
+        "## Verification",
+        "## Stop conditions",
+        "## Report",
+    ),
+    "review-package.md": (
+        "## What changed",
+        "## Requirements",
+        "## Base and head",
+        "## Tests",
+        "## Reviewer focus",
+        "## Known limitations",
+        "## Review rules",
+    ),
 }
 
 

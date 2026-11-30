@@ -11,6 +11,8 @@
 - [release-checklist.md](release-checklist.md) — task-level проверки, rollback и владелец; политики release остаются в профильных документах.
 - [decision-log.md](decision-log.md) — журнал решений и компромиссов.
 - [learning-record.md](learning-record.md) — запись обучения: trigger, evidence, lesson, target и проверка; создаётся по необходимости.
+- [task-brief.md](task-brief.md) — brief для implementer-субагента: контекст, границы, критерии и stop conditions.
+- [review-package.md](review-package.md) — пакет для независимого review: diff, tests, фокус и ограничения.
 - [incident-report.md](incident-report.md) — инцидент, containment, root cause и follow-up; используется по необходимости.
 
 Шаблон не является доказательством. Gate закрывается только заполненным evidence, которое можно воспроизвести.

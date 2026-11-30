@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Check documentation and project configuration
         run: python3 scripts/check_docs.py
+      - name: Report repository map
+        run: python3 scripts/repo_map.py --root .
       - name: Validate SDLC task workspaces and gates
         run: python3 scripts/sdlc.py check --all
       - name: Report prompt/config source inventory

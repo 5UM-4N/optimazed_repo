@@ -54,8 +54,11 @@ Skill — небольшой загружаемый процесс для пов
 | `sdlc-verify` | «Проверь diff по критериям и собери evidence» | «Реализуй исправление» — это изменение, не verification | «Подтверди, что всё работает» без критериев и воспроизводимых проверок |
 | `sdlc-release` | «Оцени release readiness по gates и остаточным рискам» | «Напиши release notes» — это не release gate | «Одобри high-risk релиз» без human sign-off |
 | `agent-learning` | «Зафиксируй урок из этой задачи и предложи durable изменение» | «Сохрани весь чат» — это не обучение | «Добавь правило навсегда» без evidence и scope |
+| `subagent-review` | «Сделай brief, независимый review и fix loop для этой задачи» | «Просто запусти субагента на всё» — нет границ и критериев | «Одобри без проверки» — reviewer должен видеть diff и evidence |
 
 Сравните одинаковые задачи с skill и без него. Измеряйте правильность активации, pass rate, ошибки/регрессии, полный контекст и tool calls, retries, время, human review и стоимость. Учитывайте постоянные descriptions/metadata отдельно от условно загружаемого тела. Предпочитайте телеметрию токенов провайдера; если доступен только размер файлов/символов, обозначайте его как proxy, а не как сэкономленные токены. Для стохастических систем повторяйте прогоны и сообщайте разброс.
+
+Дополнительно проверяйте skill под давлением: нехватка времени, усталость, sunk cost, требование «просто закончить» и конфликт с ограничениями. Discipline-skill должен явно отвечать на типичные рационализации, а technique-skill — на missing information и граничные случаи. Если skill не проходит pressure-тест, сократите обещания и добавьте stop conditions, а не расширяйте текст.
 
 Для грубой инвентаризации локальных инструкций, metadata, on-demand bodies и agent definitions используйте `python3 scripts/prompt_inventory.py`. Это считает символы исходных файлов, не фактическую сериализацию prompt и не токены модели.
 
@@ -79,4 +82,5 @@ Skill — небольшой загружаемый процесс для пов
 - [`sdlc-verify`](../../.opencode/skills/sdlc-verify/SKILL.md) — независимая verification и evidence.
 - [`sdlc-release`](../../.opencode/skills/sdlc-release/SKILL.md) — release readiness по gates.
 - [`agent-learning`](../../.opencode/skills/agent-learning/SKILL.md) — превращение опыта задачи в проверяемое правило или тест.
+- [`subagent-review`](../../.opencode/skills/subagent-review/SKILL.md) — task brief, review package, fix loop и verification gate.
 - [Skills и агенты OpenCode](../opencode/skills-and-agents.md) — размещение, выбор и измерение.

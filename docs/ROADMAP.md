@@ -75,7 +75,18 @@
 - [x] Добавить демонстрационный пример артефактов, pass/waived gates и CI-проверку.
 - [x] Добавить optional learning record и CLI `learn` для самообучения.
 
-### 7. Поддержка актуальности
+### 7. Agent tooling patterns
+
+- [x] Добавить subagent workflow с task brief, review package и fix loop.
+- [x] Добавить verification-before-completion и cannot-verify правила.
+- [x] Добавить локальную repo map без LLM и внешнего индекса.
+- [x] Описать MCP tool contract, lifecycle, bounds и evidence.
+- [x] Описать agent gateway: сессии, tenant, capacity, metering и borders.
+- [x] Добавить research pipeline с source status, relevance и citations.
+- [x] Усилить provenance и source coverage в QUALITY.
+- [x] Добавить безопасное сжатие контекста и измерение savings в token plan.
+
+### 8. Поддержка актуальности
 
 - [x] Ввести единый формат проверки фактов и дат актуализации.
 - [x] Настроить еженедельную синхронизацию первичных источников в отдельные generated-файлы.

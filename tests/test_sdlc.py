@@ -232,6 +232,23 @@ class SdlcTests(unittest.TestCase):
             errors, _, _ = sdlc.validate_task(task_dir)
             self.assertEqual(errors, [])
 
+    def test_optional_task_brief_headings_are_validated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            text = sdlc.render_template(
+                "task-brief.md",
+                {
+                    "id": "demo",
+                    "title": "Demo",
+                    "owner": "owner",
+                    "risk": "low",
+                    "date": "2026-11-30",
+                },
+            ).replace("## Context", "## Background")
+            (task_dir / "task-brief.md").write_text(text, encoding="utf-8")
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("missing heading ## Context" in error for error in errors))
+
     def test_optional_learning_record_headings_are_validated(self):
         with tempfile.TemporaryDirectory() as directory:
             task_dir = make_task(Path(directory))

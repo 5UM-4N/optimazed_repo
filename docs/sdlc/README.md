@@ -35,7 +35,7 @@ python3 scripts/sdlc.py check work/demo-task
 - [Жизненный цикл](lifecycle.md) — этапы, entry/exit criteria, артефакты и gates.
 - [Слабости ИИ и контроли](weaknesses.md) — какие риски снижает продукт и какое evidence требует.
 - [Роли и skills](roles.md) — кто принимает решение и какие процедуры использует.
-- [Шаблоны](templates/README.md) — task contract, context pack, design, system card, risk register, eval plan, release checklist, decision log, optional learning record и optional incident report.
+- [Шаблоны](templates/README.md) — task contract, context pack, design, system card, risk register, eval plan, release checklist, decision log, optional task brief, review package, learning record и incident report.
 - [Пример](../../examples/sdlc-demo/README.md) — синтетическая задача с pass и waived gates, показывающая границу evidence.
 - `scripts/sdlc.py` — создание workspace, status, проверка gates и learning record.
 

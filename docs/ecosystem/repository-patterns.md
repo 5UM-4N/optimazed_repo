@@ -54,9 +54,24 @@
 - Не переиспользовать результат кэша после изменения задачи, patch, образа, модели или тестов.
 - Результаты тестов, поведение агента и judge-оценки — разные сигналы; не сводить их без маркировки в один показатель.
 
+## Паттерны из agent-tooling репозиториев
+
+Срез 30.11.2026. Это не аудит и не перенос кода; ниже — практики, которые были адаптированы в этом репозитории.
+
+| Репозиторий | Наблюдаемый паттерн | Что применено |
+|---|---|---|
+| `morluto/rea` | Локальный CLI/MCP с общей моделью выполнения; явное владение процессом, evidence provenance, границы ресурсов и tool contracts. | [MCP tool design](../mcp/tool-design.md), provenance-метки в [QUALITY](../QUALITY.md), lifecycle/cancellation/cleanup. |
+| `headroomlabs-ai/headroom` | Обратимая компрессия, сохранение точных ошибок, fail-open/passthrough, измерение savings на holdout и confidence intervals. | Раздел о безопасном сжатии в [оптимизации OpenCode](../opencode/token-optimization-plan.md). |
+| `Graphify-Labs/graphify` | Локальная детерминированная карта кода без LLM, метки `EXTRACTED`/`INFERRED`, project config и игнорирование generated-каталогов. | [Repo map](../agent-engineering/repo-map.md) и `scripts/repo_map.py`. |
+| `obra/superpowers` | Task brief, независимый review package, fix loop, verification-before-completion, тестирование skills под давлением. | [Subagent workflow](../agent-engineering/subagent-workflow.md), шаблоны task brief/review package, усиленный `sdlc-verify`. |
+| `mvanhorn/last30days-skill` | Preflight, fanout по источникам, source status, relevance/entity grounding, дедупликация, citations и честный no-finding. | [Research pipeline](../agent-engineering/research-pipeline.md), source status в [QUALITY](../QUALITY.md), обновлённый `fact-verification`. |
+| `Tracer-Cloud/opensre` | Gateway с сессиями, tenant isolation, capacity gate, turn metering, transport borders и наблюдаемостью. | [Agent gateway operations](../ai-engineering/agent-gateway-operations.md), checklist для сессий и metering. |
+
 ## Что применяем в этом репозитории
 
 - Оставляем короткие проектные skills и роли вместо копирования больших каталогов.
 - Не подключаем компрессор вывода без baseline, проверки качества и пути к исходному результату.
 - Не используем проценты экономии из README стороннего проекта как ожидаемый результат.
 - Для каждого будущего интеграционного теста фиксируем точные условия и критерии принятия.
+- Считаем evidence provenance и source status частью результата, а не оформлением.
+- Не запускаем параллельных implementer-субагентов на пересекающиеся файлы.
