@@ -1,6 +1,6 @@
 # Шаблоны артефактов
 
-Основные шаблоны создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `incident-report.md` не входит в обязательный workspace и добавляется при инциденте. Плейсхолдеры вида `{{id}}` заменяются при создании workspace.
+Основные шаблоны создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. Оба не входят в обязательный workspace. Плейсхолдеры вида `{{id}}` заменяются при создании.
 
 - [task-contract.md](task-contract.md) — задача, пользователи, критерии, non-goals, план и stop conditions.
 - [context-pack.md](context-pack.md) — минимальный контекст, ограничения, команды и триггеры обновления.
@@ -10,6 +10,7 @@
 - [eval-plan.md](eval-plan.md) — критерии, evidence, результаты и ограничения.
 - [release-checklist.md](release-checklist.md) — task-level проверки, rollback и владелец; политики release остаются в профильных документах.
 - [decision-log.md](decision-log.md) — журнал решений и компромиссов.
+- [learning-record.md](learning-record.md) — запись обучения: trigger, evidence, lesson, target и проверка; создаётся по необходимости.
 - [incident-report.md](incident-report.md) — инцидент, containment, root cause и follow-up; используется по необходимости.
 
 Шаблон не является доказательством. Gate закрывается только заполненным evidence, которое можно воспроизвести.

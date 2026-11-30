@@ -9,6 +9,7 @@
 | [Агенты и стоимость](agent-engineering/harnesses-and-costs.md) | Харнесы, стоимость задачи, локальные модели и безопасность | Практические принципы без тарифных таблиц |
 | [Рабочий цикл агента](agent-engineering/workflow.md) | Постановка задач, контекст, проверка и отчёт | Практическое руководство |
 | [Проектирование custom skills](agent-engineering/skills-design.md) | Контракты, context budget, маршрутизация, eval и поддержка | Практическое руководство |
+| [Самообучение агентов](agent-engineering/self-learning.md) | Когда и как превращать corrections и failures в проверяемые правила, skills и тесты | Практическое руководство |
 | [Оценка агентов](agent-engineering/evaluation.md) | Свои задачи, метрики качества/цены/времени | Методика без привязки к одному вендору |
 | [OpenCode в репозитории](opencode/README.md) | Навигация по материалам OpenCode для этого проекта | Индекс раздела |
 | [Оптимизация OpenCode](opencode/token-optimization-plan.md) | Измерение, инструкции, compaction, skills и MCP | План; конфигурацию сверять с актуальной документацией |

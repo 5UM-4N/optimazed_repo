@@ -13,6 +13,7 @@
 - `eval-plan.md` — критерии, evidence и ограничения.
 - `release-checklist.md` — release readiness.
 - `decision-log.md` — журнал решений.
+- `learning-record.md` — необязательная запись обучения: почему non-applicable gates стали `waived`, а не `pass`.
 
 ## Проверка
 

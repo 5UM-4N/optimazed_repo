@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -86,6 +87,18 @@ REQUIRED_HEADINGS = {
     "eval-plan.md": ("## Criteria", "## Evidence", "## Results"),
     "release-checklist.md": ("## Checks", "## Rollback", "## Owner"),
     "decision-log.md": ("## Decisions",),
+}
+OPTIONAL_HEADINGS = {
+    "learning-record.md": (
+        "## Trigger",
+        "## Observation",
+        "## Evidence",
+        "## Lesson",
+        "## Proposed change",
+        "## Scope and expiry",
+        "## Verification",
+        "## Decision",
+    ),
 }
 
 
@@ -307,6 +320,19 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
             if not has_heading(text, heading):
                 errors.append(f"{display(path)}: missing heading {heading}")
 
+    for artifact, headings in OPTIONAL_HEADINGS.items():
+        path = task_dir / artifact
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as error:
+            errors.append(f"{display(path)}: unreadable: {error}")
+            continue
+        for heading in headings:
+            if not has_heading(text, heading):
+                errors.append(f"{display(path)}: missing heading {heading}")
+
     return errors, warnings, manifest
 
 
@@ -448,6 +474,54 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_learn(args: argparse.Namespace) -> int:
+    task_dir = Path(args.path).expanduser()
+    errors, _, manifest = validate_task(task_dir)
+    if errors or not isinstance(manifest, dict):
+        print("Cannot create learning record: task has validation errors", file=sys.stderr)
+        for error in errors:
+            print(f"Error: {error}", file=sys.stderr)
+        return 1
+    record = task_dir / "learning-record.md"
+    if record.is_symlink():
+        print(f"{display(record)} is a symlink; refusing to write", file=sys.stderr)
+        return 1
+    if record.exists() and not args.force:
+        print(f"{display(record)} already exists; use --force to overwrite", file=sys.stderr)
+        return 1
+    values = {
+        "id": clean_text(str(manifest.get("id", task_dir.name)), 64),
+        "title": clean_text(str(manifest["title"]), 200),
+        "owner": clean_text(str(manifest["owner"]), 100),
+        "risk": clean_text(str(manifest.get("risk_level", "medium")), 20),
+        "date": date.today().isoformat(),
+    }
+    temp_path: Path | None = None
+    try:
+        text = render_template("learning-record.md", values)
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            dir=task_dir,
+            prefix=".learning-",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            handle.write(text)
+            temp_path = Path(handle.name)
+        temp_path.replace(record)
+    except OSError as error:
+        print(f"Cannot write learning record: {error}", file=sys.stderr)
+        return 1
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+    print(f"Created {display(record)}")
+    print("Fill trigger, evidence, lesson, target, scope/expiry, verification, and decision.")
+    print("Then run: python3 scripts/sdlc.py check " + display(task_dir))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -470,6 +544,15 @@ def build_parser() -> argparse.ArgumentParser:
     status_parser = subparsers.add_parser("status", help="show gate status for one task")
     status_parser.add_argument("path")
     status_parser.set_defaults(func=cmd_status)
+
+    learn_parser = subparsers.add_parser("learn", help="create a learning record for a task")
+    learn_parser.add_argument("path")
+    learn_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite an existing learning record after preserving the prior version",
+    )
+    learn_parser.set_defaults(func=cmd_learn)
 
     return parser
 

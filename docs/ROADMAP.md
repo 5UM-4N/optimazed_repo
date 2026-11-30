@@ -56,6 +56,7 @@
 - [x] Зафиксировать eval повторяемости и полной стоимости skills.
 - [x] Добавить custom skills для bounded code change и security-focused review.
 - [x] Добавить custom skill для legal intake без юридических заключений.
+- [x] Добавить skill agent-learning и процесс самообучения в проекте.
 
 ### 5. MCP и интеграции
 
@@ -72,6 +73,7 @@
 - [x] Добавить CLI для создания workspace, status и проверки gates.
 - [x] Добавить skills intake/verify/release и read-only release reviewer.
 - [x] Добавить демонстрационный пример артефактов, pass/waived gates и CI-проверку.
+- [x] Добавить optional learning record и CLI `learn` для самообучения.
 
 ### 7. Поддержка актуальности
 

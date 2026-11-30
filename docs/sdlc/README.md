@@ -35,9 +35,9 @@ python3 scripts/sdlc.py check work/demo-task
 - [Жизненный цикл](lifecycle.md) — этапы, entry/exit criteria, артефакты и gates.
 - [Слабости ИИ и контроли](weaknesses.md) — какие риски снижает продукт и какое evidence требует.
 - [Роли и skills](roles.md) — кто принимает решение и какие процедуры использует.
-- [Шаблоны](templates/README.md) — task contract, context pack, design, system card, risk register, eval plan, release checklist, decision log и optional incident report.
+- [Шаблоны](templates/README.md) — task contract, context pack, design, system card, risk register, eval plan, release checklist, decision log, optional learning record и optional incident report.
 - [Пример](../../examples/sdlc-demo/README.md) — синтетическая задача с pass и waived gates, показывающая границу evidence.
-- `scripts/sdlc.py` — создание workspace, status и проверка gates.
+- `scripts/sdlc.py` — создание workspace, status, проверка gates и learning record.
 
 ## Модель задачи
 
@@ -56,7 +56,17 @@ work/<task-id>/
 └── decision-log.md
 ```
 
-`task.json` хранит идентификатор, владельца, риск, текущий этап и статусы gates. Артефакты содержат evidence, а не только намерения. `incident-report.md` не создаётся автоматически и добавляется при инциденте.
+`task.json` хранит идентификатор, владельца, риск, текущий этап и статусы gates. Артефакты содержат evidence, а не только намерения. `learning-record.md` создаётся командой `learn`; `incident-report.md` не создаётся автоматически и добавляется при инциденте.
+
+## Самообучение
+
+Если сработал триггер из [самообучения агентов](../agent-engineering/self-learning.md), создайте запись обучения:
+
+```bash
+python3 scripts/sdlc.py learn work/demo-task
+```
+
+Заполните trigger, evidence, lesson, target, scope/expiry и verification. Правило становится частью проекта только после human review, особенно для `AGENTS.md` и skills; эффект измеряется после активации. Одна запись на задачу; `--force` заменяет её, поэтому сохраните предыдущую версию.
 
 ## Сценарий с агентом
 

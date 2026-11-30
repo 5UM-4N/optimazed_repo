@@ -160,6 +160,91 @@ class SdlcTests(unittest.TestCase):
                 code = sdlc.main(["status", str(task_dir)])
             self.assertEqual(code, 3)
 
+    def test_learn_creates_learning_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["learn", str(task_dir)])
+            self.assertEqual(code, 0)
+            record = task_dir / "learning-record.md"
+            self.assertTrue(record.is_file())
+            text = record.read_text(encoding="utf-8")
+            self.assertIn("## Trigger", text)
+            self.assertIn("## Evidence", text)
+
+    def test_learn_refuses_overwrite_without_force(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sdlc.main(["learn", str(task_dir)]), 0)
+                self.assertEqual(sdlc.main(["learn", str(task_dir)]), 1)
+
+    def test_learn_force_replaces_existing_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sdlc.main(["learn", str(task_dir)]), 0)
+            record = task_dir / "learning-record.md"
+            record.write_text(record.read_text(encoding="utf-8") + "\nOLD\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sdlc.main(["learn", str(task_dir), "--force"]), 0)
+            self.assertNotIn("OLD", record.read_text(encoding="utf-8"))
+
+    def test_learn_rejects_invalid_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["gates"] = {}
+
+            update_manifest(task_dir, mutate)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["learn", str(task_dir)])
+            self.assertEqual(code, 1)
+            self.assertFalse((task_dir / "learning-record.md").exists())
+
+    def test_learn_rejects_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = make_task(root, "source")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sdlc.main(["learn", str(source)]), 0)
+            target = source / "learning-record.md"
+            before = target.read_text(encoding="utf-8")
+            task_dir = make_task(root, "target")
+            (task_dir / "learning-record.md").symlink_to(target)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["learn", str(task_dir), "--force"])
+            self.assertEqual(code, 1)
+            self.assertEqual(target.read_text(encoding="utf-8"), before)
+
+    def test_learn_missing_path_returns_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["learn", str(Path(directory) / "missing")])
+            self.assertEqual(code, 1)
+
+    def test_generated_learning_record_is_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sdlc.main(["learn", str(task_dir)]), 0)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertEqual(errors, [])
+
+    def test_optional_learning_record_headings_are_validated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                sdlc.main(["learn", str(task_dir)])
+            record = task_dir / "learning-record.md"
+            record.write_text(
+                record.read_text(encoding="utf-8").replace("## Evidence", "## Proof"),
+                encoding="utf-8",
+            )
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("missing heading ## Evidence" in error for error in errors))
+
     def test_json_with_missing_root_is_empty_list(self):
         with tempfile.TemporaryDirectory() as directory:
             missing = Path(directory) / "missing"

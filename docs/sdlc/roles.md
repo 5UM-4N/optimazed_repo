@@ -13,7 +13,7 @@
 | Security reviewer | Какие угрозы и остаточный риск | risk register, findings | Не заменяет профильный аудит |
 | Release owner | Готово ли к rollout и откату | release checklist | Не выпускает с открытым критичным риском |
 | Incident owner | Как остановить, локализовать и восстановить | [incident report](templates/incident-report.md), postmortem | Не скрывает инцидент |
-| Knowledge curator | Актуально ли guidance и нет ли дублей | docs, maintenance | Не переписывает историю без даты |
+| Knowledge curator | Актуально ли guidance и нет ли дублей | docs, maintenance, [learning record](templates/learning-record.md) | Не переписывает историю без даты |
 
 ## Skills
 
