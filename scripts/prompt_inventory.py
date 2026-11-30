@@ -41,7 +41,9 @@ def _files(root: Path, relative: str, suffix: str) -> list[Path]:
         return []
     return sorted(
         path for path in base.rglob(f"*{suffix}")
-        if path.is_file() and not (SKIP_DIRS & set(path.relative_to(root).parts))
+        if path.is_file()
+        and not path.is_symlink()
+        and not (SKIP_DIRS & set(path.relative_to(root).parts))
     )
 
 
@@ -66,7 +68,11 @@ def inventory(root: Path = ROOT) -> dict[str, int]:
         "skill_body_chars_on_demand": skill_body_chars,
         "agents": len(agents),
         "agent_definition_chars": sum(len(path.read_text(encoding="utf-8")) for path in agents),
-        "config_chars": len(config.read_text(encoding="utf-8")) if config.exists() else 0,
+        "config_chars": (
+            len(config.read_text(encoding="utf-8"))
+            if config.exists() and not config.is_symlink()
+            else 0
+        ),
     }
 
 

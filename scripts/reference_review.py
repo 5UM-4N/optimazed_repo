@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -28,6 +29,8 @@ def parse_fingerprint(path: Path) -> dict[str, str]:
 def load_current(root: Path = GENERATED) -> dict[str, dict]:
     current: dict[str, dict] = {}
     for path in sorted(root.glob("*.txt")):
+        if path.is_symlink():
+            continue
         data = parse_fingerprint(path)
         source_id = data.get("source_id") or path.stem
         current[source_id] = {
@@ -47,7 +50,7 @@ def load_registry(path: Path = REGISTRY) -> dict[str, dict]:
 
 
 def load_log(path: Path = LOG) -> dict[str, dict]:
-    if not path.exists():
+    if path.is_symlink() or not path.exists():
         return {}
     payload = json.loads(path.read_text(encoding="utf-8"))
     return {entry["source_id"]: entry for entry in payload.get("sources", [])}
@@ -91,6 +94,12 @@ def write_baseline(
     path: Path = LOG,
     today: str | None = None,
 ) -> None:
+    if path.is_symlink():
+        raise ValueError("review log must not be a symlink")
+    if path.parent.is_symlink():
+        raise ValueError("review log parent must not be a symlink")
+    if path.exists() and not path.is_file():
+        raise ValueError("review log must be a regular file")
     today = today or date.today().isoformat()
     previous = load_log(path)
     entries: list[dict] = []
@@ -125,7 +134,23 @@ def write_baseline(
         ),
         "sources": entries,
     }
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=".review-log-",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            handle.write(text)
+            temp_path = Path(handle.name)
+        temp_path.replace(path)
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -139,7 +164,11 @@ def main(argv: list[str] | None = None) -> int:
 
     current = load_current(args.generated)
     if args.write_baseline:
-        write_baseline(current, args.log)
+        try:
+            write_baseline(current, args.log)
+        except (OSError, ValueError) as error:
+            print(f"Cannot write baseline: {error}", file=sys.stderr)
+            return 1
 
     baseline = load_log(args.log)
     report = compare(current, baseline)

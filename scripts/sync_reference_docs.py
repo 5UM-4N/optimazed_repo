@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import hashlib
 import html
+import ipaddress
 import json
 import re
+import socket
 import sys
 import urllib.error
 import urllib.parse
@@ -15,11 +17,32 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PATH_ROOT = ROOT
 SOURCES_FILE = ROOT / "docs" / "reference" / "sources.json"
 OUTPUT_DIR = ROOT / "docs" / "reference" / "generated"
 MAX_BYTES = 1_500_000
 TIMEOUT_SECONDS = 30
 USER_AGENT = "ai-engineering-reference-sync/1.0"
+
+
+class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject redirects to another scheme, host, or port before following them."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(newurl)
+        if (
+            new.scheme != "https"
+            or new.username
+            or new.password
+            or new.hostname != old.hostname
+            or (new.port or 443) != (old.port or 443)
+        ):
+            raise ValueError(f"Unsafe redirect: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(SafeRedirectHandler())
 
 
 class TextExtractor(HTMLParser):
@@ -73,17 +96,47 @@ def validate_sources(raw: object) -> list[dict[str, str]]:
     return sources
 
 
+def ensure_public_host(source: dict[str, str]) -> None:
+    parsed = urllib.parse.urlsplit(source["url"])
+    host = parsed.hostname
+    if not host:
+        raise ValueError(f"Source has no hostname: {source['id']}")
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)
+    except socket.gaierror as error:
+        raise ValueError(f"Cannot resolve source host for {source['id']}: {error}") from error
+    if not infos:
+        raise ValueError(f"Source host did not resolve: {source['id']}")
+    for info in infos:
+        address = info[4][0]
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError as error:
+            raise ValueError(f"Invalid resolved address for {source['id']}: {address}") from error
+        if not ip.is_global:
+            raise ValueError(
+                f"Source host must resolve to public addresses: {source['id']} -> {address}"
+            )
+
+
 def fetch_text(source: dict[str, str]) -> str:
+    ensure_public_host(source)
     request = urllib.request.Request(
         source["url"],
         headers={"User-Agent": USER_AGENT, "Accept": "text/html,text/plain,text/markdown"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        with OPENER.open(request, timeout=TIMEOUT_SECONDS) as response:
             final = urllib.parse.urlsplit(response.geturl())
             original = urllib.parse.urlsplit(source["url"])
-            if final.scheme != "https" or final.hostname != original.hostname:
-                raise ValueError(f"Unexpected redirect host for {source['id']}")
+            if (
+                final.scheme != "https"
+                or final.username
+                or final.password
+                or final.hostname != original.hostname
+                or (final.port or 443) != (original.port or 443)
+            ):
+                raise ValueError(f"Unexpected redirect target for {source['id']}")
             content_type = response.headers.get_content_type()
             if content_type not in {"text/html", "text/plain", "text/markdown"}:
                 raise ValueError(f"Unsupported content type for {source['id']}: {content_type}")
@@ -119,14 +172,27 @@ def render(source: dict[str, str], text: str) -> bytes:
 
 
 def sync() -> None:
+    if SOURCES_FILE.is_symlink():
+        raise RuntimeError("sources.json must not be a symlink")
+    path_root = PATH_ROOT.resolve()
+    for path in (SOURCES_FILE, OUTPUT_DIR):
+        try:
+            path.resolve().relative_to(path_root)
+        except ValueError as error:
+            raise RuntimeError(f"Reference path escapes repository: {path}") from error
     raw = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     sources = validate_sources(raw)
+    if OUTPUT_DIR.is_symlink():
+        raise RuntimeError("generated directory must not be a symlink")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # Migrate files created by the earlier full-text snapshotter. Even when a
     # source is unavailable, never leave copied third-party page text behind.
     for source in sources:
         target = OUTPUT_DIR / f"{source['id']}.txt"
+        if target.is_symlink():
+            target.unlink()
+            continue
         if target.exists():
             existing = target.read_text(encoding="utf-8", errors="replace")
             if not existing.startswith(f"source_id={source['id']}\n"):
@@ -153,10 +219,13 @@ def sync() -> None:
     source_ids = {source["id"] for source in sources}
     for stale in OUTPUT_DIR.glob("*.txt"):
         if stale.stem not in snapshots:
-            if stale.stem not in source_ids:
+            if stale.stem not in source_ids or stale.is_symlink():
                 stale.unlink()
     for source_id, content in snapshots.items():
-        (OUTPUT_DIR / f"{source_id}.txt").write_bytes(content)
+        target = OUTPUT_DIR / f"{source_id}.txt"
+        if target.is_symlink():
+            target.unlink()
+        target.write_bytes(content)
     print(f"Synchronized {len(snapshots)} reference pages; {len(failures)} source(s) unchanged.")
 
 

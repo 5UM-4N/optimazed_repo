@@ -35,6 +35,44 @@ class ValidateSourcesTests(unittest.TestCase):
                 SYNC.validate_sources(sources)
 
 
+class RedirectTests(unittest.TestCase):
+    def test_rejects_redirect_to_other_scheme_host_or_port(self):
+        handler = SYNC.SafeRedirectHandler()
+        request = SYNC.urllib.request.Request("https://docs.example.test/a")
+        for target in (
+            "http://docs.example.test/b",
+            "https://127.0.0.1/b",
+            "https://docs.example.test:8443/b",
+            "https://user:pass@docs.example.test/b",
+        ):
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                handler.redirect_request(request, None, 302, "Found", {}, target)
+
+    def test_allows_same_host_and_port(self):
+        handler = SYNC.SafeRedirectHandler()
+        request = SYNC.urllib.request.Request("https://docs.example.test/a")
+        result = handler.redirect_request(
+            request, None, 302, "Found", {}, "https://docs.example.test/b"
+        )
+        self.assertIsNotNone(result)
+
+
+class PublicHostTests(unittest.TestCase):
+    def test_accepts_public_address(self):
+        info = [(2, 1, 6, "", ("93.184.216.34", 443))]
+        with patch.object(SYNC.socket, "getaddrinfo", return_value=info):
+            SYNC.ensure_public_host({"id": "docs-a", "url": "https://docs.example.test/"})
+
+    def test_rejects_non_public_addresses(self):
+        for address in ("127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "fe80::1"):
+            info = [(2, 1, 6, "", (address, 443))]
+            with self.subTest(address=address), patch.object(
+                SYNC.socket, "getaddrinfo", return_value=info
+            ):
+                with self.assertRaises(ValueError):
+                    SYNC.ensure_public_host({"id": "docs-a", "url": "https://docs.example.test/"})
+
+
 class TextExtractionTests(unittest.TestCase):
     def test_excludes_executable_and_style_content(self):
         parser = SYNC.TextExtractor()
@@ -58,6 +96,7 @@ class SyncTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
+        SYNC.PATH_ROOT = root
         self.output_dir = root / "generated"
         self.output_dir.mkdir()
         self.sources_file = root / "sources.json"
@@ -101,6 +140,33 @@ class SyncTests(unittest.TestCase):
                 SYNC.sync()
         self.assertEqual(existing.read_bytes(), previous)
         self.assertFalse((self.output_dir / "docs-b.txt").exists())
+
+    def test_does_not_follow_symlinked_generated_file(self):
+        outside = Path(self.temp.name) / "outside.txt"
+        outside.write_text("safe", encoding="utf-8")
+        target = self.output_dir / "docs-a.txt"
+        target.symlink_to(outside)
+        with patch.object(SYNC, "fetch_text", return_value="new source"):
+            SYNC.sync()
+        self.assertEqual(outside.read_text(encoding="utf-8"), "safe")
+        self.assertFalse(target.is_symlink())
+        self.assertTrue(target.is_file())
+
+    def test_refuses_symlinked_generated_directory(self):
+        real = Path(self.temp.name) / "real"
+        real.mkdir()
+        link = Path(self.temp.name) / "link"
+        link.symlink_to(real, target_is_directory=True)
+        SYNC.OUTPUT_DIR = link
+        with self.assertRaises(RuntimeError):
+            SYNC.sync()
+
+    def test_refuses_symlinked_sources_file(self):
+        link = Path(self.temp.name) / "sources-link.json"
+        link.symlink_to(self.sources_file)
+        SYNC.SOURCES_FILE = link
+        with self.assertRaises(RuntimeError):
+            SYNC.sync()
 
     def test_migrates_legacy_copied_content_even_when_fetch_fails(self):
         legacy = self.output_dir / "docs-a.txt"

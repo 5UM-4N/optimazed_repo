@@ -125,7 +125,10 @@ def validate_task_id(task_id: str) -> None:
 
 
 def render_template(name: str, values: dict[str, str]) -> str:
-    text = (TEMPLATE_DIR / name).read_text(encoding="utf-8")
+    path = TEMPLATE_DIR / name
+    if path.is_symlink():
+        raise ValueError(f"template must not be a symlink: {path.name}")
+    text = path.read_text(encoding="utf-8")
     return PLACEHOLDER.sub(lambda match: values.get(match.group(1), match.group(0)), text)
 
 
@@ -171,6 +174,8 @@ def create_task(
     if not owner:
         raise ValueError("owner must not be empty")
 
+    if output.is_symlink():
+        raise ValueError(f"{display(output)} must not be a symlink")
     if output.exists():
         existing = [path for path in output.iterdir() if path.name != ".DS_Store"]
         if existing:
@@ -243,7 +248,11 @@ def load_manifest(task_dir: Path) -> dict:
 def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
     errors: list[str] = []
     warnings: list[str] = []
+    if task_dir.is_symlink():
+        return [f"{display(task_dir)}: symlink not allowed"], warnings, None
     manifest_path = task_dir / "task.json"
+    if manifest_path.is_symlink():
+        return [f"{display(manifest_path)}: symlink not allowed"], warnings, None
     if not manifest_path.is_file():
         return [f"{display(task_dir)}: missing task.json"], warnings, None
     try:
@@ -308,6 +317,9 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
 
     for artifact in ARTIFACTS:
         path = task_dir / artifact
+        if path.is_symlink():
+            errors.append(f"{display(path)}: symlink not allowed")
+            continue
         if not path.is_file():
             errors.append(f"{display(task_dir)}: missing {artifact}")
             continue
@@ -322,6 +334,9 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
 
     for artifact, headings in OPTIONAL_HEADINGS.items():
         path = task_dir / artifact
+        if path.is_symlink():
+            errors.append(f"{display(path)}: symlink not allowed")
+            continue
         if not path.is_file():
             continue
         try:
@@ -510,7 +525,7 @@ def cmd_learn(args: argparse.Namespace) -> int:
             handle.write(text)
             temp_path = Path(handle.name)
         temp_path.replace(record)
-    except OSError as error:
+    except (OSError, ValueError) as error:
         print(f"Cannot write learning record: {error}", file=sys.stderr)
         return 1
     finally:

@@ -27,6 +27,27 @@ class ReferenceReviewTests(unittest.TestCase):
         self.assertEqual([entry["source_id"] for entry in report["missing"]], ["d"])
         self.assertEqual([entry["source_id"] for entry in report["pending_review"]], ["b", "c"])
 
+    def test_write_baseline_rejects_symlink_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "target.json"
+            target.write_text("safe", encoding="utf-8")
+            log = Path(directory) / "review-log.json"
+            log.symlink_to(target)
+            with self.assertRaises(ValueError):
+                reference_review.write_baseline({}, log)
+            self.assertEqual(target.read_text(encoding="utf-8"), "safe")
+
+    def test_write_baseline_rejects_symlinked_parent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real = root / "real"
+            real.mkdir()
+            link = root / "link"
+            link.symlink_to(real, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                reference_review.write_baseline({}, link / "review-log.json")
+            self.assertFalse((real / "review-log.json").exists())
+
     def test_write_baseline_preserves_reviewed_entry_and_resets_changed_entry(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "review-log.json"

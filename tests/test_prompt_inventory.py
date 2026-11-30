@@ -41,6 +41,25 @@ class PromptInventoryTests(unittest.TestCase):
         self.assertEqual(result["agent_definition_chars"], len("Agent prompt"))
         self.assertEqual(result["config_chars"], 2)
 
+    def test_inventory_skips_symlinked_skill_and_config(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            skill_dir = root / ".opencode" / "skills" / "demo"
+            skill_dir.mkdir(parents=True)
+            real = skill_dir / "real.md"
+            real.write_text("---\nname: demo\ndescription: Demo\n---\nBody\n", encoding="utf-8")
+            (skill_dir / "SKILL.md").symlink_to(real)
+            config = root / ".opencode" / "opencode.jsonc"
+            config.parent.mkdir(parents=True, exist_ok=True)
+            config_target = root / "config.jsonc"
+            config_target.write_text("{}", encoding="utf-8")
+            config.symlink_to(config_target)
+
+            result = INVENTORY.inventory(root)
+
+        self.assertEqual(result["skills"], 0)
+        self.assertEqual(result["config_chars"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

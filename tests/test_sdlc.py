@@ -313,6 +313,45 @@ class SdlcTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 sdlc.create_task(output, "demo", "Demo", "owner")
 
+    def test_create_refuses_symlink_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real = root / "real"
+            real.mkdir()
+            link = root / "link"
+            link.symlink_to(real, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                sdlc.create_task(link, "demo", "Demo", "owner")
+
+    def test_symlink_artifact_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            target = task_dir / "task-contract.md"
+            design = task_dir / "design.md"
+            design.unlink()
+            design.symlink_to(target)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("symlink not allowed" in error for error in errors))
+
+    def test_symlink_task_directory_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real = make_task(root, "real")
+            link = root / "link"
+            link.symlink_to(real, target_is_directory=True)
+            errors, _, _ = sdlc.validate_task(link)
+            self.assertTrue(any("symlink not allowed" in error for error in errors))
+
+    def test_symlink_manifest_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            manifest = task_dir / "task.json"
+            real = task_dir / "task.json.real"
+            manifest.rename(real)
+            manifest.symlink_to(real)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("symlink not allowed" in error for error in errors))
+
     def test_invalid_task_id_is_rejected(self):
         with self.assertRaises(ValueError):
             sdlc.create_task(Path("/tmp/does-not-matter"), "Bad ID", "Demo", "owner")

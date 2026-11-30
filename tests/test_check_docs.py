@@ -68,6 +68,16 @@ class SlugTests(unittest.TestCase):
             errors = check_docs.check_markdown(source)
             self.assertTrue(any("forbidden" in error for error in errors))
 
+    def test_check_markdown_rejects_symlink(self):
+        with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
+            root = Path(directory)
+            target = root / "target.md"
+            target.write_text("# Target\n", encoding="utf-8")
+            source = root / "source.md"
+            source.symlink_to(target)
+            errors = check_docs.check_markdown(source)
+            self.assertTrue(any("symlink not allowed" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

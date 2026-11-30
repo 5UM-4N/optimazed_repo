@@ -94,8 +94,10 @@ def link_targets(text: str) -> list[str]:
 
 def check_markdown(path: Path) -> list[str]:
     errors: list[str] = []
-    text = path.read_text(encoding="utf-8")
     relative = path.relative_to(ROOT)
+    if path.is_symlink():
+        return [f"{relative}: symlink not allowed"]
+    text = path.read_text(encoding="utf-8")
 
     for line_number, line in enumerate(text.splitlines(), start=1):
         if line.rstrip() != line:
@@ -138,8 +140,11 @@ def check_markdown(path: Path) -> list[str]:
 def check_skills() -> list[str]:
     errors: list[str] = []
     for skill_file in (ROOT / ".opencode/skills").glob("*/SKILL.md"):
-        text = skill_file.read_text(encoding="utf-8")
         relative = skill_file.relative_to(ROOT)
+        if skill_file.is_symlink():
+            errors.append(f"{relative}: symlink not allowed")
+            continue
+        text = skill_file.read_text(encoding="utf-8")
         for field, pattern in FRONTMATTER.items():
             match = pattern.search(text)
             if not match:
@@ -154,8 +159,11 @@ def check_skills() -> list[str]:
 def check_agents() -> list[str]:
     errors: list[str] = []
     for agent_file in (ROOT / ".opencode/agents").glob("*.md"):
-        text = agent_file.read_text(encoding="utf-8")
         relative = agent_file.relative_to(ROOT)
+        if agent_file.is_symlink():
+            errors.append(f"{relative}: symlink not allowed")
+            continue
+        text = agent_file.read_text(encoding="utf-8")
         for field, pattern in AGENT_FRONTMATTER.items():
             match = pattern.search(text)
             if not match:
@@ -176,10 +184,13 @@ def main() -> int:
     errors.extend(check_agents())
 
     config_path = ROOT / ".opencode/opencode.jsonc"
-    try:
-        json.loads(config_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        errors.append(f"{config_path.relative_to(ROOT)}: invalid JSON-compatible config: {error}")
+    if config_path.is_symlink():
+        errors.append(f"{config_path.relative_to(ROOT)}: symlink not allowed")
+    else:
+        try:
+            json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            errors.append(f"{config_path.relative_to(ROOT)}: invalid JSON-compatible config: {error}")
 
     if errors:
         print("\n".join(errors), file=sys.stderr)
