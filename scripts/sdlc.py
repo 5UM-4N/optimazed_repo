@@ -349,6 +349,8 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
         for heading in REQUIRED_HEADINGS[artifact]:
             if not has_heading(text, heading):
                 errors.append(f"{display(path)}: missing heading {heading}")
+        if "{{" in text or "}}" in text:
+            errors.append(f"{display(path)}: unreplaced placeholder")
 
     for artifact, headings in OPTIONAL_HEADINGS.items():
         path = task_dir / artifact
@@ -365,6 +367,8 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
         for heading in headings:
             if not has_heading(text, heading):
                 errors.append(f"{display(path)}: missing heading {heading}")
+        if "{{" in text or "}}" in text:
+            errors.append(f"{display(path)}: unreplaced placeholder")
 
     return errors, warnings, manifest
 

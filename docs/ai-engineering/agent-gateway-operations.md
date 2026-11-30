@@ -64,7 +64,8 @@ Agent gateway принимает сообщения из нескольких п
 - Correlation ID, tenant, session, turn outcome, latency, tokens/cost и тип ошибки.
 - Не пишите полные сообщения, документы и tool output по умолчанию.
 - Redaction выполняйте до записи; ограничьте retention и доступ.
-- Телеметрия должна иметь opt-out и понятную политику; не отправляйте содержимое сессии без необходимости.
+- Product analytics должны иметь opt-out, минимизацию и агрегацию; не отправляйте содержимое сессии без необходимости.
+- Security/audit logs (auth failures, cross-tenant attempts, admin actions, инциденты) обязательны для расследования и compliance. Product opt-out не должен их отключать; задайте отдельные retention, доступ и redaction.
 - Алерты: рост error rate, at-capacity, timeout, стоимости, auth failures и cross-tenant попыток.
 
 ## 8. Deployment

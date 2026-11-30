@@ -232,6 +232,16 @@ class SdlcTests(unittest.TestCase):
             errors, _, _ = sdlc.validate_task(task_dir)
             self.assertEqual(errors, [])
 
+    def test_unreplaced_placeholders_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            (task_dir / "task-brief.md").write_text(
+                sdlc.render_template("task-brief.md", {}),
+                encoding="utf-8",
+            )
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("unreplaced placeholder" in error for error in errors))
+
     def test_optional_task_brief_headings_are_validated(self):
         with tempfile.TemporaryDirectory() as directory:
             task_dir = make_task(Path(directory))

@@ -1,6 +1,8 @@
 # Шаблоны артефактов
 
-Основные шаблоны создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. Оба не входят в обязательный workspace. Плейсхолдеры вида `{{id}}` заменяются при создании.
+Основные шаблоны создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. `task-brief.md` и `review-package.md` копируются вручную по необходимости. Все они не входят в обязательный workspace.
+
+Плейсхолдеры вида `{{id}}` заменяются при создании через `new` или `learn`. При ручном копировании замените их самостоятельно: `check` отклоняет незаменённые `{{...}}` в артефактах.
 
 - [task-contract.md](task-contract.md) — задача, пользователи, критерии, non-goals, план и stop conditions.
 - [context-pack.md](context-pack.md) — минимальный контекст, ограничения, команды и триггеры обновления.

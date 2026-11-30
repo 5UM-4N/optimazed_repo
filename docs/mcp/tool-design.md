@@ -22,7 +22,7 @@ MCP-инструмент — это не просто функция, досту
 - Ограничивайте размер inline-ответа; полный результат сохраняйте по handle или пути, доступному только в рамках сессии.
 - Возвращайте evidence: источник, версию, время, команду, digest или фрагмент, на котором основан вывод.
 - Помечайте происхождение: `observed` (прочитано напрямую), `derived` (вычислено), `inferred` (выведено резолвером), `unknown`.
-- Отделяйте `no-results` от `partial`, `timeout`, `auth-failed`, `rate-limited`, `schema-drift` и `error`. Молчание источника не означает отсутствие данных.
+- Отделяйте `no-results` от `partial`, `timeout`, `auth-failed`, `rate-limited`, `schema-drift`, `unreachable`, `skipped-unconfigured` и `error`; используйте канонический набор [QUALITY](../QUALITY.md#статус-источника). Молчание источника не означает отсутствие данных.
 - Для ошибок используйте стабильные коды и actionable recovery; не возвращайте stack trace с секретами.
 
 ## 3. Владение lifecycle

@@ -18,7 +18,7 @@ Preflight не должен читать секреты или делать live
 ## 2. Источники и fanout
 
 - Формулируйте несколько подзапросов, а не один общий.
-- Для каждого источника сохраняйте статус: `ok`, `no-results`, `partial`, `rate-limited`, `auth-failed`, `timeout`, `schema-drift`, `skipped-unconfigured`, `error`.
+- Для каждого источника сохраняйте статус из канонического набора [QUALITY](../QUALITY.md#статус-источника): `ok`, `no-results`, `partial`, `rate-limited`, `auth-failed`, `timeout`, `schema-drift`, `unreachable`, `skipped-unconfigured`, `error`.
 - `no-results` — успешный запрос с нулём совпадений. Остальные статусы не доказывают, что данных нет.
 - Ограничивайте fanout и глубину; не запускайте бесконечные retries.
 - Дедуплицируйте по нормализованному URL или стабильному ID, а не по заголовку.
