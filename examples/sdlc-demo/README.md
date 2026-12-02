@@ -9,6 +9,8 @@
 - `context-pack.md` — минимальный контекст, ограничения и команды.
 - `design.md` — решение, альтернативы и rollback.
 - `system-card.md` — границы, данные, оценка, oversight и security.
+- `autonomy-plan.md` — консервативный `approve`, scope и stop conditions; это документация, не работающая sandbox.
+- `autonomy-plan.md` — уровень `approve`, scope, ограничения, approvals и stop conditions.
 - `risk-register.md` — риски и контроли.
 - `eval-plan.md` — критерии, evidence и ограничения.
 - `release-checklist.md` — release readiness.

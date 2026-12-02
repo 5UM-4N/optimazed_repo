@@ -63,6 +63,7 @@ System card — краткая проверяемая карточка AI-сис
 ## 7. Human oversight
 
 Подробнее о дизайне проверки и метриках: [human oversight](human-oversight.md).
+Runtime полномочия, бюджеты и kill switch зафиксированы в [autonomy plan](../sdlc/templates/autonomy-plan.md).
 
 - Где требуется подтверждение человека:
 - Какая информация показывается проверяющему: источники, confidence, альтернативы:

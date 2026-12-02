@@ -38,7 +38,9 @@ Skill не заменяет роль. Если skill возвращает рек
 | `act-with-audit` | Действовать в ограниченном scope с логом | Повторяемая задача с тестами и rollback |
 | `autonomous` | Полный цикл в sandbox | Низкий риск, изолированная среда, есть kill switch |
 
-Повышайте автономность только после успешных прогонов и проверки, что ограничения работают. High-risk решение не становится low-risk от того, что агент уверен в ответе.
+Повышайте автономность только после успешных прогонов и проверки, что ограничения работают. High-risk решение не становится low-risk от того, что агент уверен в ответе. Для каждой SDLC-задачи фиксируйте конкретный runtime contract в [autonomy plan](templates/autonomy-plan.md): уровень, tools/actions, scope, budgets, approval points, stop conditions, kill switch и audit.
+
+Детальная процедура управления автономными агентами: [автономные агенты](../ai-engineering/autonomous-agents.md). Структуру policy валидирует `scripts/sdlc.py`, но enforcement budgets и permissions должен выполнять harness/runtime.
 
 ## Stop conditions
 

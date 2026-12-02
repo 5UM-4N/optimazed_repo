@@ -1,6 +1,6 @@
 # Шаблоны артефактов
 
-Основные шаблоны создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. `task-brief.md` и `review-package.md` копируются вручную по необходимости. Все они не входят в обязательный workspace.
+Основные шаблоны, включая `autonomy-plan.md`, создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. `task-brief.md` и `review-package.md` копируются вручную по необходимости.
 
 Плейсхолдеры вида `{{id}}` заменяются при создании через `new` или `learn`. При ручном копировании замените их самостоятельно: `check` отклоняет незаменённые `{{...}}` в артефактах.
 
@@ -8,6 +8,7 @@
 - [context-pack.md](context-pack.md) — минимальный контекст, ограничения, команды и триггеры обновления.
 - [design.md](design.md) — контекст, решение, альтернативы, риски и rollback.
 - [system-card.md](system-card.md) — компактная карточка системы для gates.
+- [autonomy-plan.md](autonomy-plan.md) — уровень автономности, scope, лимиты, approvals и kill switch.
 - [risk-register.md](risk-register.md) — риски, контроли, evidence и владельцы.
 - [eval-plan.md](eval-plan.md) — критерии, evidence, результаты и ограничения.
 - [release-checklist.md](release-checklist.md) — task-level проверки, rollback и владелец; политики release остаются в профильных документах.

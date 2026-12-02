@@ -21,6 +21,9 @@ DEFAULT_EXAMPLE_DIR = ROOT / "examples"
 TASK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
 RISK_LEVELS = {"low", "medium", "high"}
+AUTONOMY_LEVELS = {"suggest", "approve", "act-with-audit", "autonomous"}
+SCHEMA_VERSION = 2
+LEGACY_SCHEMA_VERSION = 1
 STAGES = (
     "intake",
     "discovery",
@@ -49,6 +52,7 @@ ARTIFACTS = (
     "context-pack.md",
     "design.md",
     "system-card.md",
+    "autonomy-plan.md",
     "risk-register.md",
     "eval-plan.md",
     "release-checklist.md",
@@ -82,6 +86,17 @@ REQUIRED_HEADINGS = {
         "## Human oversight",
         "## Security и privacy",
         "## Эксплуатация",
+    ),
+    "autonomy-plan.md": (
+        "## Autonomy level",
+        "## Task scope",
+        "## Allowed tools and actions",
+        "## Explicitly denied",
+        "## Budgets",
+        "## Human approval",
+        "## Stop conditions",
+        "## Kill switch and recovery",
+        "## Audit and results",
     ),
     "risk-register.md": ("## Risks",),
     "eval-plan.md": ("## Criteria", "## Evidence", "## Results"),
@@ -131,6 +146,29 @@ def clean_text(value: str, limit: int) -> str:
     value = value.replace("\x00", "").replace("{{", "").replace("}}", "")
     value = " ".join(value.split())
     return value[:limit].strip()
+
+
+def default_autonomy(risk: str, owner: str) -> dict:
+    return {
+        "level": "suggest" if risk == "high" else "approve",
+        "owner": owner,
+        "max_steps": 20,
+        "max_tool_calls": 40,
+        "max_retries": 2,
+        "max_runtime_minutes": 30,
+        "network_access": "disabled",
+        "network_allowlist": [],
+        "filesystem_scope": ["task workspace"],
+        "approval_points": [
+            "external publication",
+            "production",
+            "irreversible data changes",
+            "credentials or permissions",
+        ],
+        "human_approver": "",
+        "approval_evidence": "",
+        "kill_switch": "Stop the run, revoke active credentials, and preserve the audit record.",
+    }
 
 
 def is_nonempty_str(value: object) -> bool:
@@ -201,11 +239,12 @@ def create_task(
     today = today or date.today().isoformat()
 
     manifest = {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "id": task_id,
         "title": title,
         "owner": owner,
         "risk_level": risk,
+        "autonomy": default_autonomy(risk, owner),
         "stage": "intake",
         "created_at": today,
         "updated_at": today,
@@ -279,7 +318,11 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
         return [f"{display(manifest_path)}: invalid task.json: {error}"], warnings, None
 
     schema = manifest.get("schema_version")
-    if not (isinstance(schema, int) and not isinstance(schema, bool) and schema == 1):
+    if not (
+        isinstance(schema, int)
+        and not isinstance(schema, bool)
+        and schema in {LEGACY_SCHEMA_VERSION, SCHEMA_VERSION}
+    ):
         errors.append(f"{display(manifest_path)}: unsupported schema_version")
     for key in ("id", "title", "owner", "created_at", "updated_at"):
         if not is_nonempty_str(manifest.get(key)):
@@ -291,6 +334,72 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
     risk_level = manifest.get("risk_level")
     if not is_nonempty_str(risk_level) or risk_level not in RISK_LEVELS:
         errors.append(f"{display(manifest_path)}: risk_level must be low, medium, or high")
+    if schema == LEGACY_SCHEMA_VERSION:
+        warnings.append(
+            "task.json uses schema v1; autonomy is treated as approve/suggest compatibility default. "
+            "Run `python3 scripts/sdlc.py migrate <task-dir>` to write schema v2."
+        )
+    autonomy = manifest.get("autonomy")
+    if not isinstance(autonomy, dict):
+        if schema == LEGACY_SCHEMA_VERSION and is_nonempty_str(risk_level):
+            autonomy = default_autonomy(risk_level, str(manifest.get("owner", "")))
+            manifest = {**manifest, "autonomy": autonomy}
+        else:
+            errors.append(f"{display(manifest_path)}: autonomy must be an object")
+            autonomy = {}
+    autonomy_level = autonomy.get("level")
+    if not is_nonempty_str(autonomy_level) or autonomy_level not in AUTONOMY_LEVELS:
+        errors.append(
+            f"{display(manifest_path)}: autonomy.level must be one of {sorted(AUTONOMY_LEVELS)}"
+        )
+    if not is_nonempty_str(autonomy.get("owner")):
+        errors.append(f"{display(manifest_path)}: autonomy.owner must be a non-empty string")
+    for limit in ("max_steps", "max_tool_calls", "max_runtime_minutes"):
+        value = autonomy.get(limit)
+        if not (isinstance(value, int) and not isinstance(value, bool) and value > 0):
+            errors.append(f"{display(manifest_path)}: autonomy.{limit} must be a positive integer")
+    max_retries = autonomy.get("max_retries")
+    if not (isinstance(max_retries, int) and not isinstance(max_retries, bool) and max_retries >= 0):
+        errors.append(f"{display(manifest_path)}: autonomy.max_retries must be a non-negative integer")
+    network_access = autonomy.get("network_access")
+    if not is_nonempty_str(network_access) or network_access not in {
+        "disabled",
+        "allowlisted",
+        "required",
+    }:
+        errors.append(
+            f"{display(manifest_path)}: autonomy.network_access must be disabled, allowlisted, or required"
+        )
+        network_access = None
+    filesystem_scope = autonomy.get("filesystem_scope")
+    if not isinstance(filesystem_scope, list) or not filesystem_scope or not all(
+        is_nonempty_str(item) for item in filesystem_scope
+    ):
+        errors.append(f"{display(manifest_path)}: autonomy.filesystem_scope must be a non-empty string list")
+    approval_points = autonomy.get("approval_points")
+    if not isinstance(approval_points, list) or not approval_points or not all(
+        is_nonempty_str(item) for item in approval_points
+    ):
+        errors.append(f"{display(manifest_path)}: autonomy.approval_points must be a non-empty string list")
+    if not is_nonempty_str(autonomy.get("kill_switch")):
+        errors.append(f"{display(manifest_path)}: autonomy.kill_switch must be documented")
+    network_allowlist = autonomy.get("network_allowlist")
+    if not isinstance(network_allowlist, list) or not all(
+        is_nonempty_str(item) for item in network_allowlist
+    ):
+        errors.append(f"{display(manifest_path)}: autonomy.network_allowlist must be a string list")
+    elif network_access in {"allowlisted", "required"} and not network_allowlist:
+        errors.append(
+            f"{display(manifest_path)}: network allowlist is required when network access is enabled"
+        )
+    requires_explicit_approval = autonomy_level == "autonomous" or (
+        risk_level == "high" and autonomy_level == "act-with-audit"
+    )
+    if requires_explicit_approval and (
+        not is_nonempty_str(autonomy.get("human_approver"))
+        or not is_nonempty_str(autonomy.get("approval_evidence"))
+    ):
+        errors.append(f"{display(manifest_path)}: this autonomy/risk combination requires human approval evidence")
     stage = manifest.get("stage")
     if not is_nonempty_str(stage) or stage not in STAGES:
         errors.append(f"{display(manifest_path)}: unknown stage {stage!r}")
@@ -325,16 +434,33 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
             if status in {"pending", "fail"}:
                 warnings.append(f"gate {gate} is {status}")
         release = gates.get("release")
-        if isinstance(release, dict) and release.get("status") == "pass":
-            for gate in GATES[:-1]:
-                prior = gates.get(gate)
-                if not isinstance(prior, dict) or prior.get("status") not in {"pass", "waived"}:
-                    errors.append(
-                        f"{display(manifest_path)}: release gate is pass but {gate} gate is not pass/waived"
-                    )
+        if isinstance(release, dict) and release.get("status") in {"pass", "waived"}:
+            if release.get("status") == "pass":
+                for gate in GATES[:-1]:
+                    prior = gates.get(gate)
+                    if not isinstance(prior, dict) or prior.get("status") not in {"pass", "waived"}:
+                        errors.append(
+                            f"{display(manifest_path)}: release gate is pass but {gate} gate is not pass/waived"
+                        )
+            if risk_level == "high" and release.get("status") in {"pass", "waived"} and (
+                not is_nonempty_str(autonomy.get("human_approver"))
+                or not is_nonempty_str(autonomy.get("approval_evidence"))
+            ):
+                errors.append(
+                    f"{display(manifest_path)}: high-risk release decision requires human autonomy approval evidence"
+                )
 
     for artifact in ARTIFACTS:
         path = task_dir / artifact
+        if (
+            artifact == "autonomy-plan.md"
+            and schema == LEGACY_SCHEMA_VERSION
+            and not path.exists()
+        ):
+            warnings.append(
+                "autonomy-plan.md is absent in schema v1; migrate the workspace before enabling autonomous actions"
+            )
+            continue
         if path.is_symlink():
             errors.append(f"{display(path)}: symlink not allowed")
             continue
@@ -559,6 +685,90 @@ def cmd_learn(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_migrate(args: argparse.Namespace) -> int:
+    task_dir = Path(args.path).expanduser()
+    errors, _, manifest = validate_task(task_dir)
+    migration_compatible_errors = [
+        error
+        for error in errors
+        if "high-risk release decision requires human autonomy approval evidence" not in error
+    ]
+    if not isinstance(manifest, dict) or migration_compatible_errors:
+        print("Cannot migrate task: fix validation errors first.", file=sys.stderr)
+        for error in migration_compatible_errors:
+            print(f"Error: {error}", file=sys.stderr)
+        return 1
+    version = manifest.get("schema_version")
+    if version == SCHEMA_VERSION:
+        print(f"{display(task_dir)} already uses schema v{SCHEMA_VERSION}.")
+        return 0
+    if version != LEGACY_SCHEMA_VERSION:
+        print(f"Unsupported schema version: {version!r}", file=sys.stderr)
+        return 1
+
+    owner = manifest.get("owner")
+    risk = manifest.get("risk_level")
+    if not is_nonempty_str(owner) or risk not in RISK_LEVELS:
+        print("Cannot migrate task: owner or risk_level is invalid.", file=sys.stderr)
+        return 1
+    autonomy = default_autonomy(risk, owner)
+    updated = {
+        **manifest,
+        "schema_version": SCHEMA_VERSION,
+        "updated_at": date.today().isoformat(),
+        "autonomy": manifest.get("autonomy") if isinstance(manifest.get("autonomy"), dict) else autonomy,
+    }
+
+    manifest_path = task_dir / "task.json"
+    autonomy_path = task_dir / "autonomy-plan.md"
+    if manifest_path.is_symlink() or autonomy_path.is_symlink():
+        print("Cannot migrate symlinked task artifacts.", file=sys.stderr)
+        return 1
+
+    values = {
+        "id": str(manifest.get("id", task_dir.name)),
+        "title": clean_text(str(manifest.get("title", "")), 200),
+        "owner": clean_text(owner, 100),
+        "risk": risk,
+        "date": date.today().isoformat(),
+    }
+    new_plan = None
+    if not autonomy_path.exists():
+        new_plan = render_template("autonomy-plan.md", values)
+
+    temp_paths: list[Path] = []
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=task_dir, prefix=".task-", suffix=".tmp", delete=False
+        ) as handle:
+            handle.write(json.dumps(updated, ensure_ascii=False, indent=2) + "\n")
+            manifest_temp = Path(handle.name)
+        temp_paths.append(manifest_temp)
+        plan_temp = None
+        if new_plan is not None:
+            with tempfile.NamedTemporaryFile(
+                "w", encoding="utf-8", dir=task_dir, prefix=".autonomy-", suffix=".tmp", delete=False
+            ) as handle:
+                handle.write(new_plan)
+                plan_temp = Path(handle.name)
+            temp_paths.append(plan_temp)
+        if plan_temp is not None:
+            plan_temp.replace(autonomy_path)
+        manifest_temp.replace(manifest_path)
+    except (OSError, ValueError) as error:
+        print(f"Cannot migrate task: {error}", file=sys.stderr)
+        return 1
+    finally:
+        for temp_path in temp_paths:
+            temp_path.unlink(missing_ok=True)
+
+    print(f"Migrated {display(task_dir)} to schema v{SCHEMA_VERSION}.")
+    print("Default autonomy is approve (suggest for high risk); review autonomy-plan.md before execution.")
+    if any("high-risk release decision requires human autonomy approval evidence" in error for error in errors):
+        print("Release remains blocked until human approval and evidence are recorded.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -590,6 +800,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="overwrite an existing learning record after preserving the prior version",
     )
     learn_parser.set_defaults(func=cmd_learn)
+
+    migrate_parser = subparsers.add_parser("migrate", help="migrate a legacy task workspace")
+    migrate_parser.add_argument("path")
+    migrate_parser.set_defaults(func=cmd_migrate)
 
     return parser
 

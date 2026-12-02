@@ -64,6 +64,94 @@ class SdlcTests(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertIn("gate intake is pending", warnings)
 
+    def test_autonomy_defaults_are_conservative_and_machine_checkable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            low_task = make_task(Path(directory), "low-task")
+            sdlc.create_task(Path(directory) / "high-task", "high-task", "High task", "owner", "high")
+            low = json.loads((low_task / "task.json").read_text(encoding="utf-8"))["autonomy"]
+            high = json.loads((Path(directory) / "high-task" / "task.json").read_text(encoding="utf-8"))["autonomy"]
+            self.assertEqual(low["level"], "approve")
+            self.assertEqual(high["level"], "suggest")
+            self.assertEqual(low["network_access"], "disabled")
+            self.assertEqual(low["filesystem_scope"], ["task workspace"])
+            self.assertIn("## Kill switch and recovery", (low_task / "autonomy-plan.md").read_text())
+
+    def test_high_risk_release_requires_human_approval_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = Path(directory) / "high-task"
+            sdlc.create_task(task_dir, "high-task", "High task", "owner", "high")
+            close_all_gates(task_dir)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("high-risk release decision requires human autonomy approval evidence" in error for error in errors))
+
+            def approve(data):
+                data["autonomy"]["human_approver"] = "review-owner"
+                data["autonomy"]["approval_evidence"] = "approval record: R-123"
+
+            update_manifest(task_dir, approve)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertEqual(errors, [])
+
+    def test_high_risk_release_waiver_also_requires_human_approval_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = Path(directory) / "high-task"
+            sdlc.create_task(task_dir, "high-task", "High task", "owner", "high")
+            close_all_gates(task_dir)
+
+            def waive_release(data):
+                data["gates"]["release"] = {
+                    "status": "waived",
+                    "owner": "owner",
+                    "evidence": "release-checklist.md: deployment not in scope",
+                    "reason": "No deployment in this task",
+                }
+
+            update_manifest(task_dir, waive_release)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("high-risk release decision requires human autonomy approval evidence" in error for error in errors))
+
+    def test_autonomous_level_requires_explicit_approval_even_for_low_risk(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["autonomy"]["level"] = "autonomous"
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("requires human approval evidence" in error for error in errors))
+
+    def test_network_allowlist_required_when_network_enabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["autonomy"]["network_access"] = "allowlisted"
+
+            update_manifest(task_dir, mutate)
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("network allowlist is required" in error for error in errors))
+
+    def test_migrate_v1_adds_conservative_autonomy_policy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            (task_dir / "autonomy-plan.md").unlink()
+
+            def legacy(data):
+                data["schema_version"] = 1
+                data.pop("autonomy")
+
+            update_manifest(task_dir, legacy)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = sdlc.main(["migrate", str(task_dir)])
+            self.assertEqual(code, 0)
+            manifest = sdlc.load_manifest(task_dir)
+            self.assertEqual(manifest["schema_version"], sdlc.SCHEMA_VERSION)
+            self.assertEqual(manifest["autonomy"]["level"], "approve")
+            self.assertTrue((task_dir / "autonomy-plan.md").is_file())
+            errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertEqual(errors, [])
+
     def test_pass_gate_requires_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             task_dir = make_task(Path(directory))

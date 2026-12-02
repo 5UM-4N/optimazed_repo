@@ -82,4 +82,6 @@ Agent — компонент системы, который использует
 - [Оценка AI-систем](evaluation.md) — наборы, критерии и release gates.
 - [Управление AI-рисками](risk-management.md) — model threat surface и incident response.
 - [Стоимость и эффективность](cost-and-efficiency.md) — budget и runaway-cost controls.
+- [Автономные агенты](autonomous-agents.md) — уровни автономности, capability, approval points, бюджеты и kill switch.
+- [Agent gateway operations](agent-gateway-operations.md) — session/tenant isolation, capacity и turn lifecycle.
 - [Coding-agent workflow](../agent-engineering/workflow.md) — review процесса разработки агента, не runtime-поведение продукта.

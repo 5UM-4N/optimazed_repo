@@ -59,11 +59,11 @@
 2. Определите компоненты: модель, retrieval, tools, данные, permissions.
 3. Нарисуйте trust boundaries и data flows.
 4. Опишите fallback, отказ и rollback.
-5. Заполните system card: назначение, данные, оценка, oversight, security, эксплуатация.
+5. Заполните system card и `autonomy-plan.md`: назначение, данные, eval, разрешённые действия, scope, бюджеты, approval points и kill switch.
 
-**Выход:** `design.md`, `system-card.md`.
+**Выход:** `design.md`, `system-card.md`, `autonomy-plan.md` и структурированный `autonomy` policy в `task.json`.
 
-**Gate design:** решение, альтернативы, риски и rollback описаны; system card заполнена фактами, неизвестное отмечено.
+**Gate design:** решение, альтернативы, риски и rollback описаны; system card и autonomy plan заполнены, неизвестное отмечено. Скрипт проверяет структуру policy, не enforcement runtime-бюджетов.
 
 ## 3. Plan
 
@@ -145,7 +145,7 @@
 
 **Выход:** `release-checklist.md`.
 
-**Gate release:** предыдущие gates закрыты; rollback и мониторинг проверены; владелец готов.
+**Gate release:** предыдущие gates закрыты; rollback и мониторинг проверены; владелец готов. Для high-risk задача должна содержать human approver и evidence approval в `task.json`; runtime должен enforce-ить declared policy.
 
 ## 8. Operate
 

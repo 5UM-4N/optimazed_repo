@@ -74,6 +74,8 @@
 - [x] Добавить skills intake/verify/release и read-only release reviewer.
 - [x] Добавить демонстрационный пример артефактов, pass/waived gates и CI-проверку.
 - [x] Добавить optional learning record и CLI `learn` для самообучения.
+- [x] Добавить autonomy plan, structured autonomy policy и high-risk release approval check.
+- [x] Описать runtime safety для автономных агентов и проверять autonomy policy в CLI.
 
 ### 7. Agent tooling patterns
 
@@ -86,6 +88,7 @@
 - [x] Усилить provenance и source coverage в QUALITY.
 - [x] Добавить безопасное сжатие контекста и измерение savings в token plan.
 - [x] Автоматизировать сводный отчёт, weekly CI audit и human review queue.
+- [x] Описать автономных агентов: capability boundaries, budgets, approval points, kill switch и audit.
 - [x] Добавить RED/GREEN методику behavioral eval skills с учетом model allowance и human approval.
 
 ### 8. Поддержка актуальности
