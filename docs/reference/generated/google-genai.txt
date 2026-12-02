@@ -1,4 +1,4 @@
 source_id=google-genai
 topic=models-and-apis
-normalized_text_sha256=30785c46366fdf94dceefc5138db8bdc84698771d647ef6fdc17390a4f31721f
-normalized_text_characters=37325
+normalized_text_sha256=1aeaa6db3365ad193a2c68f191a1b95ba787f249e68c5b032017afa28e594889
+normalized_text_characters=37417
