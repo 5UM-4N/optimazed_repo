@@ -86,6 +86,7 @@
 - [x] Усилить provenance и source coverage в QUALITY.
 - [x] Добавить безопасное сжатие контекста и измерение savings в token plan.
 - [x] Автоматизировать сводный отчёт, weekly CI audit и human review queue.
+- [x] Добавить RED/GREEN методику behavioral eval skills с учетом model allowance и human approval.
 
 ### 8. Поддержка актуальности
 

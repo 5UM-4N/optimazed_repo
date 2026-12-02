@@ -10,6 +10,7 @@
 | [Агенты и стоимость](agent-engineering/harnesses-and-costs.md) | Харнесы, стоимость задачи, локальные модели и безопасность | Практические принципы без тарифных таблиц |
 | [Рабочий цикл агента](agent-engineering/workflow.md) | Постановка задач, контекст, проверка и отчёт | Практическое руководство |
 | [Проектирование custom skills](agent-engineering/skills-design.md) | Контракты, context budget, маршрутизация, eval и поддержка | Практическое руководство |
+| [Оценка skills](agent-engineering/skill-evaluation.md) | RED/GREEN сценарии, активация, pressure tests и ограничения повторов | Практическое руководство без платных API |
 | [Самообучение агентов](agent-engineering/self-learning.md) | Когда и как превращать corrections и failures в проверяемые правила, skills и тесты | Практическое руководство |
 | [Subagent workflow](agent-engineering/subagent-workflow.md) | Task brief, review package, fix loop и verification-before-completion | Практическое руководство |
 | [Repo map](agent-engineering/repo-map.md) | Дешёвая локальная карта файлов, тестов, docs и entry points | Практическое руководство и CLI |

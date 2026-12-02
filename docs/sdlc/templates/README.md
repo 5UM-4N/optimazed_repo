@@ -15,6 +15,7 @@
 - [learning-record.md](learning-record.md) — запись обучения: trigger, evidence, lesson, target и проверка; создаётся по необходимости.
 - [task-brief.md](task-brief.md) — brief для implementer-субагента: контекст, границы, критерии и stop conditions.
 - [review-package.md](review-package.md) — пакет для независимого review: diff, tests, фокус и ограничения.
+- [skill-eval-case.md](skill-eval-case.md) — сценарий оценки skill при фиксированных условиях; behavioral results требуют реального прогона и human review.
 - [incident-report.md](incident-report.md) — инцидент, containment, root cause и follow-up; используется по необходимости.
 
 Шаблон не является доказательством. Gate закрывается только заполненным evidence, которое можно воспроизвести.
