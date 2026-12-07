@@ -39,6 +39,26 @@ Model Context Protocol (MCP) позволяет агенту обращатьс�
 
 Оба сервера запускаются через `uvx --offline`; установка CLI предварительно выполняется один раз. Graphify code-only не вызывает модель. Headroom — ручной MCP tool: он не сжимает весь поток автоматически и не гарантирует снижение оплачиваемых токенов. Схемы tools добавляют контекст; вызывайте их только в подходящей задаче.
 
+#### Подготовка нового окружения
+
+Для нового checkout установите `uv` и закреплённые версии CLI до запуска OpenCode:
+
+```bash
+brew install uv
+uv tool install --python 3.13 'graphifyy[mcp]==0.9.127'
+uv tool install --python 3.13 'headroom-ai[mcp,code]==0.45.0'
+```
+
+Проектный MCP config использует `uvx --offline`: при отсутствии пакетов в локальном cache он завершится с ошибкой, а не будет скачивать пакеты автоматически. После установки проверьте `opencode mcp list`; `graphify` и `headroom` должны быть connected. Версии закреплены в `.opencode/opencode.jsonc`, обновление делайте отдельно после review.
+
+Graphify граф собирайте только когда нужен cross-file navigation:
+
+```bash
+GRAPHIFY_BACKEND=none uvx --offline --python 3.13 --from 'graphifyy[mcp]==0.9.127' graphify extract . --code-only
+```
+
+Это использует локальный AST pass без LLM и внешней индексации. `graphify-out/` игнорируется Git. После существенных изменений структуры граф нужно пересобрать.
+
 Старый Browser MCP остаётся отключён: для этого проекта нет обоснованного browser workflow, а Browser tool/extension ранее был удалён по решению пользователя. Не включайте его автоматически.
 
 ### Реестр проектных интеграций
