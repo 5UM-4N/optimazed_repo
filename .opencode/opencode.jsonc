@@ -5,6 +5,41 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
       },
+      "graphify": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--offline",
+          "--python",
+          "3.13",
+          "--from",
+          "graphifyy[mcp]==0.9.127",
+          "graphify-mcp"
+        ],
+        "environment": {
+          "GRAPHIFY_BACKEND": "none"
+        }
+      },
+      "headroom": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--offline",
+          "--python",
+          "3.13",
+          "--from",
+          "headroom-ai[mcp,code]==0.45.0",
+          "headroom",
+          "mcp",
+          "serve"
+        ],
+        "environment": {
+          "HEADROOM_OFFLINE": "1",
+          "HEADROOM_BEACON": "off",
+          "HEADROOM_TELEMETRY": "off",
+          "HEADROOM_CCR_BACKEND": "memory"
+        }
+      },
       "browsermcp": {
         "type": "local",
         "command": ["npx", "-y", "@browsermcp/mcp@latest"],

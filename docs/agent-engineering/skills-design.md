@@ -55,6 +55,8 @@ Skill — небольшой загружаемый процесс для пов
 | `sdlc-release` | «Оцени release readiness по gates и остаточным рискам» | «Напиши release notes» — это не release gate | «Одобри high-risk релиз» без human sign-off |
 | `agent-learning` | «Зафиксируй урок из этой задачи и предложи durable изменение» | «Сохрани весь чат» — это не обучение | «Добавь правило навсегда» без evidence и scope |
 | `subagent-review` | «Сделай brief, независимый review и fix loop для этой задачи» | «Просто запусти субагента на всё» — нет границ и критериев | «Одобри без проверки» — reviewer должен видеть diff и evidence |
+| `graphify-context` | «Покажи путь зависимостей между этими компонентами» | «Прочитай один известный файл» — прямое чтение проще | «Считай inferred edge доказанным runtime-вызовом» |
+| `headroom-context` | «Сожми длинный повторяющийся тестовый лог и сохрани retrieval hash» | «Сожми исходный код, который нужно править» | «Сожми security evidence так, чтобы потерять оригинальные ошибки» |
 
 Сравните одинаковые задачи с skill и без него. Измеряйте правильность активации, pass rate, ошибки/регрессии, полный контекст и tool calls, retries, время, human review и стоимость. Учитывайте постоянные descriptions/metadata отдельно от условно загружаемого тела. Предпочитайте телеметрию токенов провайдера; если доступен только размер файлов/символов, обозначайте его как proxy, а не как сэкономленные токены. Для стохастических систем повторяйте прогоны и сообщайте разброс.
 
@@ -85,4 +87,6 @@ Skill — небольшой загружаемый процесс для пов
 - [`sdlc-release`](../../.opencode/skills/sdlc-release/SKILL.md) — release readiness по gates.
 - [`agent-learning`](../../.opencode/skills/agent-learning/SKILL.md) — превращение опыта задачи в проверяемое правило или тест.
 - [`subagent-review`](../../.opencode/skills/subagent-review/SKILL.md) — task brief, review package, fix loop и verification gate.
+- [`graphify-context`](../../.opencode/skills/graphify-context/SKILL.md) — локальная навигация по связям и подтверждение в исходниках.
+- [`headroom-context`](../../.opencode/skills/headroom-context/SKILL.md) — условная обратимая компрессия tool output.
 - [Skills и агенты OpenCode](../opencode/skills-and-agents.md) — размещение, выбор и измерение.

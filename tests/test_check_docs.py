@@ -30,6 +30,13 @@ class SlugTests(unittest.TestCase):
     def test_repository_agents_have_frontmatter(self):
         self.assertEqual(check_docs.check_agents(), [])
 
+    def test_json_config_duplicate_keys_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            check_docs.json.loads(
+                '{"mcp":{"servers":{}},"mcp":{"servers":{"headroom":{}}}}',
+                object_pairs_hook=check_docs.reject_duplicate_keys,
+            )
+
     def test_check_markdown_finds_broken_anchor(self):
         with tempfile.TemporaryDirectory(dir=check_docs.ROOT) as directory:
             root = Path(directory)

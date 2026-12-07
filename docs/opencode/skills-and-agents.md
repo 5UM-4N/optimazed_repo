@@ -32,7 +32,9 @@
     ├── sdlc-verify/SKILL.md
     ├── sdlc-release/SKILL.md
     ├── agent-learning/SKILL.md
-    └── subagent-review/SKILL.md
+    ├── subagent-review/SKILL.md
+    ├── graphify-context/SKILL.md
+    └── headroom-context/SKILL.md
 ```
 
 Skill ID задаётся путём каталога, например `.opencode/skills/fact-verification/SKILL.md` → `fact-verification`. У skill должны быть уникальный ID и ясное описание, чтобы агент мог выбрать его для подходящей задачи. Поддерживаемые поля frontmatter и их интерпретация зависят от OpenCode; поля переносимого формата могут не влиять на поведение конкретного клиента.
@@ -72,6 +74,8 @@ Skill ID задаётся путём каталога, например `.openco
 - `sdlc-release` — оценка release readiness по gates и остаточным рискам.
 - `agent-learning` — запись урока и выбор минимального durable изменения.
 - `subagent-review` — task brief, review package, fix loop и verification gate.
+- `graphify-context` — локальная навигация по code graph с проверкой inferred edges по исходникам.
+- `headroom-context` — on-demand сжатие крупных tool outputs; не системных prompt или code-to-edit.
 - `fact-checker` — subagent для проверки данных, без прав редактирования и shell.
 - `knowledge-reviewer` — subagent для проверки достоверности, актуальности и дублей.
 - `code-reviewer` — subagent для read-only review кода с запрещёнными edit и shell permissions.

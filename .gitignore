@@ -3,6 +3,7 @@
 /harness2/
 /work/
 /reports/
+/graphify-out/
 /dist/
 __pycache__/
 *.py[cod]

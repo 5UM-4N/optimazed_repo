@@ -92,6 +92,15 @@ def link_targets(text: str) -> list[str]:
     return [target.strip() for target in LINK.findall(without_fenced_code(text))]
 
 
+def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def check_markdown(path: Path) -> list[str]:
     errors: list[str] = []
     relative = path.relative_to(ROOT)
@@ -188,8 +197,11 @@ def main() -> int:
         errors.append(f"{config_path.relative_to(ROOT)}: symlink not allowed")
     else:
         try:
-            json.loads(config_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
+            json.loads(
+                config_path.read_text(encoding="utf-8"),
+                object_pairs_hook=reject_duplicate_keys,
+            )
+        except (OSError, json.JSONDecodeError, ValueError) as error:
             errors.append(f"{config_path.relative_to(ROOT)}: invalid JSON-compatible config: {error}")
 
     if errors:
