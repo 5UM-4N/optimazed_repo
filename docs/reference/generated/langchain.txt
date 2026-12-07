@@ -1,4 +1,4 @@
 source_id=langchain
 topic=rag-and-orchestration
-normalized_text_sha256=b36d6cc70167c7e7e3fe8a7249d90468647dd3ea87b5187f80ad5da3e4aa1fda
-normalized_text_characters=228423
+normalized_text_sha256=b60e9291703eab12cd405cc6538ebcd7d3e8418b28221cf241ab42cbf207c58c
+normalized_text_characters=229188

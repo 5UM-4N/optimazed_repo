@@ -1,4 +1,4 @@
 source_id=huggingface-transformers
 topic=models-and-training
-normalized_text_sha256=851eaef2b23e778b59921174a3334266959d49c9734bf82b6ff86561d0d89ab2
-normalized_text_characters=7983
+normalized_text_sha256=ca3ee4cce594fb15c6d3575e442326b03d00447df01dc1ff9ee23e7f2acae377
+normalized_text_characters=7990
