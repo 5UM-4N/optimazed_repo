@@ -28,6 +28,8 @@ Model Context Protocol (MCP) позволяет агенту обращатьс�
 
 `.opencode/opencode.jsonc` включает remote Context7 для актуальной документации и локальные Graphify/Headroom tools под отдельные workflow. Headroom работает MCP-only: proxy и provider routing не меняются, telemetry отключена. Browser MCP оставлен отключённым (`disabled: true`): ранее browser extension был удалён, а browser tooling не нужен обычному repo workflow. В конфигурации проекта секретов нет.
 
+Live reload применяет `disabled` к новым подключениям, но уже открытое соединение может остаться в статусе `connected`. После изменения флага проверьте `opencode mcp list`; если сервер всё ещё connected, временно удалите его блок и верните обратно — это принудительно закрывает соединение.
+
 Настроенные project-scoped серверы не заменяют пользовательские/global MCP. В текущем окружении дополнительно обнаружены `browse` и `serena`, но их команды не найдены; они не подключаются этим проектом. Не устанавливайте их автоматически: Browser integration остаётся отключённой по решению пользователя, а Serena не требуется текущему workflow.
 
 ### Локальные инструменты разработки
