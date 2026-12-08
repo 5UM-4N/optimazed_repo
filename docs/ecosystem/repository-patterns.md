@@ -1,6 +1,6 @@
 # Обзор практик в репозиториях coding agents
 
-**Срез:** 24.11.2026. Это сравнительный обзор структуры и описанных механизмов, а не независимый аудит кода, безопасность проекта или воспроизведение его benchmark. Числа популярности и обещания экономии не используются как критерий качества.
+**Срез:** основной обзор — 24.11.2026; раздел о локальном прокси — 08.12.2026. Это сравнительный обзор структуры и описанных механизмов, а не независимый аудит кода, безопасность проекта или воспроизведение его benchmark. Числа популярности и обещания экономии не используются как критерий качества.
 
 ## Skills и рабочие процессы
 
@@ -66,6 +66,28 @@
 | `obra/superpowers` — `22f0b46`; `subagent-driven-development`, `writing-skills`, `verification-before-completion`, review skills | На каждую задачу создаётся brief и ledger; один implementer работает с одной задачей, reviewer получает diff+criteria, important findings проходят bounded fix loop. Skill оценивается RED без guidance → GREEN с guidance, включая negative, ambiguity и pressure-сценарии; wording microtests требуют no-guidance control и ручного просмотра каждой отмеченной реакции. Completion claim требует свежую команду и фактический exit/output. | Применены [subagent workflow](../agent-engineering/subagent-workflow.md), [task/review templates](../sdlc/templates/README.md), [skill evaluation](../agent-engineering/skill-evaluation.md) и verification gate. Не импортируем жёсткие `no exceptions` правила как универсальные; многократные модельные прогоны опциональны, ограничены allowance, результаты не симулируются. |
 | `mvanhorn/last30days-skill` — `d82c139`; skill, `schema.py`, `preflight.py`, `relevance.py`, `fanout.py` | Строгие intent/preflight gates; schema version и fail-closed для верхнего уровня с lenient обработкой отдельных строк; source outcomes отделяют `no-results` от partial/failure; bounded fanout учитывает rate limits, частичный отказ и детерминированный порядок. Для relevance учитываются entity grounding и низкосигнальные слова. | Применены единый source-status enum и [research pipeline](../agent-engineering/research-pipeline.md). Не копируем внешние provider integrations, cookies, browser access, платные backends или доменные эвристики конкретного продукта. |
 | `Tracer-Cloud/opensre` — `804081b`; `gateway/AGENTS.md`, tenant/border/concurrency tests | Разводятся transport, producer, turn runner и session resolver; tenant principal/actor связываются с storage scope; тесты проверяют запрещённые импорты, cross-tenant чтение, concurrency и то, что только host layer вызывает agent. Capacity и accounting имеют отдельные границы. | Применены принципы в [agent gateway operations](../ai-engineering/agent-gateway-operations.md) и [MCP tool design](../mcp/tool-design.md). Конкретные limits, hosted billing и интеграции не переносятся. |
+
+### Локальный прокси-роутер free-claude-code
+
+**Срез:** 08.12.2026, `c75de5a`. Просмотрены выборочные исходники, установочные скрипты, конфигурация и тесты; это не полный аудит и не проверка заявлений о стоимости.
+
+`Alishahryar1/free-claude-code` — локальный прокси, который приводит Anthropic Messages, OpenAI Chat/Responses и Gemini к одному маршрутизатору и запускает несколько coding harness. Для нашего проекта он ценен не как зависимость, а как пример разделения транспорта, провайдеров и учёта.
+
+| Что изучить | Наблюдаемый механизм | Решение для нашего проекта |
+|---|---|---|
+| Протоколы | Конвертация четырёх API-форматов, потоковая передача, tool use и reasoning; отдельные адаптеры провайдеров. | Брать идею узкого transport-слоя и явных контрактов, а не копировать десятки интеграций. |
+| Тиры моделей | Псевдонимы Fable/Opus/Sonnet/Haiku сопоставляются с провайдерскими моделями; у fallback-модели свой reasoning effort. | Использовать тот же принцип в harness: тир выбирается на фазе, а не на каждом сообщении. См. [маршрутизацию моделей](../agent-engineering/model-routing.md). |
+| Учёт | Нормализация input/output и cache read/write в единый usage. | Считать стоимость принятой задачи и кэш отдельно; не складывать несопоставимые категории. |
+| Диагностика | Маскирование `Authorization`, API-ключей и токенов перед записью в лог. | Считать redaction обязательным свойством любого прокси, который видит credentials. |
+| Хранение | Каталог `~/.fcc` получает права `0700`, файлы SQLite и OAuth-токенов — `0600`. | Права файлов необходимы, но недостаточны: для долговременного хранения ключей нужен keychain или явное шифрование. |
+| Admin UI | Доступ только с loopback с проверкой Host и Origin. | Повторять loopback-границу для административных поверхностей. |
+| Установка | Для внешнего бинарника проверяется SHA-256; основной установщик при этом предлагается запускать без подписи, передавая скачанный скрипт в shell. | Проверять checksum и подпись; не делать такую установку единственным путём. |
+| Сеть и auth | На срезе `HOST` по умолчанию — `0.0.0.0`, proxy auth выключен, а токен по умолчанию — `freecc`. Admin UI при этом loopback-only. | Не переносить эти defaults. Любой локальный прокси должен по умолчанию слушать loopback и требовать сгенерированный токен; LAN — только явный opt-in. |
+| Подписочный доступ | ChatGPT и Copilot подключаются через OAuth и идут через прокси; проект заявляет соблюдение условий провайдеров. | Не считать это доказанным. Для рабочего использования — только официальные API-ключи и явно разрешённые интеграции. |
+| Данные | История сессий сохраняется в SQLite; политики retention в просмотренном слое не найдено. | Задавать retention, purge и шифрование до хранения истории. |
+| Лицензия | AGPL-3.0-only. | Не встраивать в закрытый продукт без проверки обязанностей; форк требует сопровождения. |
+
+**Вывод.** Проект полезен как reference architecture для транспортного слоя, тиров и учёта, но не как готовая безопасная основа: его сетевые defaults, подписочные OAuth и хранение секретов противоречат нашим правилам. Если делать собственный локальный роутер, брать нужно идеи маршрутизации, redaction, прав файлов и loopback-границ, а не конфигурацию по умолчанию. Заявления о снижении расхода и «бесплатных токенах» не используются как evidence.
 
 ## Что применяем в этом репозитории
 
