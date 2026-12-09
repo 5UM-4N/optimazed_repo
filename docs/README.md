@@ -22,7 +22,7 @@
 | [Skills и агенты OpenCode](opencode/skills-and-agents.md) | Форматы, обнаружение, роли и проверка skills | Сверено с проектной конфигурацией на 24.11.2026 |
 | [Выбор MCP](mcp/README.md) | Принципы выбора, безопасность и измерение пользы | Практическая политика проекта |
 | [MCP tool design](mcp/tool-design.md) | Контракт tool, lifecycle, bounds, evidence и gateway | Практическое руководство |
-| [Обзор практик репозиториев](ecosystem/repository-patterns.md) | Skills, workflow и инструменты контекста | Срез 24.11.2026; без рейтинга по популярности |
+| [Обзор практик репозиториев](ecosystem/repository-patterns.md) | Skills, workflow и инструменты контекста | Срезы 24.11.2026 и 09.12.2026; без рейтинга по популярности |
 | [Карта AI/ML lifecycle](ai-engineering/README.md) | Полный цикл создания и эксплуатации AI-систем | Карта покрытия и приоритетов |
 | [Данные для AI-систем](ai-engineering/data-governance.md) | Происхождение, качество, безопасность, разделение и эксплуатация наборов данных | Практическая процедура |
 | [Обучение и адаптация](ai-engineering/training-and-adaptation.md) | Выбор prompting/RAG/fine-tuning, eval, воспроизводимость и релиз | Практическая процедура |
