@@ -1,4 +1,4 @@
 source_id=nist-ai-rmf
 topic=governance-and-risk
-normalized_text_sha256=b3ba3e9204eddfbd1cf3dc9ab7d455c4f13e9dc674d22bc9df02d0c6a5c77b59
-normalized_text_characters=7133
+normalized_text_sha256=bf05fabd57fb1c5687cf575366517d650c6750c11b426003d2394321a2f7de0c
+normalized_text_characters=6677

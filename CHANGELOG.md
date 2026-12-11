@@ -1,0 +1,33 @@
+# Changelog
+
+Все заметные изменения проекта. Формат основан на Keep a Changelog; версии следуют SemVer.
+
+## [Unreleased]
+
+### Added
+
+- Реестр ремедиации и журнал выполнения в `docs/plans/`.
+- Supply chain: actions закреплены по SHA, добавлены Dependabot и CodeQL, локальный `scripts/secret_scan.py`.
+- `markdownlint-cli2` с правилами в `.markdownlint-cli2.yaml`; проверка запускается локально и в CI.
+- Case study покрытия quality gates с воспроизводимым скриптом и артефактом метрик.
+- Офлайн RAG-пример: hybrid retrieval, rerank, access filtering, graph expansion, eval-набор и тесты без runtime-зависимостей.
+- Офлайн agent/eval-пример: fake read-only tools, allowlist, трассировка, отказ и eval harness на синтетических сценариях.
+- Cost harness: разбор JSONL-трасс с токенами, временем и retries без цен и валют.
+- Углублено руководство по обучению: PEFT/LoRA, preference optimization и RLHF, synthetic data, distillation и speculative decoding; добавлены источники `huggingface-peft` и `huggingface-trl`.
+- Углублены мультимодальные материалы: понимание и генерация, последовательности кадров, голос и real-time, privacy и происхождение.
+- Добавлены материалы по A2A и computer use; источники `a2a-protocol` и `google-computer-use`.
+- Добавлены материалы по небольшим моделям на устройстве и по long context/памяти; источники `ollama` и `onnxruntime` проверены.
+
+## [0.1.0] - 2026-12-09
+
+### Added
+
+- Лицензия MIT для кода и документации.
+- Инвентаризация сторонних материалов в `docs/reference/third-party.md`.
+- Упаковка `pyproject.toml` и console entry point `sdlc`.
+- Флаг `sdlc --version`.
+- Раздел установки CLI в README.
+
+### Changed
+
+- Baseline reference review обновлён после проверки четырёх изменившихся источников.

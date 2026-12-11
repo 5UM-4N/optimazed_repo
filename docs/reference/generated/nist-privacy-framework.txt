@@ -1,0 +1,4 @@
+source_id=nist-privacy-framework
+topic=governance-and-risk
+normalized_text_sha256=026b9b024bdbcd271ecc16d6f8ee72a234d242a8c56cb3ecb6900162057ecb2d
+normalized_text_characters=5342

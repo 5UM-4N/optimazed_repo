@@ -1,0 +1,4 @@
+source_id=ragas
+topic=evaluation-and-operations
+normalized_text_sha256=be40b82f7e59944203ce2c8742ad9e622ee80bad639361808505440d77e18d66
+normalized_text_characters=5329

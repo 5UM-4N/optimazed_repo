@@ -13,6 +13,7 @@
 - [x] Расширить карту проекта до полного цикла разработки и эксплуатации ИИ-систем.
 - [x] Добавить базовый процесс управления данными для AI-систем.
 - [x] Добавить процесс выбора и проверки обучения/адаптации моделей.
+- [x] Углубить обучение: PEFT/LoRA, preference optimization и RLHF, synthetic data, distillation и speculative decoding без цен.
 - [x] Добавить архитектурный и эксплуатационный цикл RAG/retrieval-систем.
 - [x] Добавить руководство по model serving, rollout, observability и production-эксплуатации.
 - [x] Добавить методику eval AI-систем, отдельно от coding-agent benchmark.
@@ -26,6 +27,7 @@
 - [x] Добавить общие практики prompting, context engineering и измеряемой оптимизации prompt.
 - [x] Описать agentic orchestration, границы tool use, state и human handoff в AI-продуктах.
 - [x] Добавить проверки и operational considerations для мультимодальных AI-систем.
+- [x] Углубить мультимодальные материалы: понимание vs генерация, последовательности кадров, голос и real-time, privacy и типовые ограничения.
 - [x] Добавить базовый predictive/classical ML workflow, чтобы охват не ограничивался генеративными моделями.
 - [x] Описать оценку полной стоимости и защиту от runaway cost для AI-систем.
 - [x] Добавить privacy-проверки и runbook реагирования на AI-инциденты.
@@ -102,6 +104,38 @@
 - [x] Запускать документационные проверки и unit tests в CI на push/pull request.
 - [x] Публиковать изменения с кратким обоснованием и результатами измерений: PR template и раздел в QUALITY.
 - [x] Сравнить практики в близких репозиториях и перенести только проверяемые подходы.
+
+### 9. Публикация preview 0.1.0
+
+- [x] Зафиксировать позиционирование и статус: preview, без обещания обратной совместимости до `1.0.0`.
+- [x] Упаковать CLI: `pyproject.toml`, entry point `sdlc`, `--version`, `CHANGELOG.md`.
+- [x] Добавить обязательные документы репозитория: лицензия, участие, безопасность, поддержка, governance, шаблоны issue.
+- [x] Проверять установку CLI отдельным CI job.
+- [ ] Опубликовать тег и release после явного разрешения владельца.
+- [ ] Привлечь внешнего reviewer и второго maintainer.
+- [ ] Закрыть legal review или явно ограничить scope материалов.
+
+### 10. Доказательства и case studies
+
+- [x] Воспроизводимый case study покрытия локальных quality gates: метрики, ограничения и сохранённый артефакт.
+- [ ] Измерить эффект AI SDLC gates на реальной задаче: before/after по времени, дефектам и стоимости.
+
+### 11. Запускаемые примеры
+
+- [x] Офлайн RAG-пример: hybrid retrieval, rerank, access filtering, graph expansion по явным связям, eval и тесты.
+- [ ] Добавить реальные embeddings/vector DB и entity GraphRAG вместо toy-proxy.
+- [x] Офлайн agent/eval-пример: fake read-only tools, allowlist, отказ, prompt injection и harness с метриками.
+- [x] Добавить harness измерения tokens/time/retries по JSONL-трассам без цен и валют.
+
+### 12. Тренды и протоколы
+
+- [x] A2A: обнаружение, задачи, аутентификация, мультиарендность и наблюдаемость.
+- [x] Computer use: петля шага, песочница, injection, eval и стоимость.
+- [ ] SLM/on-device и long context/memory.
+- [x] SLM/on-device: квантование, рантаймы, память, приватность и eval на устройстве.
+- [x] Long context и память: окно, память, сжатие и безопасность.
+- [ ] Observability и guardrails/red team.
+- [ ] Spec-driven разработка и AI product UX.
 
 ## Правило приоритета
 

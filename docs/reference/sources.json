@@ -68,5 +68,85 @@
     "id": "opentelemetry-genai",
     "topic": "monitoring-and-observability",
     "url": "https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/README.md"
+  },
+  {
+    "id": "model-context-protocol",
+    "topic": "agent-tooling",
+    "url": "https://modelcontextprotocol.io/specification/latest"
+  },
+  {
+    "id": "a2a-protocol",
+    "topic": "agents-and-orchestration",
+    "url": "https://a2a-protocol.org/latest/specification/"
+  },
+  {
+    "id": "langgraph",
+    "topic": "agents-and-orchestration",
+    "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+  },
+  {
+    "id": "inspect-ai",
+    "topic": "evaluation-and-operations",
+    "url": "https://inspect.aisi.org.uk/"
+  },
+  {
+    "id": "ragas",
+    "topic": "evaluation-and-operations",
+    "url": "https://docs.ragas.io/en/stable/"
+  },
+  {
+    "id": "promptfoo",
+    "topic": "evaluation-and-operations",
+    "url": "https://www.promptfoo.dev/docs/intro/"
+  },
+  {
+    "id": "onnxruntime",
+    "topic": "deployment-and-serving",
+    "url": "https://onnxruntime.ai/docs/"
+  },
+  {
+    "id": "ollama",
+    "topic": "inference-and-serving",
+    "url": "https://docs.ollama.com/"
+  },
+  {
+    "id": "qdrant",
+    "topic": "rag-and-orchestration",
+    "url": "https://qdrant.tech/documentation/"
+  },
+  {
+    "id": "neo4j-graphrag",
+    "topic": "rag-and-orchestration",
+    "url": "https://neo4j.com/docs/neo4j-graphrag-python/current/"
+  },
+  {
+    "id": "sdv",
+    "topic": "data-and-training",
+    "url": "https://docs.sdv.dev/sdv"
+  },
+  {
+    "id": "nist-privacy-framework",
+    "topic": "governance-and-risk",
+    "url": "https://www.nist.gov/privacy-framework"
+  },
+  {
+    "id": "ray-serve",
+    "topic": "deployment-and-serving",
+    "url": "https://docs.ray.io/en/latest/serve/index.html"
+  },
+  {
+    "id": "huggingface-peft",
+    "topic": "models-and-training",
+    "url": "https://huggingface.co/docs/peft/index"
+  },
+  {
+    "id": "huggingface-trl",
+    "topic": "models-and-training",
+    "url": "https://huggingface.co/docs/trl/index"
+  },
+  {
+    "id": "google-computer-use",
+    "topic": "agents-and-orchestration",
+    "url": "https://aistudio.google.com/docs/computer-use"
   }
 ]

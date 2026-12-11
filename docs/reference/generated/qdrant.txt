@@ -1,0 +1,4 @@
+source_id=qdrant
+topic=rag-and-orchestration
+normalized_text_sha256=1ce0bbe6e632210790e5c1c210368e175e4ca0f5417ea09c7a7a3aee59f268a1
+normalized_text_characters=6132

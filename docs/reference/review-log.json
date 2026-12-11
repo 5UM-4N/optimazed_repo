@@ -1,7 +1,18 @@
 {
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-10",
   "note": "Fingerprints are change signals, not approval. Set status to reviewed and reviewed_at only after checking the primary source.",
   "sources": [
+    {
+      "source_id": "a2a-protocol",
+      "topic": "agents-and-orchestration",
+      "sha256": "50d333b1596737c0e8b2ba9d60ca0417f185d0309eba9c5073b3878bdc1e8b8e",
+      "characters": 176265,
+      "status": "reviewed",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
+      "reviewer": "agent-assisted",
+      "notes": "Specification overview checked 2026-12-10: Agent Card, Task/Message/Artifact, streaming, push notifications, multi-tenancy, extensions. Author text stays conceptual and does not claim field-level details."
+    },
     {
       "source_id": "anthropic-api",
       "topic": "models-and-apis",
@@ -14,15 +25,26 @@
       "notes": "Current official SDK README checked 2026-12-02. Repository does not prescribe SDK-specific setup or model IDs; no author text to update."
     },
     {
+      "source_id": "google-computer-use",
+      "topic": "agents-and-orchestration",
+      "sha256": "deb400d777da403e955bf9f24e361fe630e2f12e6dca502d6e62d10e2b8ad03a",
+      "characters": 73457,
+      "status": "reviewed",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
+      "reviewer": "agent-assisted",
+      "notes": "Computer use docs checked 2026-12-10: screenshot loop, normalized coordinates, intent, safety decision, opt-in prompt-injection detection, sandbox guidance. Author text avoids model names, SDK versions, and prices."
+    },
+    {
       "source_id": "google-genai",
       "topic": "models-and-apis",
-      "sha256": "1aeaa6db3365ad193a2c68f191a1b95ba787f249e68c5b032017afa28e594889",
-      "characters": 37417,
+      "sha256": "1642a5cd316aa25534749a6b35cce5d9aaadcc5712d313889e1040f229baf523",
+      "characters": 37703,
       "status": "reviewed",
-      "baseline_at": "2026-12-02",
-      "reviewed_at": "2026-12-02",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
       "reviewer": "agent-assisted",
-      "notes": "Fingerprint changed; current official documentation checked 2026-12-02. Author docs use this source as a pointer only; no version-specific claim to update."
+      "notes": "Fingerprint refreshed 2026-12-10; same Gemini API documentation. multimodal-systems cites it only as a pointer and asks readers to verify current model support in the primary source."
     },
     {
       "source_id": "huggingface-datasets",
@@ -36,15 +58,48 @@
       "notes": "Current official Datasets docs page checked 2026-12-02. Data governance guide directs readers to verify individual dataset rights; no versioned API claim depends on this page."
     },
     {
+      "source_id": "huggingface-peft",
+      "topic": "models-and-training",
+      "sha256": "4b7e55a6fd93beb03e33f827b37f216ad7ff6cafcc8ca600210b22def305c503",
+      "characters": 3367,
+      "status": "reviewed",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
+      "reviewer": "agent-assisted",
+      "notes": "Official PEFT docs checked 2026-12-10; author text uses LoRA/adapter concepts and does not pin APIs or versions."
+    },
+    {
       "source_id": "huggingface-transformers",
       "topic": "models-and-training",
-      "sha256": "851eaef2b23e778b59921174a3334266959d49c9734bf82b6ff86561d0d89ab2",
-      "characters": 7983,
+      "sha256": "4fd2ec3a574a12f8e51eeea2e2c35feda6fc915cd89e4bcf74f44ec370ec5691",
+      "characters": 8012,
       "status": "reviewed",
-      "baseline_at": "2026-12-02",
-      "reviewed_at": "2026-12-02",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
       "reviewer": "agent-assisted",
-      "notes": "Fingerprint changed; current official documentation checked 2026-12-02. Training guide points to the source for version-specific verification; no fixed API claim to update."
+      "notes": "Fingerprint refreshed 2026-12-10; same Transformers documentation. Multimodal and training guides cite it as a pointer; no API signature, version, or limit is asserted."
+    },
+    {
+      "source_id": "huggingface-trl",
+      "topic": "models-and-training",
+      "sha256": "3da84dd58baec722b029a2bc9d4352068d9e5b7c7ab4a0bb6557f924fc61ec4b",
+      "characters": 5899,
+      "status": "reviewed",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
+      "reviewer": "agent-assisted",
+      "notes": "Official TRL docs checked 2026-12-10; author text uses DPO/PPO/reward-modeling concepts without API specifics."
+    },
+    {
+      "source_id": "inspect-ai",
+      "topic": "evaluation-and-operations",
+      "sha256": "7c68b35539b97d25fe5de3d62d5c88c0c456b7a8a3a182b87097d377fbcadd41",
+      "characters": 10136,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
     },
     {
       "source_id": "kserve",
@@ -60,13 +115,24 @@
     {
       "source_id": "langchain",
       "topic": "rag-and-orchestration",
-      "sha256": "b36d6cc70167c7e7e3fe8a7249d90468647dd3ea87b5187f80ad5da3e4aa1fda",
-      "characters": 228423,
-      "status": "reviewed",
-      "baseline_at": "2026-12-02",
-      "reviewed_at": "2026-12-02",
-      "reviewer": "agent-assisted",
-      "notes": "Current official overview checked 2026-12-02 after fingerprint refresh. RAG guide labels framework guidance as vendor-specific and uses it only as a pointer; no version-specific API claim to update."
+      "sha256": "e4672f7088ffc2487e5e9208f6082394d59723a56fd3859727292daa3439fac4",
+      "characters": 230809,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint changed; content review pending."
+    },
+    {
+      "source_id": "langgraph",
+      "topic": "agents-and-orchestration",
+      "sha256": "9c51d3b6d4622368585a4a2854367f303c6fc45275fe46c192754ff895a45abd",
+      "characters": 140943,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint changed; content review pending."
     },
     {
       "source_id": "llamaindex",
@@ -91,26 +157,81 @@
       "notes": "Current official MLflow landing page checked 2026-12-02. Repository does not prescribe MLflow APIs or configuration; source retained as ecosystem reference only."
     },
     {
+      "source_id": "model-context-protocol",
+      "topic": "agent-tooling",
+      "sha256": "51941ad8d99bd474ad119dc9889f3cbbc047653748b63b13aba71966b0620c04",
+      "characters": 49460,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "neo4j-graphrag",
+      "topic": "rag-and-orchestration",
+      "sha256": "997b180d00b4e43eb09e9a423af8bcfe29076b2ea39e40af6c131022fdb1ea30",
+      "characters": 8800,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
       "source_id": "nist-ai-rmf",
       "topic": "governance-and-risk",
-      "sha256": "b3ba3e9204eddfbd1cf3dc9ab7d455c4f13e9dc674d22bc9df02d0c6a5c77b59",
-      "characters": 7133,
+      "sha256": "bf05fabd57fb1c5687cf575366517d650c6750c11b426003d2394321a2f7de0c",
+      "characters": 6677,
       "status": "reviewed",
-      "baseline_at": "2026-11-30",
-      "reviewed_at": "2026-12-02",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
       "reviewer": "agent-assisted",
-      "notes": "Current official NIST AI RMF page checked 2026-12-02. Risk guide uses it as a framework pointer and explicitly requires applicability review; no regulatory conclusion to update."
+      "notes": "Fingerprint refreshed 2026-12-10; same NIST AI Risk Management Framework page. data-governance and risk-management use it as a governance pointer, not as a quoted requirement."
+    },
+    {
+      "source_id": "nist-privacy-framework",
+      "topic": "governance-and-risk",
+      "sha256": "026b9b024bdbcd271ecc16d6f8ee72a234d242a8c56cb3ecb6900162057ecb2d",
+      "characters": 5342,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "ollama",
+      "topic": "inference-and-serving",
+      "sha256": "64d57e22c67ddd8eb14bd1009daa09e07d2ef1f8250c33641d1fc274ae27eba5",
+      "characters": 23984,
+      "status": "reviewed",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-11",
+      "reviewer": "agent-assisted",
+      "notes": "Docs index checked 2026-12-11: local models on user hardware, cloud models, OpenAI/Anthropic-compatible API. Author text uses no model names or versions."
+    },
+    {
+      "source_id": "onnxruntime",
+      "topic": "deployment-and-serving",
+      "sha256": "8dead82228463686702f9ecee56d7910542ef31cb0527f13028f36169e9a7b42",
+      "characters": 5793,
+      "status": "reviewed",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-11",
+      "reviewer": "agent-assisted",
+      "notes": "Docs index checked 2026-12-11: cross-platform inference, execution providers, quantization guides, and explicit warning that model validation is the integrator responsibility. Author text keeps claims generic."
     },
     {
       "source_id": "openai-api",
       "topic": "models-and-apis",
-      "sha256": "aab1e4e97b8b84432bd7e89b28d18e33e3972cd833b58470cfbcdf76bfc020f5",
-      "characters": 39233,
+      "sha256": "71bc027702d0ba74769fce5a81635fbfb90a7715b8ebb93efe0a1162b9752998",
+      "characters": 39398,
       "status": "reviewed",
-      "baseline_at": "2026-12-02",
-      "reviewed_at": "2026-12-02",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": "2026-12-10",
       "reviewer": "agent-assisted",
-      "notes": "Fingerprint changed; current official SDK README checked 2026-12-02, including its migration notice. Repository contains no OpenAI SDK-specific setup claim; no author text to update."
+      "notes": "Fingerprint refreshed 2026-12-10; primary README is still the OpenAI Python library. Author docs cite this ID only as a pointer, so no version-specific claim needs an update."
     },
     {
       "source_id": "opentelemetry-genai",
@@ -135,6 +256,17 @@
       "notes": "Registry moved from archived LLM Top 10 path to the official 2026 LLM Top 10 page after checking the project home. Risk guidance references OWASP as a framework pointer and makes no ranking-specific claim; no author text to update."
     },
     {
+      "source_id": "promptfoo",
+      "topic": "evaluation-and-operations",
+      "sha256": "c68ba0453be0121ed9f0ddafba6a06880bc57911995d0b498fb9fc877a761ee1",
+      "characters": 4265,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint changed; content review pending."
+    },
+    {
       "source_id": "pytorch",
       "topic": "data-and-training",
       "sha256": "ffdf2f0ffd7f4ac74547a90b814719fc6339e63ae6e0ef28d1e6cb999f8ec1b3",
@@ -146,15 +278,59 @@
       "notes": "Current official PyTorch README checked 2026-12-02. Training guide points users to primary docs and asks them to verify versions/licenses; no code/API claims to update."
     },
     {
+      "source_id": "qdrant",
+      "topic": "rag-and-orchestration",
+      "sha256": "1ce0bbe6e632210790e5c1c210368e175e4ca0f5417ea09c7a7a3aee59f268a1",
+      "characters": 6132,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "ragas",
+      "topic": "evaluation-and-operations",
+      "sha256": "be40b82f7e59944203ce2c8742ad9e622ee80bad639361808505440d77e18d66",
+      "characters": 5329,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "ray-serve",
+      "topic": "deployment-and-serving",
+      "sha256": "8dc4af2cb10ed6f8c967016ad8049ad2cb7abbe6a7ca500630aa96150acd1876",
+      "characters": 32202,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "sdv",
+      "topic": "data-and-training",
+      "sha256": "86e67411f2cc94fe9e41e2725d41d7c8ca731d4741a9da0fd626f4c01208e22b",
+      "characters": 3085,
+      "status": "baseline",
+      "baseline_at": "2026-12-10",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint baseline; content review pending."
+    },
+    {
       "source_id": "vllm",
       "topic": "inference-and-serving",
-      "sha256": "074f8be505c143a48f7ed8d77497dd13caf2e716c051e829ce1fc5ce305561a8",
-      "characters": 10994,
+      "sha256": "c0ac430030c2303580c3f96ac6019e6f0de02bd3c8611d9afeb758ffa66fa153",
+      "characters": 11097,
       "status": "reviewed",
-      "baseline_at": "2026-12-02",
-      "reviewed_at": "2026-12-02",
+      "baseline_at": "2026-12-09",
+      "reviewed_at": "2026-12-09",
       "reviewer": "agent-assisted",
-      "notes": "Fingerprint changed; current official documentation checked 2026-12-02. Serving guide directs readers to verify API/version details at source; no version-specific claim to update."
+      "notes": "Current vLLM documentation checked 2026-12-09 (latest developer-preview docs). Serving guide directs readers to verify API and version details at the source; no fixed throughput, feature, or version claim is asserted, so no author text update is required."
     }
   ]
 }

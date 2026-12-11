@@ -1,0 +1,4 @@
+source_id=sdv
+topic=data-and-training
+normalized_text_sha256=86e67411f2cc94fe9e41e2725d41d7c8ca731d4741a9da0fd626f4c01208e22b
+normalized_text_characters=3085
