@@ -554,6 +554,132 @@ class SdlcTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sdlc.create_task(Path("/tmp/does-not-matter"), "Bad ID", "Demo", "owner")
 
+    def test_version_and_help_exit_zero(self):
+        for argv in (["--version"], ["--help"]):
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as caught:
+                    sdlc.main(argv)
+            self.assertEqual(caught.exception.code, 0)
+            self.assertTrue(stdout.getvalue().strip())
+        version_stdout = io.StringIO()
+        with contextlib.redirect_stdout(version_stdout), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                sdlc.main(["--version"])
+        self.assertIn(sdlc.__version__, version_stdout.getvalue())
+        help_stdout = io.StringIO()
+        with contextlib.redirect_stdout(help_stdout), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                sdlc.main(["--help"])
+        self.assertIn("init", help_stdout.getvalue())
+
+    def test_init_json_creates_workspace_and_reports_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "init-task"
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = sdlc.main(
+                    [
+                        "init",
+                        "init-task",
+                        "--title",
+                        "Init task",
+                        "--owner",
+                        "owner",
+                        "--output",
+                        str(output),
+                        "--json",
+                    ]
+                )
+            self.assertEqual(code, 0)
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(payload["path"], str(output))
+            self.assertEqual(payload["schema_version"], sdlc.SCHEMA_VERSION)
+            self.assertTrue(payload["files"])
+            self.assertTrue((output / "task.json").is_file())
+            for item in payload["files"]:
+                self.assertTrue(Path(item).exists(), item)
+
+    def test_new_alias_still_creates_workspace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "alias-task"
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = sdlc.main(
+                    [
+                        "new",
+                        "alias-task",
+                        "--title",
+                        "Alias task",
+                        "--owner",
+                        "owner",
+                        "--output",
+                        str(output),
+                    ]
+                )
+            self.assertEqual(code, 0)
+            self.assertTrue((output / "task.json").is_file())
+
+    def test_status_json_matches_check_json_shape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            check_stdout = io.StringIO()
+            with contextlib.redirect_stdout(check_stdout):
+                check_code = sdlc.main(["check", str(task_dir), "--json"])
+            status_stdout = io.StringIO()
+            with contextlib.redirect_stdout(status_stdout):
+                status_code = sdlc.main(["status", str(task_dir), "--json"])
+            self.assertEqual(check_code, 1)
+            self.assertEqual(status_code, 3)
+            check_payload = json.loads(check_stdout.getvalue())[0]
+            status_payload = json.loads(status_stdout.getvalue())
+            self.assertEqual(set(status_payload), set(check_payload))
+            self.assertEqual(status_payload["path"], check_payload["path"])
+
+    def test_status_exit_codes_are_stable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sdlc.main(["status", str(task_dir), "--json"]), 3)
+            close_all_gates(task_dir)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sdlc.main(["status", str(task_dir), "--json"]), 0)
+
+            def break_manifest(data):
+                data["id"] = "different"
+
+            update_manifest(task_dir, break_manifest)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sdlc.main(["status", str(task_dir), "--json"]), 1)
+
+    def test_learn_json_reports_created_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = sdlc.main(["learn", str(task_dir), "--json"])
+            self.assertEqual(code, 0)
+            payload = json.loads(stdout.getvalue())
+            self.assertTrue(payload["created"])
+            self.assertTrue(Path(payload["path"]).is_file())
+
+    def test_migrate_json_reports_schema_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            (task_dir / "autonomy-plan.md").unlink()
+
+            def legacy(data):
+                data["schema_version"] = 1
+                data.pop("autonomy")
+
+            update_manifest(task_dir, legacy)
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = sdlc.main(["migrate", str(task_dir), "--json"])
+            self.assertEqual(code, 0)
+            payload = json.loads(stdout.getvalue())
+            self.assertTrue(payload["migrated"])
+            self.assertEqual(payload["schema_version"], sdlc.SCHEMA_VERSION)
+
     def test_demo_example_is_valid_and_complete(self):
         example = Path(__file__).resolve().parents[1] / "examples" / "sdlc-demo"
         if not example.exists():

@@ -978,3 +978,45 @@
 **Следующая задача:**
 
 - `T26` (не начинать в этом запуске); CLI UX.
+
+## 2026-12-11 — T26 — done
+
+**Что изменено:**
+
+- `scripts/sdlc.py`: команда `init` с совместимым псевдонимом `new`; `--json` для `init`, `status`, `learn` и `migrate`; общий `task_result()` для одинаковой формы отчёта в `check` и `status`; epilog с кодами выхода; `--help` и `--version` сохранены.
+- JSON-контракт: `init` -> `path`, `schema_version`, `files`, `next`; `check` -> массив отчётов; `status` -> объект с теми же полями; `learn` -> `path`, `task`, `created`; `migrate` -> `path`, `schema_version`, `migrated`, `autonomy_created`, `release_blocked`. При `--json` stdout содержит только JSON, диагностика идёт в stderr.
+- Коды выхода зафиксированы: `0` успех, `1` ошибка валидации/выполнения, `2` ошибка использования, `3` открытые gates у `status`.
+- `docs/sdlc/README.md`: быстрый старт через `init` и раздел «CLI-контракт»; `docs/sdlc/templates/README.md` обновлён.
+- `tests/test_sdlc.py`: 7 тестов на `--version`/`--help`, `init --json`, псевдоним `new`, одинаковую форму `check`/`status`, коды выхода `status`, `learn --json` и `migrate --json`.
+- `CHANGELOG.md`: запись о CLI.
+
+**Проверки:**
+
+- `python3 scripts/check_docs.py` -> 0, 122 Markdown-файла.
+- `npx --yes markdownlint-cli2@0.24.2 "**/*.md"` -> 0, 120 файлов, 0 issues.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` -> 0, 179 тестов.
+- `python3 scripts/sdlc.py check --all` -> 0.
+- `python3 scripts/sdlc.py status examples/sdlc-demo --json` -> 0, JSON с полями `errors`, `gates`, `open_gates`, `path`, `ready`, `warnings`.
+- `python3 scripts/sdlc.py migrate examples/sdlc-demo --json` -> 0, `migrated: false`.
+- `python3 scripts/secret_scan.py` -> 0, 201 файл.
+- `python3 scripts/automate.py` -> 0.
+
+**Evidence:**
+
+- `scripts/sdlc.py`, `docs/sdlc/README.md`, `docs/sdlc/templates/README.md`, `tests/test_sdlc.py`.
+- `docs/plans/remediation.md`, строка `T26`.
+
+**Остаточный риск / ограничения:**
+
+- JSON-ответы описаны в документации, но отдельной JSON Schema для них нет.
+- `path` и `files` в JSON возвращаются в переданном виде, а сообщения об ошибках по-прежнему используют безопасное `<external>/...`; автоматизации следует опираться на `path`.
+- `status --json` и `check --json` не включают содержимое артефактов и не заменяют чтение отчёта.
+- Коды выхода покрыты тестами на уровне `main()`, но не проверяются как отдельный процесс в shell.
+
+**Rollback:**
+
+- Вернуть прежние `new`/`status`/`learn`/`migrate` без `--json`, убрать `init` и раздел CLI-контракта, вернуть `T26` в `todo`.
+
+**Следующая задача:**
+
+- `T27` требует внешнего reviewer, `T28` — решения владельца, `T29`/`T30` — разрешения на release; ближайшая техническая без внешних решений — `T31` (не начинать в этом запуске).

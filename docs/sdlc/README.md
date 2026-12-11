@@ -11,10 +11,10 @@
 Создайте рабочее пространство задачи:
 
 ```bash
-python3 scripts/sdlc.py new demo-task --title "Проверка входного значения" --owner "team-or-person"
+python3 scripts/sdlc.py init demo-task --title "Проверка входного значения" --owner "team-or-person"
 ```
 
-Команда создаёт `work/demo-task/` с `task.json` и шаблонами артефактов. Каталог `work/` не коммитится. Для отдельного примера в репозитории можно указать `--output examples/demo-task`; существующий `examples/sdlc-demo` уже заполнен и не пересоздаётся.
+Команда создаёт `work/demo-task/` с `task.json` и шаблонами артефактов. `new` остаётся совместимым псевдонимом. Каталог `work/` не коммитится. Для отдельного примера в репозитории можно указать `--output examples/demo-task`; существующий `examples/sdlc-demo` уже заполнен и не пересоздаётся.
 
 Проверьте состояние:
 
@@ -29,6 +29,18 @@ python3 scripts/sdlc.py check work/demo-task
 ```
 
 `check` проверяет обязательные поля `task.json`, наличие артефактов, обязательные разделы и закрытие gates; открытые gates дают exit 1. `check --all` проверяет `examples` и `work`, либо каталоги из `--root`. Проверка структурная: содержательность evidence оценивает человек или отдельный reviewer.
+
+## CLI-контракт
+
+| Команда | Назначение | JSON |
+|---|---|---|
+| `init <id>` (`new`) | Создать workspace из шаблонов | `--json`: `path`, `schema_version`, `files`, `next` |
+| `check [path\|--all]` | Проверить артефакты и gates | `--json`: массив отчётов |
+| `status <path>` | Показать gates одной задачи | `--json`: объект с теми же полями, что элемент `check` |
+| `learn <path>` | Создать learning record | `--json`: `path`, `task`, `created` |
+| `migrate <path>` | Перевести schema v1 в v2 | `--json`: `path`, `schema_version`, `migrated`, `autonomy_created`, `release_blocked` |
+
+Коды выхода: `0` — успех; `1` — ошибка валидации или выполнения; `2` — ошибка использования (например, не передан путь); `3` — открытые gates у `status`. При `--json` в stdout выводится только JSON-документ, диагностика остаётся в stderr. Поля `path` и `files` содержат путь в том виде, в котором он передан или построен, и пригодны для автоматизации.
 
 ## Что входит
 

@@ -1,6 +1,6 @@
 # Шаблоны артефактов
 
-Основные шаблоны, включая `autonomy-plan.md`, создаются командой `python3 scripts/sdlc.py new` и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. `task-brief.md` и `review-package.md` копируются вручную по необходимости.
+Основные шаблоны, включая `autonomy-plan.md`, создаются командой `python3 scripts/sdlc.py init` (`new` — совместимый псевдоним) и могут заполняться вручную. `learning-record.md` создаётся командой `python3 scripts/sdlc.py learn`; `incident-report.md` добавляется при инциденте. `task-brief.md` и `review-package.md` копируются вручную по необходимости.
 
 Плейсхолдеры вида `{{id}}` заменяются при создании через `new` или `learn`. При ручном копировании замените их самостоятельно: `check` отклоняет незаменённые `{{...}}` в артефактах.
 

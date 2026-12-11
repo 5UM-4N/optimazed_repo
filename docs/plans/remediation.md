@@ -71,7 +71,7 @@
 | T23 | P2 | Docs site | T05, T11 | blocked | agent-assisted | 2026-12-11 | MkDocs build + search + nav; CI build; deploy approval | Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца | проверка `mkdocs --version` и `pip download` |
 | T24 | P2 | English | T05, T07 | todo | agent-assisted | — | EN summary + README; scope note; links | Выбрать scope | — |
 | T25 | P2 | JSON Schema | T03 | done | agent-assisted | 2026-12-11 | `task.schema.json`; `sdlc` validation; tests; migration | — | `docs/sdlc/task.schema.json`, `scripts/sdlc.py`, 6 schema tests |
-| T26 | P2 | CLI UX | T03 | todo | agent-assisted | — | `--version`, `init`, help, exit codes, JSON consistency; tests | — | — |
+| T26 | P2 | CLI UX | T03 | done | agent-assisted | 2026-12-11 | `--version`, `init`, help, exit codes, JSON consistency; tests | — | `scripts/sdlc.py`, `docs/sdlc/README.md`, 7 CLI tests |
 | T27 | P2 | Governance/bus factor | T04 | todo | agent-assisted | — | GOVERNANCE, maintainers, labels, good-first-issues, external review request | Найти reviewer/approve | — |
 | T28 | P2 | Product decision | T05 | todo | agent-assisted | — | positioning doc: methodology vs CLI vs SaaS; if SaaS, new backlog | Владелец | — |
 | T29 | P0 | Release v0.1.0-preview | T01–T06 | todo | agent-assisted | — | full P0 audit, CHANGELOG, release notes, tag; all checks pass | Разрешить tag/push/release | — |
@@ -166,6 +166,6 @@ Rollback:
 
 ## Следующий шаг
 
-- `NEXT` пропустит `T23` (blocked) и `T24` (нужно решение по scope) и выберет `T26`.
-- `T26` добавляет CLI UX: `--version`, `init`, help, коды выхода, единый JSON и тесты.
-- `T10` и `T23` остаются заблокированными; `T31` и `T26` не требуют runtime-зависимостей.
+- `NEXT` пропустит `T23` (blocked), а также `T24`, `T27`, `T28`, `T29` и `T30`, где нужны решения владельца.
+- Следующая техническая задача без внешних решений — `T31`: реальные embeddings/vector DB и entity GraphRAG.
+- `T10` и `T23` остаются заблокированными; `T31` требует доступного embedding-провайдера или локальной модели.

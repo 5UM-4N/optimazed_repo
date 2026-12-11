@@ -680,6 +680,20 @@ def find_all_tasks(roots: list[Path]) -> list[Path]:
     return sorted(tasks)
 
 
+def task_result(task_dir: Path) -> tuple[dict, dict | None]:
+    errors, warnings, manifest = validate_task(task_dir)
+    report = gate_report(manifest)
+    open_gates = [gate for gate, status in report.items() if status not in {"pass", "waived"}]
+    return {
+        "path": str(task_dir),
+        "errors": errors,
+        "warnings": warnings,
+        "gates": report,
+        "open_gates": open_gates,
+        "ready": not errors and not open_gates,
+    }, manifest
+
+
 def print_report(task_dir: Path, errors: list[str], warnings: list[str], manifest: dict | None) -> None:
     title = manifest.get("title", "unknown") if isinstance(manifest, dict) else "unknown"
     print(f"Task: {task_dir.name} — {title}")
@@ -710,6 +724,23 @@ def cmd_new(args: argparse.Namespace) -> int:
     except (ValueError, FileExistsError, OSError) as error:
         print(f"Cannot create task: {error}", file=sys.stderr)
         return 1
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "path": str(output),
+                    "schema_version": SCHEMA_VERSION,
+                    "files": [str(path) for path in written],
+                    "next": [
+                        f"fill task-contract.md, then update gates in {output / 'task.json'}",
+                        f"python3 scripts/sdlc.py check {output}",
+                    ],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
     print(f"Created {display(output)} ({len(written)} files)")
     print(f"Next: fill task-contract.md, then update gates in {display(output / 'task.json')}.")
     print(f"Check: python3 scripts/sdlc.py check {display(output)}")
@@ -745,25 +776,14 @@ def cmd_check(args: argparse.Namespace) -> int:
     results: list[dict] = []
     failed = False
     for task_dir in tasks:
-        errors, warnings, manifest = validate_task(task_dir)
-        report = gate_report(manifest)
-        open_gates = [gate for gate, status in report.items() if status not in {"pass", "waived"}]
-        task_failed = bool(errors) or bool(open_gates)
+        payload, manifest = task_result(task_dir)
+        task_failed = bool(payload["errors"]) or bool(payload["open_gates"])
         failed = failed or task_failed
-        results.append(
-            {
-                "path": display(task_dir),
-                "errors": errors,
-                "warnings": warnings,
-                "gates": report,
-                "open_gates": open_gates,
-                "ready": not task_failed,
-            }
-        )
+        results.append(payload)
         if not args.json:
-            print_report(task_dir, errors, warnings, manifest)
-            if open_gates:
-                print(f"Open gates: {', '.join(open_gates)}", file=sys.stderr)
+            print_report(task_dir, payload["errors"], payload["warnings"], manifest)
+            if payload["open_gates"]:
+                print(f"Open gates: {', '.join(payload['open_gates'])}", file=sys.stderr)
             if len(tasks) > 1:
                 print()
 
@@ -779,12 +799,14 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 def cmd_status(args: argparse.Namespace) -> int:
     task_dir = Path(args.path).expanduser()
-    errors, warnings, manifest = validate_task(task_dir)
-    print_report(task_dir, errors, warnings, manifest)
-    if errors:
+    payload, manifest = task_result(task_dir)
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print_report(task_dir, payload["errors"], payload["warnings"], manifest)
+    if payload["errors"]:
         return 1
-    report = gate_report(manifest)
-    if any(status not in {"pass", "waived"} for status in report.values()):
+    if payload["open_gates"]:
         return 3
     return 0
 
@@ -831,6 +853,15 @@ def cmd_learn(args: argparse.Namespace) -> int:
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
+    if args.json:
+        print(
+            json.dumps(
+                {"path": str(record), "task": str(task_dir), "created": True},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
     print(f"Created {display(record)}")
     print("Fill trigger, evidence, lesson, target, scope/expiry, verification, and decision.")
     print("Then run: python3 scripts/sdlc.py check " + display(task_dir))
@@ -852,7 +883,20 @@ def cmd_migrate(args: argparse.Namespace) -> int:
         return 1
     version = manifest.get("schema_version")
     if version == SCHEMA_VERSION:
-        print(f"{display(task_dir)} already uses schema v{SCHEMA_VERSION}.")
+        if args.json:
+            print(
+                json.dumps(
+                    {
+                        "path": str(task_dir),
+                        "schema_version": SCHEMA_VERSION,
+                        "migrated": False,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+        else:
+            print(f"{display(task_dir)} already uses schema v{SCHEMA_VERSION}.")
         return 0
     if version != LEGACY_SCHEMA_VERSION:
         print(f"Unsupported schema version: {version!r}", file=sys.stderr)
@@ -914,24 +958,55 @@ def cmd_migrate(args: argparse.Namespace) -> int:
         for temp_path in temp_paths:
             temp_path.unlink(missing_ok=True)
 
+    release_blocked = any(
+        "high-risk release decision requires human autonomy approval evidence" in error
+        for error in errors
+    )
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "path": str(task_dir),
+                    "schema_version": SCHEMA_VERSION,
+                    "migrated": True,
+                    "autonomy_created": new_plan is not None,
+                    "release_blocked": release_blocked,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
     print(f"Migrated {display(task_dir)} to schema v{SCHEMA_VERSION}.")
     print("Default autonomy is approve (suggest for high risk); review autonomy-plan.md before execution.")
-    if any("high-risk release decision requires human autonomy approval evidence" in error for error in errors):
+    if release_blocked:
         print("Release remains blocked until human approval and evidence are recorded.")
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            "Exit codes: 0 success; 1 validation or operational error; "
+            "2 usage error; 3 open gates for status."
+        ),
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    new_parser = subparsers.add_parser("new", help="create a task workspace from templates")
+    new_parser = subparsers.add_parser(
+        "init",
+        aliases=["new"],
+        help="create a task workspace from templates",
+        description="Create a task workspace from templates. `new` is a compatibility alias.",
+    )
     new_parser.add_argument("id")
     new_parser.add_argument("--title", required=True)
     new_parser.add_argument("--owner", required=True)
     new_parser.add_argument("--risk", choices=sorted(RISK_LEVELS), default="medium")
     new_parser.add_argument("--output")
+    new_parser.add_argument("--json", action="store_true", help="print machine-readable result")
     new_parser.set_defaults(func=cmd_new)
 
     check_parser = subparsers.add_parser("check", help="validate task workspaces and closed gates")
@@ -943,10 +1018,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     status_parser = subparsers.add_parser("status", help="show gate status for one task")
     status_parser.add_argument("path")
+    status_parser.add_argument("--json", action="store_true", help="print machine-readable result")
     status_parser.set_defaults(func=cmd_status)
 
     learn_parser = subparsers.add_parser("learn", help="create a learning record for a task")
     learn_parser.add_argument("path")
+    learn_parser.add_argument("--json", action="store_true", help="print machine-readable result")
     learn_parser.add_argument(
         "--force",
         action="store_true",
@@ -956,6 +1033,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     migrate_parser = subparsers.add_parser("migrate", help="migrate a legacy task workspace")
     migrate_parser.add_argument("path")
+    migrate_parser.add_argument("--json", action="store_true", help="print machine-readable result")
     migrate_parser.set_defaults(func=cmd_migrate)
 
     return parser
