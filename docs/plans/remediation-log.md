@@ -1193,3 +1193,44 @@
 **Rollback:**
 
 - Вернуть печать метрик в stdout и probes в `ROOT` — оба high-предупреждения вернутся.
+
+## 2026-12-11 — T29 — done
+
+**Решение владельца:** разрешение на tag и GitHub release получено 2026-12-11.
+
+**Что сделано:**
+
+- Полный прогон по репозиторию: `compileall` на Python 3.9 и 3.12 без ошибок; 200 unit-тестов на обеих версиях; `check_docs.py` 124 файла; markdownlint 122 файла, 0 issues; secret scan 210 файлов, 0 находок; reference review 32 fingerprints, 0 changed/new/missing; `automate.py` PASS; `sdlc.py check --all` PASS.
+- Smoke всех примеров: `rag-offline/eval_rag.py` PASS, `agent-eval/eval_harness.py` PASS, `cost-harness/harness.py --json` PASS, `rag-real/rag.py eval` hybrid hit@1 0.79 / hit@3 1.00 / MRR 0.89, `case_study_quality.py` PASS.
+- `CHANGELOG.md`: раздел `[0.1.0-preview] - 2026-12-11` заполнен из Unreleased; пустой `[Unreleased]` сохранён.
+- `docs/plans/release-audit-0.1.0-preview.md`: вердикт обновлён, release выполнен.
+- Tag `v0.1.0-preview` создан на `7c47d5f` (annotated, подпись git), запушен; GitHub release создан с release notes без внешних адресов.
+- Исправлен перенос заголовка `[0.1.0]` в CHANGELOG и пустые строки после переноса.
+
+**Проверки:**
+
+- CI Quality и CodeQL на `7c47d5f` -> success до создания тега.
+- `git tag --verify`-эквивалент: annotated tag присутствует на origin.
+- GitHub release `v0.1.0-preview` опубликован как Latest.
+
+**Evidence:**
+
+- Tag `v0.1.0-preview` на `7c47d5f`.
+- `docs/plans/release-audit-0.1.0-preview.md`.
+- `CHANGELOG.md`, строка `[0.1.0-preview]`.
+- `docs/plans/remediation.md`, строка `T29`.
+
+**Ограничения:**
+
+- Пакет не публикуется в PyPI; поставка только через GitHub.
+- Ответы counsel по `T06` не получены; релиз не является юридической оценкой.
+- Docs site `T23` не входит в релиз.
+- После релиза `[Unreleased]` пуст; новые изменения накапливаются там.
+
+**Rollback:**
+
+- Удалить tag и GitHub release (`git push origin :refs/tags/v0.1.0-preview`, `gh release delete`); код не трогать. Повторный релиз — новый tag на актуальном `main`.
+
+**Следующая задача:**
+
+- `T30` (`v1.0.0`) и `T27` (внешний reviewer) требуют решений владельца; `T24`, `T28` — тоже.
