@@ -53,6 +53,8 @@ class AppleContextualEmbedder:
     name = "apple-nlcontextual"
 
     def __init__(self, language: str = "auto", helper: Path = SWIFT_HELPER) -> None:
+        self.helper = helper
+        self.language = language
         if sys.platform != "darwin":
             raise EmbedderUnavailable("Apple contextual embeddings require macOS")
         if platform.machine() not in {"arm64", "x86_64"}:
