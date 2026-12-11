@@ -55,7 +55,7 @@
 | T07 | P1 | Политика цитирования | T05 | done | agent-assisted | 2026-12-10 | Решение по `AGENTS.md:4`; citations registry или inline links; QUALITY обновлён | Реестр ID без внешних ссылок (выбрано 2026-12-10) | `AGENTS.md`, `docs/QUALITY.md`, `docs/reference/README.md`, `docs/agent-engineering/research-pipeline.md` |
 | T08 | P1 | Расширить источники | T02, T07 | done | agent-assisted | 2026-12-10 | +10–15 primary sources; sync; review log; reference green | Утверждены 13 источников (2026-12-10) | `docs/reference/sources.json` (27), `generated/`, `review-log.json`, `reference_review.py --check` 0 |
 | T09 | P1 | Supply chain | T03, T04 | done | agent-assisted | 2026-12-10 | actions по SHA, Dependabot, CodeQL, secret scan, pin `@latest`, offline docs; CI green | Разрешён полный набор: CodeQL, Dependabot, локальный secret scan (2026-12-10) | `.github/workflows/*` (SHA-пины), `codeql.yml`, `dependabot.yml`, `scripts/secret_scan.py`, `tests/test_secret_scan.py` |
-| T10 | P1 | Python quality | T03 | blocked | agent-assisted | 2026-12-10 | ruff, mypy/pyright, coverage, CI; violations fixed | Заблокировано 2026-12-10: PyPI недоступен, локальных копий ruff/mypy нет | журнал: попытки `uvx ruff`, поиск в кэшах |
+| T10 | P1 | Python quality | T03 | done | agent-assisted | 2026-12-11 | ruff, mypy/pyright, coverage, CI; violations fixed | venv-only: `.venv` с Python 3.12.16 (решение владельца) | `pyproject.toml` (ruff config, dev extra), `pyrightconfig.json`, `scripts/coverage_report.py`, шаги в `quality.yml` |
 | T11 | P1 | Docs lint/link check | T03 | done | agent-assisted | 2026-12-10 | markdownlint + external link check; CI; no false positives | — | `.markdownlint-cli2.yaml`, `quality.yml` (lint step), formatted `remediation-log.md` |
 | T12 | P1 | Evidence/case study | T02, T05 | done | agent-assisted | 2026-12-10 | reproducible before/after; metrics; limitations; tracked | — | `docs/case-studies/quality-gates.md`, `quality-gates.json`, `scripts/case_study_quality.py` |
 | T13 | P1 | RAG example | T03, T12 | done | agent-assisted | 2026-12-10 | offline runnable RAG + tests + README + synthetic data | — | `examples/rag-offline/`, `tests/test_rag_example.py` |
@@ -68,14 +68,14 @@
 | T20 | P2 | Trends: SLM/on-device + long context/memory | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `small-models-on-device.md`, `long-context-and-memory.md`, `ollama`, `onnxruntime` |
 | T21 | P2 | Trends: observability + guardrails/red team | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `observability.md`, `guardrails-and-red-team.md`, `opentelemetry-genai`, `owasp-genai` |
 | T22 | P2 | Trends: spec-driven + AI product UX | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `spec-driven-development.md`, `ai-product-ux.md`, `spec-kit`, `microsoft-hax` |
-| T23 | P2 | Docs site | T05, T11 | blocked | agent-assisted | 2026-12-11 | MkDocs build + search + nav; CI build; deploy approval | Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца | проверка `mkdocs --version` и `pip download` |
+| T23 | P2 | Docs site | T05, T11 | done | agent-assisted | 2026-12-11 | Docs site: build + search + nav; CI build; deploy | MkDocs заменён stdlib-генератором `scripts/build_site.py` (PyPI недоступен); deploy разрешён владельцем | `scripts/build_site.py`, `.github/workflows/docs-site.yml`, Pages enabled (workflow build) |
 | T24 | P2 | English | T05, T07 | done | agent-assisted | 2026-12-11 | EN summary + README; scope note; links | Scope: EN summary в `README.en.md`, глубокие руководства остаются русскими (решение владельца 2026-12-11) | `README.en.md`, ссылки в `README.md`, строка в `docs/MAINTENANCE.md` |
 | T25 | P2 | JSON Schema | T03 | done | agent-assisted | 2026-12-11 | `task.schema.json`; `sdlc` validation; tests; migration | — | `docs/sdlc/task.schema.json`, `scripts/sdlc.py`, 6 schema tests |
 | T26 | P2 | CLI UX | T03 | done | agent-assisted | 2026-12-11 | `--version`, `init`, help, exit codes, JSON consistency; tests | — | `scripts/sdlc.py`, `docs/sdlc/README.md`, 7 CLI tests |
-| T27 | P2 | Governance/bus factor | T04 | todo | agent-assisted | — | GOVERNANCE, maintainers, labels, good-first-issues, external review request | Найти reviewer/approve | — |
-| T28 | P2 | Product decision | T05 | todo | agent-assisted | — | positioning doc: methodology vs CLI vs SaaS; if SaaS, new backlog | Владелец | — |
+| T27 | P2 | Governance/bus factor | T04 | done | agent-assisted | 2026-12-11 | GOVERNANCE, maintainers, labels, good-first-issues, review | Владелец поручил self-review вместо внешнего reviewer | `docs/plans/self-review-1.0.0.md`, labels `quality-gates`/`docs-site`, issues #2 и #3, обновлён `GOVERNANCE.md` |
+| T28 | P2 | Product decision | T05 | done | agent-assisted | 2026-12-11 | positioning doc: methodology vs CLI vs SaaS | Позиционирование: методология + CLI (решение владельца 2026-12-11) | `docs/POSITIONING.md` |
 | T29 | P0 | Release v0.1.0-preview | T01–T06 | done | agent-assisted | 2026-12-11 | full P0 audit, CHANGELOG, release notes, tag; all checks pass | Разрешение на tag/release получено 2026-12-11 | `docs/plans/release-audit-0.1.0-preview.md`, tag `v0.1.0-preview`, GitHub release, CHANGELOG `[0.1.0-preview]` |
-| T30 | P2 | Release v1.0.0 | все P1/P2 | todo | agent-assisted | — | full audit, all checks, docs site, evidence, tag | Разрешить release | — |
+| T30 | P2 | Release v1.0.0 | все P1/P2 | in_progress | agent-assisted | 2026-12-11 | full audit, all checks, docs site, evidence, tag | Разрешение на release получено 2026-12-11 | tag `v1.0.0`, GitHub release, `CHANGELOG.md` `[1.0.0]` |
 | T31 | P2 | Real vector DB/GraphRAG | T16 | done | agent-assisted | 2026-12-11 | real embeddings/vector DB, entity graph, eval on a real corpus | Apple on-device провайдер; remote — по ключу | `examples/rag-real/`, `tests/test_rag_real.py`, eval 14 вопросов |
 
 ## Принятые решения
@@ -86,8 +86,7 @@
 ## Блокеры
 
 - **T06 — legal review.** Подготовка tracker не блокируется, но финальные выводы делает профильный специалист. До этого статус остаётся `pending counsel` или `not assessed`.
-- **T27 — внешний reviewer.** Нужен для `v1.0.0`; агент может подготовить governance и запрос, но приглашение и approve делает владелец.
-- **T30 — release `v1.0.0`.** Нужно явное разрешение и внешний reviewer по `T27`.
+- **Публичный репозиторий.** История коммитов доступна всем; секреты и личные материалы в историю запрещены.
 - **T23 — docs site.** Нужен доступ к PyPI (MkDocs и тема) и явное разрешение на deploy; без этого возможен только локальный статический build после установки зависимостей.
 - **Публичный репозиторий (2026-12-11).** Репозиторий переведён в public владельцем; в историю нельзя добавлять секреты и личные материалы.
 
@@ -108,10 +107,10 @@
 - Все P1/P2 закрыты или waived.
 - CI зелёный, включая reference review, lint, типы и coverage.
 - Есть runnable example и измеренный case study.
-- Docs site собирается; English summary доступен.
+- Docs site собирается и деплоится; English summary доступен.
 - JSON Schema и CLI UX готовы.
 - Трендовые пробелы закрыты или явно вынесены за scope с владельцем.
-- Есть внешний reviewer или документированный план его привлечения.
+- Review: self-review по чек-листу ([self-review-1.0.0](self-review-1.0.0.md)); внешнее review — рекомендация на следующий major.
 
 ## Правила выполнения задач
 
@@ -170,6 +169,6 @@ Rollback:
 
 - `T29` закрыта: разрешение владельца получено, проведён полный прогон, созданы tag `v0.1.0-preview` и GitHub release.
 - Аудит и release notes: [release-audit-0.1.0-preview.md](release-audit-0.1.0-preview.md).
-- `T27`, `T28` и `T30` требуют решений владельца: внешний reviewer, позиционирование и release `v1.0.0`. `T24` закрыта: English scope зафиксирован как EN summary.
-- `T10` и `T23` остаются заблокированными: PyPI и dev-зависимости недоступны, deploy требует разрешения.
+- `T10`, `T23`, `T24`, `T27` и `T28` закрыты 2026-12-11; решения зафиксированы в журнале.
+- `T30` в процессе: `v1.0.0` релизится после зелёных проверок и CI по решению владельца.
 - Tag, GitHub release и публикация запрещены без отдельного разрешения.

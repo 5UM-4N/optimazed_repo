@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обзор практик в репозиториях coding agents — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html" class="active">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="обзор-практик-в-репозиториях-coding-agents">Обзор практик в репозиториях coding agents</h1>
+<p><strong>Срез:</strong> основной обзор — 24.11.2026; разделы о локальном прокси — 08.12.2026 и о промпт-пакете — 09.12.2026. Это сравнительный обзор структуры и описанных механизмов, а не независимый аудит кода, безопасность проекта или воспроизведение его benchmark. Числа популярности и обещания экономии не используются как критерий качества.</p>
+<h2 id="skills-и-рабочие-процессы">Skills и рабочие процессы</h2>
+<table><tbody>
+<tr><td>Репозиторий</td><td>Наблюдаемый паттерн</td><td>Что можно перенять</td><td>Ограничение</td></tr>
+<tr><td><code>obra/superpowers</code></td><td>Отдельный <code>SKILL.md</code> на процедуру; тяжёлые детали — в <code>references/</code>. Жёсткий цикл обсуждение → план → реализация → проверка.</td><td>Короткая точка входа, явная последовательность, промежуточные критерии готовности.</td><td>Сильное мнение об обязательном workflow не подходит для каждой задачи и типа изменений.</td></tr>
+<tr><td><code>anthropics/skills</code></td><td>Каталог навыков по задачам; рядом могут быть <code>scripts/</code>, <code>references/</code>, <code>assets/</code>. Отдельный skill описывает создание и оценку навыков.</td><td>Не загружать все подробности сразу; хранить вспомогательные материалы отдельно и добавлять по необходимости.</td><td>Большой skill легко превращается в длинную инструкцию вместо удобной точки входа.</td></tr>
+<tr><td><code>addyosmani/agent-skills</code></td><td>Skills, agents, references и отдельные eval cases/fixtures; общие навыки можно адаптировать к хостам.</td><td>Проверять не только результат, но и корректность активации навыка на подходящем и похожем неподходящем запросе.</td><td>Множественные адаптеры требуют следить, чтобы копии не разошлись.</td></tr>
+<tr><td><code>affaan-m/ECC</code></td><td>Большой набор skills, agents, hooks, commands, правил и установочных сценариев для нескольких хостов.</td><td>Идемпотентная установка, dry-run, repair/uninstall, явные проверки совместимости.</td><td>Объём и параллельные проекции повышают накладные расходы и риск рассинхронизации.</td></tr>
+</tbody></table>
+<h3 id="выводы-для-skills">Выводы для skills</h3>
+<ul>
+<li>Держать один канонический вариант каждого skill; адаптер добавлять только при реальной несовместимости.
+</li>
+<li>В entry-point описывать триггер, шаги, ожидаемую проверку и условия остановки.
+</li>
+<li>Подробные справки загружать только для тех случаев, когда они нужны.
+</li>
+<li>Проверять skill на положительных и отрицательных примерах; отдельно оценивать, помогает ли он задаче после активации.
+</li>
+<li>Не навязывать TDD, делегирование или многоэтапный процесс документальным задачам и простым правкам.
+</li>
+</ul>
+<h2 id="токены-вывод-инструментов-и-наблюдаемость">Токены, вывод инструментов и наблюдаемость</h2>
+<table><tbody>
+<tr><td>Репозиторий</td><td>Слой и механизм</td><td>Полезная идея</td><td>Риск/ограничение</td></tr>
+<tr><td><code>ccusage/ccusage</code></td><td>CLI-учёт использования из локальных данных coding-agent инструментов.</td><td>Сначала получить baseline; различать наблюдаемость и реальное сокращение расхода.</td><td>Оценка из локальных логов не обязательно совпадает со счётом провайдера; сам учёт ничего не сжимает.</td></tr>
+<tr><td><code>mksglu/context-mode</code></td><td>Hooks и инструменты вокруг вывода; полная информация сохраняется локально и доступна через поиск/продолжение.</td><td>Retrieval исходного вывода безопаснее молчаливой потери данных при обрезке.</td><td>Hooks меняют рабочий путь, а локальное выполнение не гарантирует sandbox или меньшую цену всей задачи.</td></tr>
+<tr><td><code>headroomlabs-ai/headroom</code></td><td>Преобразования текста, кода и структурированного вывода; разные варианты интеграции, включая proxy и MCP.</td><td>Выбирать преобразование по типу содержимого и хранить путь к оригиналу.</td><td>Proxy становится частью критического пути; нужно оценивать совместимость, задержки, приватность и возможные потери.</td></tr>
+<tr><td><code>dean0x/skim</code></td><td>CLI и hooks; структурированное представление кода и результатов команд, лимиты и режим passthrough.</td><td>Явно маркировать неполный/преобразованный вывод и возвращать оригинал при неопределённости.</td><td>AST-представление не эквивалентно исходнику; фильтр может скрыть важную диагностику.</td></tr>
+<tr><td><code>JuliusBrussee/caveman</code></td><td>Локальный движок с компрессией, retrieval и восстановлением оригинала.</td><td>Сначала сохранять исходный текст; пропускать преобразование, если надёжный возврат невозможен или выигрыш сомнителен.</td><td>Разные режимы и цифры README нельзя считать одной гарантией; отдельно проверять telemetry и сетевые маршруты.</td></tr>
+</tbody></table>
+<h3 id="выводы-для-оптимизации-контекста">Выводы для оптимизации контекста</h3>
+<ol>
+<li>Разделять измерение, преобразование, фильтрацию и retrieval: это разные механизмы и разные риски.
+</li>
+<li>Не выдавать меньший вывод за меньшую полную стоимость; проверять качество и число повторных обращений до завершения задачи.
+</li>
+<li>Не терять оригинал молча: сохранять локально или пропускать преобразование.
+</li>
+<li>Для компрессии задавать лимиты, fallback/passthrough и метку о том, что вывод неполный.
+</li>
+<li>В отчётах разделять собственные измерения, расчётные оценки и заявления авторов проектов.
+</li>
+</ol>
+<h2 id="каталоги-mcp-и-evaluation-harnesses">Каталоги MCP и evaluation harnesses</h2>
+<table><tbody>
+<tr><td>Репозиторий</td><td>Наблюдаемый паттерн</td><td>Что можно перенять</td><td>Ограничение</td></tr>
+<tr><td><code>punkpeye/awesome-mcp-servers</code></td><td>Каталог с категориями, правилами добавления и автоматическими проверками записей.</td><td>Для каждого элемента хранить владельца, состояние сопровождения, область доступа, дату ручной проверки и известные ограничения.</td><td>Проверка структуры списка не является security review каждой интеграции; дата обновления каталога не равна дате проверки каждой записи.</td></tr>
+<tr><td><code>modelcontextprotocol/servers</code></td><td>Эталонные реализации и примеры; устаревшие элементы помечаются архивными, иногда с указанием преемника.</td><td>Явно менять статус поддержки и убирать устаревшие инструкции из активного пути.</td><td>Набор reference-серверов не является полным каталогом интеграций.</td></tr>
+<tr><td><code>SWE-bench/SWE-bench</code></td><td>Изолированный запуск задач и проверка патчей через тестовый harness; результаты и логи сохраняются отдельно.</td><td>Фиксировать версию набора, среды запуска и тестов; кешировать только при совпадении входных данных и конфигурации.</td><td>Контейнеризация улучшает повторяемость, но требует контроля образов, ресурсов и сети. Тесты не измеряют все аспекты качества патча.</td></tr>
+<tr><td><code>vercel-labs/agent-eval</code></td><td>Eval-кейсы состоят из тестов над состоянием workspace, transcript и поведения; для открытых критериев возможна judge-оценка.</td><td>Разделять детерминированные проверки и субъективные оценки; проверять конкретный постэффект задачи.</td><td>LLM judge недетерминирован и должен дополнять, а не подменять точный pass/fail.</td></tr>
+</tbody></table>
+<h3 id="выводы-для-mcp-каталогов-и-eval">Выводы для MCP-каталогов и eval</h3>
+<ul>
+<li>Запись в каталоге означает только обнаружение; это не рекомендация безопасности или качества.
+</li>
+<li>Дата обновления всего каталога не заменяет дату и область проверки конкретного элемента.
+</li>
+<li>Проверка eval должна отделять сбой инфраструктуры от провала задачи и сохранять артефакты для повтора.
+</li>
+<li>Не переиспользовать результат кэша после изменения задачи, patch, образа, модели или тестов.
+</li>
+<li>Результаты тестов, поведение агента и judge-оценки — разные сигналы; не сводить их без маркировки в один показатель.
+</li>
+</ul>
+<h2 id="детальный-разбор-выбранных-репозиториев">Детальный разбор выбранных репозиториев</h2>
+<p><strong>Срез:</strong> 02.12.2026. Репозитории просмотрены по указанным snapshot revisions, выборочным исходникам, тестам и security docs. Это не полный аудит чужих продуктов и не перенос кода.</p>
+<table><tbody>
+<tr><td>Репозиторий и snapshot</td><td>Проверенные механизмы</td><td>Решение для нашего проекта</td></tr>
+<tr><td><code>morluto/rea</code> — <code>8e5031b</code>; <code>docs/development/tool-design.md</code>, <code>SECURITY.md</code>, process lifecycle tests</td><td>Tool design начинается с analyst question, authority, result contract и recovery; отличает наблюдаемое от выведенного. Cleanup owner сохраняется при сбое, процессная identity не сводится к PID, cancellation проверяется на финализации. Security policy отделяет недоверенный target content от полномочий host process.</td><td>Применены provenance/status-контракты в <a href="../../../../../../../docs/QUALITY.html">QUALITY</a>, bounded lifecycle и cleanup в <a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design</a>. Не переносим reverse-engineering runtime/tools: это иной продуктовый scope.</td></tr>
+<tr><td><code>headroomlabs-ai/headroom</code> — <code>127a073</code>; <code>compression_decision.py</code>, <code>ccr/batch_store.py</code>, <code>learn/analyzer.py</code>, <code>learn/writer.py</code>, <code>telemetry/beacon.py</code>, соответствующие тесты и <code>SECURITY.md</code></td><td>Compression decision централизован с явным passthrough reason; отдельные тесты различают timeout/oversize refusal и безопасный passthrough. CCR хранит оригиналы локально для retrieval и использует TTL/лимиты. <code>headroom learn</code> по умолчанию dry-run, однако <code>--apply</code> меняет инструкции. Beacon opt-out и передаёт content-free session summaries; отдельная local telemetry opt-in. Security docs предупреждают о plaintext cache, persist env keys и логах.</td><td>Применены decision/evidence, bounded storage, reversible transformation и измерение на holdout. Не переносим proxy, plaintext cache, telemetry defaults, auto-learning writes или vendor-specific fail-open исключения как универсальное правило. Для любого compressor сначала проверяем data lifecycle и отказную матрицу.</td></tr>
+<tr><td><code>Graphify-Labs/graphify</code> — <code>9d5aaf1</code>; <code>ARCHITECTURE.md</code>, <code>graphify/security.py</code>, <code>reflect.py</code>, <code>report.py</code>, <code>tests/test_reflect.py</code>, <code>tests/test_security.py</code></td><td>Связи помечаются <code>EXTRACTED</code>/<code>INFERRED</code>/<code>AMBIGUOUS</code>; graph load и cache имеют version/provenance; learning overlay хранится отдельно от структурного графа и устаревает по code fingerprint. Один useful save не даёт статуса preferred: нужна corroboration из distinct docs; score учитывает recency. URL fetch, graph path, размер и metadata проходят отдельные границы.</td><td>Используем дешёвую filename-only <a href="../../../../../../../docs/agent-engineering/repo-map.html">repo map</a> как первый шаг, не называя её code graph. В learning record закреплены независимые task IDs и fingerprint freshness; применяем разделение фактов и inferred evidence. Полноценный AST graph требует измеренной потребности и отдельной зависимости.</td></tr>
+<tr><td><code>obra/superpowers</code> — <code>22f0b46</code>; <code>subagent-driven-development</code>, <code>writing-skills</code>, <code>verification-before-completion</code>, review skills</td><td>На каждую задачу создаётся brief и ledger; один implementer работает с одной задачей, reviewer получает diff+criteria, important findings проходят bounded fix loop. Skill оценивается RED без guidance → GREEN с guidance, включая negative, ambiguity и pressure-сценарии; wording microtests требуют no-guidance control и ручного просмотра каждой отмеченной реакции. Completion claim требует свежую команду и фактический exit/output.</td><td>Применены <a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">subagent workflow</a>, <a href="../../../../../../../docs/sdlc/templates/README.html">task/review templates</a>, <a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">skill evaluation</a> и verification gate. Не импортируем жёсткие <code>no exceptions</code> правила как универсальные; многократные модельные прогоны опциональны, ограничены allowance, результаты не симулируются.</td></tr>
+<tr><td><code>mvanhorn/last30days-skill</code> — <code>d82c139</code>; skill, <code>schema.py</code>, <code>preflight.py</code>, <code>relevance.py</code>, <code>fanout.py</code></td><td>Строгие intent/preflight gates; schema version и fail-closed для верхнего уровня с lenient обработкой отдельных строк; source outcomes отделяют <code>no-results</code> от partial/failure; bounded fanout учитывает rate limits, частичный отказ и детерминированный порядок. Для relevance учитываются entity grounding и низкосигнальные слова.</td><td>Применены единый source-status enum и <a href="../../../../../../../docs/agent-engineering/research-pipeline.html">research pipeline</a>. Не копируем внешние provider integrations, cookies, browser access, платные backends или доменные эвристики конкретного продукта.</td></tr>
+<tr><td><code>Tracer-Cloud/opensre</code> — <code>804081b</code>; <code>gateway/AGENTS.md</code>, tenant/border/concurrency tests</td><td>Разводятся transport, producer, turn runner и session resolver; tenant principal/actor связываются с storage scope; тесты проверяют запрещённые импорты, cross-tenant чтение, concurrency и то, что только host layer вызывает agent. Capacity и accounting имеют отдельные границы.</td><td>Применены принципы в <a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">agent gateway operations</a> и <a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design</a>. Конкретные limits, hosted billing и интеграции не переносятся.</td></tr>
+</tbody></table>
+<h3 id="локальный-прокси-роутер-free-claude-code">Локальный прокси-роутер free-claude-code</h3>
+<p><strong>Срез:</strong> 08.12.2026, <code>c75de5a</code>. Просмотрены выборочные исходники, установочные скрипты, конфигурация и тесты; это не полный аудит и не проверка заявлений о стоимости.</p>
+<p><code>Alishahryar1/free-claude-code</code> — локальный прокси, который приводит Anthropic Messages, OpenAI Chat/Responses и Gemini к одному маршрутизатору и запускает несколько coding harness. Для нашего проекта он ценен не как зависимость, а как пример разделения транспорта, провайдеров и учёта.</p>
+<table><tbody>
+<tr><td>Что изучить</td><td>Наблюдаемый механизм</td><td>Решение для нашего проекта</td></tr>
+<tr><td>Протоколы</td><td>Конвертация четырёх API-форматов, потоковая передача, tool use и reasoning; отдельные адаптеры провайдеров.</td><td>Брать идею узкого transport-слоя и явных контрактов, а не копировать десятки интеграций.</td></tr>
+<tr><td>Тиры моделей</td><td>Псевдонимы Fable/Opus/Sonnet/Haiku сопоставляются с провайдерскими моделями; у fallback-модели свой reasoning effort.</td><td>Использовать тот же принцип в harness: тир выбирается на фазе, а не на каждом сообщении. См. <a href="../../../../../../../docs/agent-engineering/model-routing.html">маршрутизацию моделей</a>.</td></tr>
+<tr><td>Учёт</td><td>Нормализация input/output и cache read/write в единый usage.</td><td>Считать стоимость принятой задачи и кэш отдельно; не складывать несопоставимые категории.</td></tr>
+<tr><td>Диагностика</td><td>Маскирование <code>Authorization</code>, API-ключей и токенов перед записью в лог.</td><td>Считать redaction обязательным свойством любого прокси, который видит credentials.</td></tr>
+<tr><td>Хранение</td><td>Каталог <code>~/.fcc</code> получает права <code>0700</code>, файлы SQLite и OAuth-токенов — <code>0600</code>.</td><td>Права файлов необходимы, но недостаточны: для долговременного хранения ключей нужен keychain или явное шифрование.</td></tr>
+<tr><td>Admin UI</td><td>Доступ только с loopback с проверкой Host и Origin.</td><td>Повторять loopback-границу для административных поверхностей.</td></tr>
+<tr><td>Установка</td><td>Для внешнего бинарника проверяется SHA-256; основной установщик при этом предлагается запускать без подписи, передавая скачанный скрипт в shell.</td><td>Проверять checksum и подпись; не делать такую установку единственным путём.</td></tr>
+<tr><td>Сеть и auth</td><td>На срезе <code>HOST</code> по умолчанию — <code>0.0.0.0</code>, proxy auth выключен, а токен по умолчанию — <code>freecc</code>. Admin UI при этом loopback-only.</td><td>Не переносить эти defaults. Любой локальный прокси должен по умолчанию слушать loopback и требовать сгенерированный токен; LAN — только явный opt-in.</td></tr>
+<tr><td>Подписочный доступ</td><td>ChatGPT и Copilot подключаются через OAuth и идут через прокси; проект заявляет соблюдение условий провайдеров.</td><td>Не считать это доказанным. Для рабочего использования — только официальные API-ключи и явно разрешённые интеграции.</td></tr>
+<tr><td>Данные</td><td>История сессий сохраняется в SQLite; политики retention в просмотренном слое не найдено.</td><td>Задавать retention, purge и шифрование до хранения истории.</td></tr>
+<tr><td>Лицензия</td><td>AGPL-3.0-only.</td><td>Не встраивать в закрытый продукт без проверки обязанностей; форк требует сопровождения.</td></tr>
+</tbody></table>
+<p><strong>Вывод.</strong> Проект полезен как reference architecture для транспортного слоя, тиров и учёта, но не как готовая безопасная основа: его сетевые defaults, подписочные OAuth и хранение секретов противоречат нашим правилам. Если делать собственный локальный роутер, брать нужно идеи маршрутизации, redaction, прав файлов и loopback-границ, а не конфигурацию по умолчанию. Заявления о снижении расхода и «бесплатных токенах» не используются как evidence.</p>
+<h3 id="промпт-пакет-ponytail-минимальное-изменение">Промпт-пакет Ponytail: минимальное изменение</h3>
+<p><strong>Срез:</strong> 09.12.2026, <code>ebd8654</code>. Просмотрены prompt, hooks, skills/commands, tests, benchmark harness и CI; независимого воспроизведения benchmark не было.</p>
+<p><code>DietrichGebert/ponytail</code> — MIT-пакет промптов и lifecycle-обвязки, который внедряет в coding-агент дисциплину «самое маленькое полное изменение». Ядро — один <code>SKILL.md</code> и его компактная копия <code>AGENTS.md</code>; остальное — адаптеры для разных harness и шесть one-shot команд (review, audit, debt, gain, help).</p>
+<table><tbody>
+<tr><td>Механизм</td><td>Наблюдаемое</td><td>Что брать</td><td>Ограничение</td></tr>
+<tr><td>Лестница изменения</td><td>Сначала прочитать задачу и затронутый код, перечислить callers, tests, fixtures и возможный ущерб. Затем остановиться на первом работающем варианте: не создавать лишнее → использовать существующее → stdlib или platform feature → установленная зависимость → одна строка → минимум. Отдельно запрещено сокращать validation на trust boundary, error handling, security и accessibility.</td><td>Компактное правило для bounded changes: оно уменьшает over-build, но не заменяет тесты и review.</td><td>Промпт — advisory-инструкция, а не permission или safety boundary.</td></tr>
+<tr><td>Проверка и долг</td><td>Нетривиальная логика (branch, loop, parser, money, security) оставляет один маленький тест или assert; известный компромисс помечается <code>shortcut: &lt;limit&gt;, &lt;when to upgrade&gt;</code>; <code>/ponytail-debt</code> собирает такие маркеры в ledger.</td><td>Сделать отложенные компромиссы видимыми и проверяемыми, а не растворёнными в коде.</td><td>Работает только при дисциплине комментариев; маркер не гарантирует, что долг закрыт.</td></tr>
+<tr><td>Отчёт</td><td>Ответ заканчивается одной-двумя строками: что пропущено или не проверено и какой риск остался.</td><td>Дешёвый способ не выдавать уверенность за проверку.</td><td>Модель может описать риск формально; нужна внешняя проверка.</td></tr>
+<tr><td>Review и audit</td><td>Читают не только diff, но и затронутый код с callers; каждое finding требует конкретного сценария отказа; группы must/should/nice; verdict и <code>Not checked</code>; только отчёт, без правок.</td><td>Формат review, который требует evidence и отделяет проверку от изменения.</td><td>Качество зависит от модели; enforcement нет.</td></tr>
+<tr><td>Переносимость</td><td>Один канонический prompt и копии для многих harness; CI проверяет совпадение копий и версий; hooks внедряют ruleset каждый turn.</td><td>Один источник истины плюс автоматическая проверка drift между адаптерами.</td><td>Хосты различаются: где-то hooks не работают или уровни не сохраняются; копии всё равно надо сопровождать.</td></tr>
+<tr><td>Benchmark</td><td>Парные interleaved-прогоны, реальные headless-сессии, детерминированные hidden checks, blind judges, bootstrap-интервалы и selftest; ограничения опубликованы.</td><td>Методика, которую можно воспроизвести и оспорить, а не только headline-числа.</td><td>Основной прогон — один harness и модель, авторский запуск; исполняемые checks есть только у части задач, остальные оценивают размер и полноту; shell отключён.</td></tr>
+<tr><td>Evidence</td><td>Выигрыш максимален там, где есть over-build и native platform feature заменяет custom build; на уже минимальном коде — wash; safety parity, а не улучшение. Независимый прогон в другом harness обнаружил рост process cost на больших forced-completion задачах.</td><td>Измерять собственный workload и не переносить проценты из README.</td><td>Сокращение кода не равно сокращению стоимости сессии.</td></tr>
+<tr><td>Данные</td><td>Ledger и board хранятся локально в config dir; телеметрии нет; webhook включается явно, требует HTTPS, токен передаёт только по HTTPS и позволяет не отправлять имена.</td><td>Local-first метрики и явный opt-in для экспорта.</td><td>Имена задач и проектов, транскрипты и стоимость чувствительны; webhook — это egress.</td></tr>
+<tr><td>Лицензия и поставка</td><td>MIT; npm publishing через trusted publishing/OIDC; CI actions закреплены по commit.</td><td>Permissive-лицензия и проверяемый provenance.</td><td>Hooks запускают Node на каждом prompt; устанавливать только после review обвязки.</td></tr>
+</tbody></table>
+<p><strong>Продуктовая зрелость.</strong> Как open-source-инструмент проект уже упакован: npm-пакет, установка через маркетплейсы, отдельный uninstall, сайт с legal/privacy, переводы README, CI и provenance. Для коммерческого или enterprise-продукта не хватает другого: нет <code>SECURITY.md</code> и процесса disclosure, хотя hooks выполняют локальный Node на каждом prompt; нет support policy/SLA и единой матрицы паритета возможностей (band работает только в Claude Code, где-то не сохраняются уровни, где-то нет subagent injection); изменения ruleset проходят через одного maintainer'а, а новые skills добавляет только автор; CI проверяет Ubuntu/Node 22, но не делает lint, typecheck, coverage и матрицу ОС/хостов. Uninstall очищает mode/config/statusline, но не удаляет band-ledger с именами задач, проектов и стоимостью; политики retention/purge для этих данных нет. Это не делает проект плохим, но означает, что его честная категория — сильный OSS-инструмент для индивидуального разработчика, а не готовая платформа с гарантиями.</p>
+<p><strong>Вывод.</strong> Ponytail — сильный пример prompt discipline и честного benchmark design, но не система маршрутизации моделей. Он уменьшает код и output там, где есть over-build; ruleset, внедряемый каждый ход, добавляет input, а на больших задачах может увеличить число tool calls и стоимость. Брать стоит лестницу изменения, формат review, debt ledger и методику замера; не стоит считать «меньше кода» автоматической экономией или доказательством безопасности. Для цели «минимизировать токены и развести модели по действиям» Ponytail полезен как дополнение к <a href="../../../../../../../docs/agent-engineering/model-routing.html">маршрутизации по фазам</a>, а не как её замена. Как «ультимативный» инструмент AI-разработки он не подходит: закрывает один слой — дисциплину coding-агента, — но не requirements, архитектуру, данные, eval продукта, sandbox, deployment, наблюдаемость и governance.</p>
+<h2 id="что-применяем-в-этом-репозитории">Что применяем в этом репозитории</h2>
+<ul>
+<li>Оставляем короткие проектные skills и роли вместо копирования больших каталогов.
+</li>
+<li>Не подключаем компрессор вывода без baseline, проверки качества и пути к исходному результату.
+</li>
+<li>Не используем проценты экономии из README стороннего проекта как ожидаемый результат.
+</li>
+<li>Для каждого будущего интеграционного теста фиксируем точные условия и критерии принятия.
+</li>
+<li>Считаем evidence provenance и source status частью результата, а не оформлением.
+</li>
+<li>Не запускаем параллельных implementer-субагентов на пересекающиеся файлы.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

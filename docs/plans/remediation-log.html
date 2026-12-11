@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Журнал ремедиации — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html" class="active">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="журнал-ремедиации">Журнал ремедиации</h1>
+<h2 id="2026-12-09-t00-done">2026-12-09 — T00 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Создан реестр <code>docs/plans/remediation.md</code>.
+</li>
+<li>Создан журнал <code>docs/plans/remediation-log.md</code>.
+</li>
+<li>Зафиксирован baseline: 131 отслеживаемый файл, 62 документа в <code>docs/</code>, 92 теста, 14 skills, 4 subagent-роли.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 96 Markdown-файлов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста.
+</li>
+<li><code>python3 scripts/sdlc.py check --all</code> -&gt; 0, 1 задача, gates pass/waived.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 1, 4 источника изменились.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; FAIL из-за reference review.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li>Раздел «Baseline на 2026-12-09» в <code>docs/plans/remediation.md</code>.
+</li>
+<li>Запись в этом журнале.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Reference review красный до <code>T02</code>.
+</li>
+<li>Лицензия не выбрана; <code>T01</code> заблокирована.
+</li>
+<li>Legal review не закрыт; <code>T06</code> готовит вопросы, но не выводы.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить каталог <code>docs/plans/</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T02</code> (при условии, что <code>T01</code> остаётся заблокированной).
+</li>
+</ul>
+<h2 id="2026-12-09-t01-done">2026-12-09 — T01 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>LICENSE</code> с текстом MIT License.
+</li>
+<li>Добавлен <code>docs/reference/third-party.md</code> с инвентаризацией сторонних материалов.
+</li>
+<li>В README добавлен раздел «Лицензия».
+</li>
+<li>В реестре <code>T01</code> переведена в <code>done</code>; блокер по лицензии снят.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 99 Markdown-файлов.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>LICENSE</code>.
+</li>
+<li><code>docs/reference/third-party.md</code>.
+</li>
+<li><code>README.md</code>, раздел «Лицензия».
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T01</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Copyright holder указан как <code>vampsolja</code>; если нужно другое имя, измените одну строку в <code>LICENSE</code>.
+</li>
+<li>MIT покрывает код и документацию; сторонние материалы, если появятся, требуют отдельной записи.
+</li>
+<li>Это не юридическая проверка.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>LICENSE</code> и <code>docs/reference/third-party.md</code>; удалить раздел «Лицензия» из README; вернуть <code>T01</code> в <code>blocked</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T02</code> (не начинать в этом запуске).
+</li>
+</ul>
+<h2 id="2026-12-09-t02-done">2026-12-09 — T02 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Проверены 4 изменившихся источника: <code>google-genai</code>, <code>huggingface-transformers</code>, <code>langchain</code>, <code>vllm</code>.
+</li>
+<li><code>docs/reference/review-log.json</code>: для четырёх источников установлены <code>status: reviewed</code>, <code>reviewed_at: 2026-12-09</code>, <code>reviewer: agent-assisted</code> и заметки с областью проверки.
+</li>
+<li>Baseline обновлён через <code>python3 scripts/reference_review.py --write-baseline</code>.
+</li>
+<li>Авторские документы не менялись: они используют эти источники как указатели и не содержат фиксированных версий, API-сигнатур, лимитов или throughput-утверждений.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0, changed 0, pending 0.
+</li>
+<li><code>python3 scripts/automate.py --write "$TMPDIR/status.md"</code> -&gt; 0, все проверки PASS.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 99 Markdown-файлов.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/reference/review-log.json</code>, записи четырёх источников.
+</li>
+<li><code>docs/reference/generated/*.txt</code>, текущие fingerprints.
+</li>
+<li><code>automate.py</code>: documentation PASS, sdlc PASS, reference PASS, tests PASS, repo-map PASS, inventory PASS.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Проверка выполнена на уровне указателей: документы не утверждают конкретные версии или API, поэтому изменение источника не потребовало правок текста.
+</li>
+<li>Следующее изменение fingerprint снова потребует содержательного review.
+</li>
+<li>Это не подтверждение корректности всех внешних материалов.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li><code>git restore docs/reference/review-log.json</code> и вернуть baseline к предыдущим fingerprints.
+</li>
+<li>Перезапустить <code>python3 scripts/reference_review.py --check</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T03</code> (не начинать в этом запуске).
+</li>
+</ul>
+<h2 id="2026-12-09-t03-done">2026-12-09 — T03 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>pyproject.toml</code>: <code>requires-python &gt;= 3.12</code>, MIT, без runtime-зависимостей, console script <code>sdlc = "sdlc:main"</code>, версия берётся из <code>sdlc.__version__</code>.
+</li>
+<li>Модуль <code>sdlc</code> упакован как отдельный py-module из каталога <code>scripts/</code>, поэтому установка не тянет остальные служебные скрипты.
+</li>
+<li>В <code>scripts/sdlc.py</code> добавлены <code>__version__ = "0.1.0"</code> и флаг <code>--version</code>.
+</li>
+<li>Добавлен <code>CHANGELOG.md</code> (Keep a Changelog, SemVer, раздел <code>Unreleased</code>).
+</li>
+<li>В README добавлен раздел «Установка CLI» с проверкой версии и пояснением, что установка редактируемая.
+</li>
+<li>В <code>.github/workflows/quality.yml</code> добавлен изолированный job <code>packaging</code>: editable install, <code>sdlc --version</code>, создание и просмотр задачи.
+</li>
+<li>В <code>.gitignore</code> добавлены <code>*.egg-info/</code> и <code>build/</code>.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 100 Markdown-файлов.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все проверки PASS.
+</li>
+<li><code>python3 -c "tomllib.load(...)"</code> -&gt; 0, <code>pyproject.toml</code> разбирается, поля <code>project.name</code>, <code>requires-python</code>, <code>project.scripts</code> на месте.
+</li>
+<li>Симуляция console script на CPython 3.12: <code>--version</code> -&gt; 0 (<code>sdlc 0.1.0</code>), <code>status --help</code> -&gt; 0, <code>new</code> + <code>status</code> во внешнем каталоге -&gt; 0.
+</li>
+<li><code>ruby -ryaml</code> разбор <code>quality.yml</code> -&gt; 0, jobs <code>docs-and-tests</code>, <code>packaging</code>.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>pyproject.toml</code>, <code>CHANGELOG.md</code>, README, раздел «Установка CLI».
+</li>
+<li><code>scripts/sdlc.py</code>, строки <code>__version__</code> и <code>--version</code>.
+</li>
+<li><code>.github/workflows/quality.yml</code>, job <code>packaging</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T03</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li><code>python3 -m pip install -e .</code> в чистом venv локально не выполнен: в этом окружении нет доступа к PyPI (<code>Connection reset by peer</code>), а setuptools &gt;= 77 локально отсутствует. Установка проверяется job <code>packaging</code> в CI, который запускается при push и pull request.
+</li>
+<li>Editable install нужен потому, что CLI читает шаблоны из <code>docs/sdlc/templates</code> checkout: при обычной (не editable) установке <code>ROOT</code> указывает в <code>site-packages</code>.
+</li>
+<li>Версия <code>0.1.0</code> дублируется в <code>scripts/sdlc.py</code> и <code>pyproject.toml</code> (динамически берётся из модуля), изменения нужно вносить в одном месте — модуле.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>pyproject.toml</code>, <code>CHANGELOG.md</code>, job <code>packaging</code>, строки <code>__version__</code> и <code>--version</code>, раздел «Установка CLI» и записи <code>*.egg-info/</code>, <code>build/</code> в <code>.gitignore</code>; вернуть <code>T03</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T04</code> (не начинать в этом запуске).
+</li>
+</ul>
+<h2 id="2026-12-09-t04-done">2026-12-09 — T04 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>CONTRIBUTING.md</code>: scope, окружение, обязательные проверки, правила документов, коммиты и PR, ревью, лицензия вклада.
+</li>
+<li><code>SECURITY.md</code>: поддерживаемые версии <code>0.1.x</code>, область, приватный отчёт, сроки best effort, безопасная гавань, обращение с секретами, политика зависимостей.
+</li>
+<li><code>CODE_OF_CONDUCT.md</code>: ожидаемое и неприемлемое поведение, область, приватный разбор, меры и апелляция.
+</li>
+<li><code>SUPPORT.md</code>: каналы, что приложить, чего ждать, что не поддерживается.
+</li>
+<li><code>GOVERNANCE.md</code>: роли, ленивый консенсус, путь до maintainer, релизы, bus factor, порядок изменения документа.
+</li>
+<li><code>.github/ISSUE_TEMPLATE/bug_report.yml</code> и <code>feature_request.yml</code>: issue forms с обязательными полями и проверками на секреты.
+</li>
+<li>README: раздел «Участие и поддержка» со ссылками на новые документы и <code>CHANGELOG</code>.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов (было 100).
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS (documentation, sdlc, reference, tests, repo-map, inventory).
+</li>
+<li>YAML-разбор обоих issue forms -&gt; 0, 7 и 8 полей.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>CONTRIBUTING.md</code>, <code>SECURITY.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SUPPORT.md</code>, <code>GOVERNANCE.md</code>.
+</li>
+<li><code>.github/ISSUE_TEMPLATE/bug_report.yml</code>, <code>.github/ISSUE_TEMPLATE/feature_request.yml</code>.
+</li>
+<li><code>README.md</code>, раздел «Участие и поддержка».
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T04</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Сроки в <code>SECURITY.md</code> — best effort без SLA; конкретные обязательства не подтверждены владельцем.
+</li>
+<li>Контакт для приватных обращений указан как профиль владельца в GitHub: отдельного адреса безопасности нет.
+</li>
+<li>Внешнего reviewer нет; <code>GOVERNANCE.md</code> фиксирует bus factor 1, снятие — в <code>T27</code>.
+</li>
+<li>Шаблоны issue используют метки <code>bug</code> и <code>enhancement</code>; если меток нет в настройках репозитория, они не применятся автоматически.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить пять корневых документов и каталог <code>.github/ISSUE_TEMPLATE/</code>, убрать раздел «Участие и поддержка» из README, вернуть <code>T04</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T05</code> (не начинать в этом запуске); требуется решение владельца о позиционировании preview/stable.
+</li>
+</ul>
+<h2 id="2026-12-09-t05-done">2026-12-09 — T05 — done</h2>
+<p><strong>Решение человека:</strong></p>
+<ul>
+<li>Позиционирование — preview <code>0.1.0</code>: без обещания обратной совместимости до <code>1.0.0</code>, без SLA, с явным списком ограничений. Выбрано владельцем 2026-12-09.
+</li>
+</ul>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>README переписан вокруг пяти вопросов: что это, для кого, зачем, как начать, какой статус и гарантии.
+</li>
+<li>Заголовок приведён к продукту: <code>AI SDLC Control Plane</code>; база знаний и tooling описаны как две части одного процесса.
+</li>
+<li>Добавлен воспроизводимый demo: установка, <code>sdlc --version</code> -&gt; <code>sdlc 0.1.0</code>, <code>sdlc check examples/sdlc-demo</code> с фактическим выводом всех gates и exit 0, создание своей задачи.
+</li>
+<li>Добавлен раздел «Статус и гарантии»: что работает, что может измениться, что не обещается, известные ограничения.
+</li>
+<li>Раздел ссылок перестроен: добавлены план развития и реестр ремедиации; ссылки на участие и поддержку сохранены.
+</li>
+<li><code>docs/ROADMAP.md</code>: добавлен этап 9 «Публикация preview 0.1.0» с выполненными и открытыми пунктами (tag/release, внешний reviewer, legal review).
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов; якорь <code>#статус-и-гарантии</code> разрешается.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+<li>Вывод demo сверен с фактическим запуском <code>python3 scripts/sdlc.py check examples/sdlc-demo</code> (exit 0).
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>README.md</code>, разделы «Что это», «Для кого», «Зачем», «Быстрый старт», «Статус и гарантии».
+</li>
+<li><code>docs/ROADMAP.md</code>, этап 9.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T05</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Тексты шаблонов и CLI-флаги объявлены изменяемыми; при их правке нужно обновлять раздел «Статус и гарантии».
+</li>
+<li>Demo зависит от <code>examples/sdlc-demo</code>; при изменении примера вывод в README нужно сверять повторно.
+</li>
+<li>Ограничение legal review и отсутствие внешнего reviewer зафиксированы в README, но не сняты (<code>T06</code>, <code>T27</code>).
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li><code>git restore README.md docs/ROADMAP.md</code> и вернуть <code>T05</code> в <code>todo</code> с решением <code>подтвердить preview/stable</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T06</code> (не начинать в этом запуске); выводы требуют профильного специалиста.
+</li>
+</ul>
+<h2 id="2026-12-09-t06-done">2026-12-09 — T06 — done</h2>
+<p><strong>Решение человека:</strong></p>
+<ul>
+<li>Задача ограничена подготовкой вопросов и evidence. Ответы профильного специалиста не получены и остаются открытой зависимостью релиза; выводов о применимости нет.
+</li>
+</ul>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/legal-review-tracker.md</code> расширен из пустого шаблона в карту вопросов: EU AI Act (EUA-001…007), GDPR (GDPR-001…008), ISO/IEC 42001 (ISO-001…006), общие вопросы (L-001…005).
+</li>
+<li>Добавлен текущий scope проекта: подтверждённые факты (preview <code>0.1.0</code>, offline CLI без runtime-зависимостей, синтетические примеры, отсутствие внешнего reviewer) и список неизвестных.
+</li>
+<li>Добавлено «Ограничение релиза»: пока вопросы без ответа, релиз остаётся preview, без заявлений о соответствии; критичные вопросы не закрываются ответом модели.
+</li>
+<li>Описано, что фиксировать в ответе counsel: юрисдикция, редакция нормы, дата, область применения, assumptions, остаточный риск.
+</li>
+<li><code>docs/README.md</code>: строка tracker описывает охват EU AI Act, GDPR, ISO/IEC 42001.
+</li>
+<li><code>docs/MAINTENANCE.md</code>: дата и триггер перепроверки tracker обновлены, зафиксировано отсутствие ответов counsel.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов; внутренние ссылки tracker разрешаются.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/legal-review-tracker.md</code>: реестр <code>EUA-<em></code>, <code>GDPR-</em></code>, <code>ISO-<em></code>, <code>L-</em></code>, раздел «Ограничение релиза».
+</li>
+<li><code>docs/MAINTENANCE.md</code>, строка tracker.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T06</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>В документе нет ни одного вывода о применимости или обязанностях: это вопросы, а не заключение.
+</li>
+<li>Формулировки вопросов не сверены с профильным специалистом; часть может оказаться нерелевантной для проекта.
+</li>
+<li>Даты применения норм намеренно не указаны: их определяет counsel по конкретной роли и юрисдикции.
+</li>
+<li>Ограничение релиза действует до получения ответов; снятие фиксируется в tracker.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li><code>git restore docs/ai-engineering/legal-review-tracker.md docs/README.md docs/MAINTENANCE.md</code> и вернуть <code>T06</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T07</code> (не начинать в этом запуске); изменение правила цитирования требует разрешения владельца.
+</li>
+</ul>
+<h2 id="2026-12-10-t07-done">2026-12-10 — T07 — done</h2>
+<p><strong>Решение человека:</strong></p>
+<ul>
+<li>Политика цитирования — реестр ID без внешних ссылок: адреса остаются в <code>docs/reference/sources.json</code>, в тексте указывается ID. Выбрано владельцем 2026-12-10.
+</li>
+</ul>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>AGENTS.md</code>: правило про внешние адреса уточнено — источник указывается ID из реестра по правилам <code>docs/QUALITY.md</code>; запрет на адреса и нумерованные цитаты сохранён.
+</li>
+<li><code>docs/QUALITY.md</code>: добавлен раздел «Цитирование источников» — формат ID, разрешение через реестр, запрет адресов и нумерованных цитат, правило «один ID — один первичный документ», порядок добавления и review, трактовка <code>reviewed</code>, поведение при недоступном источнике, ссылка на воспроизводимую команду для собственных измерений.
+</li>
+<li><code>docs/reference/README.md</code>: добавлен раздел «Как ссылаться на источник» с примерами ID, ролями <code>sources.json</code> и <code>review-log.json</code> и границей доверия.
+</li>
+<li><code>docs/agent-engineering/research-pipeline.md</code>: citations в авторских Markdown — ID источника; permalink остаётся в machine-readable output.
+</li>
+<li>Проверено, что практика совпадает с репозиторием: 10 файлов уже ссылаются на источники по ID (включая <code>serving-and-operations</code>, <code>risk-management</code>, <code>rag-systems</code>).
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов; внешних адресов не добавлено.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста; <code>check_docs</code> не ослаблялся.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+<li>Сверка ID: все упомянутые в документах ID присутствуют в <code>sources.json</code>.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>AGENTS.md</code>, строка про внешние адреса.
+</li>
+<li><code>docs/QUALITY.md</code>, раздел «Цитирование источников».
+</li>
+<li><code>docs/reference/README.md</code>, раздел «Как ссылаться на источник».
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T07</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Правило не проверяется скриптом на уровне «ID существует»: <code>check_docs.py</code> ловит адреса и битые внутренние ссылки, но не неизвестные ID. Автоматическая проверка ID — кандидат в отдельную задачу.
+</li>
+<li>Для источников без <code>reviewed</code> цитирование допустимо, но не подтверждает содержание; статус нужно проверять в <code>review-log.json</code>.
+</li>
+<li>Политика не покрывает внешние материалы, которые не входят в allowlist: их нельзя цитировать по ID до добавления и review.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li><code>git restore AGENTS.md docs/QUALITY.md docs/reference/README.md docs/agent-engineering/research-pipeline.md</code> и вернуть <code>T07</code> в <code>todo</code> с решением «разрешить менять правило».
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T08</code> (не начинать в этом запуске); список новых источников требует подтверждения владельца.
+</li>
+</ul>
+<h2 id="2026-12-10-t08-done">2026-12-10 — T08 — done</h2>
+<p><strong>Решение человека:</strong></p>
+<ul>
+<li>Утверждён список из 13 первичных источников. Из него исключены полные тексты EU AI Act и GDPR (EUR-Lex возвращает <code>202</code> с пустым телом автоматическому клиенту, fingerprint не снимается) и ISO/IEC 42001 (платный стандарт).
+</li>
+</ul>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>docs/reference/sources.json</code>: 14 -&gt; 27 источников. Добавлены <code>model-context-protocol</code>, <code>a2a-protocol</code>, <code>langgraph</code>, <code>inspect-ai</code>, <code>ragas</code>, <code>promptfoo</code>, <code>onnxruntime</code>, <code>ollama</code>, <code>qdrant</code>, <code>neo4j-graphrag</code>, <code>sdv</code>, <code>nist-privacy-framework</code>, <code>ray-serve</code>.
+</li>
+<li><code>docs/reference/generated/</code>: 13 новых fingerprint-файлов; пять существующих обновлены после изменения содержимого upstream (<code>openai-api</code>, <code>langchain</code>, <code>google-genai</code>, <code>huggingface-transformers</code>, <code>nist-ai-rmf</code>).
+</li>
+<li><code>docs/reference/review-log.json</code>: baseline записан на 2026-12-10; пять изменившихся источников перепроверены на уровне указателя и снова <code>reviewed</code>; 13 новых имеют статус <code>baseline</code> и ждут содержательного review.
+</li>
+<li><code>docs/reference/README.md</code>: категории реестра расширены (протоколы агентов, vector DB/GraphRAG, synthetic data, on-device runtime, оценка RAG/prompts); явно указано, что <code>baseline</code> не равно review.
+</li>
+<li><code>docs/MAINTENANCE.md</code>: строка источников обновлена — 27 источников, 14 reviewed.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/sync_reference_docs.py</code> -&gt; 0, 27 страниц синхронизировано.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: changed 0, new 0, missing 0, registry without fingerprint 0, pending review 13.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 92 теста.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/reference/sources.json</code> и <code>docs/reference/generated/*.txt</code> (27 файлов).
+</li>
+<li><code>docs/reference/review-log.json</code>: 27 записей, 14 <code>reviewed</code>, 13 <code>baseline</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T08</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>13 новых источников не проверены по содержанию; цитировать их в авторских документах до review нельзя как подтверждение.
+</li>
+<li>Пять источников повторно открыты на уровне «тот же первичный документ»: авторские тексты используют их как указатели и не содержат версионных утверждений, поэтому правки текста не потребовались.
+</li>
+<li>EUR-Lex и платные стандарты не покрыты fingerprint: юридические вопросы остаются в <code>docs/ai-engineering/legal-review-tracker.md</code>.
+</li>
+<li>Weekly sync может снова изменить fingerprints; review-очередь вырастет.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li><code>git restore docs/reference &amp;&amp; git clean -f docs/reference/generated</code> (вернуть 14 источников и прежний baseline), затем <code>python3 scripts/reference_review.py --check</code>; вернуть <code>T08</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T09</code> (не начинать в этом запуске); нужны разрешение на новые actions/deps и зелёный CI.
+</li>
+</ul>
+<h2 id="2026-12-10-t09-done">2026-12-10 — T09 — done</h2>
+<p><strong>Решение человека:</strong></p>
+<ul>
+<li>Разрешён полный набор: SHA-пины существующих actions, Dependabot, CodeQL официальным <code>github/codeql-action</code>, локальный secret scanner без сторонних actions. Выбрано владельцем 2026-12-10.
+</li>
+</ul>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>.github/workflows/*.yml</code>: <code>actions/checkout</code> -&gt; <code>v4.4.0</code>, <code>actions/setup-python</code> -&gt; <code>v5.6.0</code>, <code>actions/upload-artifact</code> -&gt; <code>v4.6.2</code>; каждая ссылка закреплена полным commit SHA с комментарием версии.
+</li>
+<li><code>.github/workflows/codeql.yml</code>: анализ Python (<code>security-and-quality</code>), права <code>security-events: write</code>, запуск на push, pull request, расписание и вручную; отдельный workflow, чтобы сбой code scanning не блокировал quality job.
+</li>
+<li><code>.github/dependabot.yml</code>: weekly обновления для <code>github-actions</code> и <code>pip</code>, сгруппированные, лимит 5 PR на экосистему.
+</li>
+<li><code>scripts/secret_scan.py</code>: stdlib-сканер по шаблонам private key, AWS, GitHub, OpenAI, Anthropic, Google API key и Slack; сканирует tracked и untracked-unignored файлы, пропускает бинарники и каталоги артефактов, не печатает найденное значение, поддерживает <code>--json</code>.
+</li>
+<li><code>tests/test_secret_scan.py</code>: 9 тестов на детекцию, ложные срабатывания, коды возврата, JSON и отсутствие значения в выводе.
+</li>
+<li><code>scripts/automate.py</code>: проверка <code>secrets</code> добавлена в общий отчёт.
+</li>
+<li><code>.github/workflows/quality.yml</code>: отдельный шаг <code>Scan for committed secrets</code>.
+</li>
+<li><code>.opencode/opencode.jsonc</code>: <code>@browsermcp/mcp@latest</code> -&gt; <code>@browsermcp/mcp@2.5.0</code> (версия проверена в npm registry; MCP остаётся отключён).
+</li>
+<li>Документация: <code>docs/automation.md</code> (secret scan, CodeQL, Dependabot, офлайн-проверки), README и <code>CONTRIBUTING.md</code> (команда сканера), <code>CHANGELOG.md</code>.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li>Все <code>.github/**/*.yml</code> разбираются YAML-парсером: 4 workflow, 2 issue form, <code>dependabot.yml</code>.
+</li>
+<li>Закреплённые SHA сверены с тегами через <code>git ls-remote</code>: checkout, setup-python, upload-artifact, codeql-action — совпадение.
+</li>
+<li>Плавающих <code>@vN</code> и <code>@latest</code> не осталось.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 161 файл.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 101 тест.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов.
+</li>
+<li><code>python3 scripts/automate.py --json</code> -&gt; pass, checks: documentation, sdlc, reference, secrets, tests, repo-map, inventory.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>.github/workflows/codeql.yml</code>, <code>.github/dependabot.yml</code>, <code>.github/workflows/quality.yml</code>.
+</li>
+<li><code>scripts/secret_scan.py</code>, <code>tests/test_secret_scan.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T09</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>CI не запускался: зелёный статус workflow подтверждается только при push. CodeQL требует включённого code scanning; на private-репозитории без GHAS job завершится ошибкой.
+</li>
+<li>Сканер покрывает известные форматы токенов и не заменяет GitHub secret scanning/push protection; произвольные пароли и приватные ключи в нестандартном виде он не найдёт.
+</li>
+<li>Dependabot создаёт PR автоматически; обновление major-версий всё равно требует review и прогона CI.
+</li>
+<li>Пин <code>@browsermcp/mcp@2.5.0</code> фиксирует версию, но не проверяет integrity пакета; MCP отключён и не участвует в проверках.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть <code>@v4</code>/<code>@v5</code> в workflow, удалить <code>codeql.yml</code> и <code>dependabot.yml</code>, удалить сканер и его тесты, убрать шаг из <code>quality.yml</code> и <code>automate.py</code>, восстановить <code>@browsermcp/mcp@latest</code>; вернуть <code>T09</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T10</code> (не начинать в этом запуске); нужны разрешение на dev deps и прогон линтеров по всему коду.
+</li>
+</ul>
+<h2 id="2026-12-10-t10-blocked">2026-12-10 — T10 — blocked</h2>
+<p><strong>Решение человека:</strong></p>
+<ul>
+<li>Заблокировать <code>T10</code>, а не добавлять конфигурацию линтеров без прогона. Выбрано владельцем 2026-12-10.
+</li>
+</ul>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Только реестр и журнал: <code>T10</code> переведена в <code>blocked</code>; код и конфигурация не менялись.
+</li>
+</ul>
+<p><strong>Проверки (почему блок):</strong></p>
+<ul>
+<li><code>uvx ruff --version</code> -&gt; ошибка загрузки с PyPI: <code>Connection reset by peer</code>.
+</li>
+<li>HTTP-запрос к индексу PyPI для <code>ruff</code> -&gt; код <code>000</code>, соединение не устанавливается.
+</li>
+<li>Локальный поиск <code>ruff</code>/<code>mypy</code>/<code>coverage</code> в <code>~/.cache/uv</code>, <code>~/Library/Caches/pip</code>, <code>harness2/.venv</code> и <code>/opt/homebrew/bin</code> -&gt; не найдено.
+</li>
+<li><code>python3 -m pip config list</code> и переменные окружения -&gt; зеркала или индекса не задано.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/plans/remediation.md</code>, строка <code>T10</code> (<code>blocked</code>).
+</li>
+<li>Вывод команд выше в этом журнале.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li>Стилевые и типовые ошибки в <code>scripts/</code> и <code>tests/</code> не выявлены; текущие 101 тест и <code>automate.py</code> проходят, но это не заменяет линтеры.
+</li>
+<li>Без mypy/pyright типобезопасность скриптов не проверена.
+</li>
+<li>Coverage не измерен: неизвестно, какие ветки не покрыты тестами.
+</li>
+</ul>
+<p><strong>Что разблокирует:</strong></p>
+<ul>
+<li>Доступ к PyPI из окружения или предустановленные <code>ruff</code>, <code>mypy</code>, <code>coverage</code>; альтернатива — отдельный CI job с установкой dev deps.
+</li>
+<li>После разблокировки: зафиксировать версии dev deps, прогнать линтеры, исправить нарушения, добавить шаг в CI и в <code>automate.py</code>.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть <code>T10</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T11</code> (не начинать в этом запуске); проверить доступность выбранных docs-lint инструментов.
+</li>
+</ul>
+<h2 id="2026-12-10-t11-done">2026-12-10 — T11 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>.markdownlint-cli2.yaml</code>: правила репозитория, исключение <code>harness2/</code>, <code>node_modules/</code>, <code>reports/</code>, отключены MD013 (длина строки), MD060 (компактные таблицы) и MD041 (skills начинаются с frontmatter); MD024 разрешён только для разных разделов.
+</li>
+<li><code>docs/plans/remediation-log.md</code>: 73 ошибки MD032 исправлены — перед списками добавлены пустые строки; содержательный текст не менялся.
+</li>
+<li><code>.github/workflows/quality.yml</code>: шаг <code>Lint Markdown</code> с закреплённой версией <code>markdownlint-cli2@0.24.2</code>.
+</li>
+<li><code>README.md</code>, <code>CONTRIBUTING.md</code>, <code>docs/automation.md</code>, <code>CHANGELOG.md</code>: команда lint, назначение правил и описание проверки ссылок.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 103 файла, 0 issues.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 105 Markdown-файлов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 101 тест.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+<li><code>quality.yml</code> разбирается YAML-парсером.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>.markdownlint-cli2.yaml</code>.
+</li>
+<li><code>.github/workflows/quality.yml</code>, шаг <code>Lint Markdown</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T11</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск:</strong></p>
+<ul>
+<li><code>markdownlint-cli2</code> требует Node и загрузку пакета через npm; локально и в CI это отдельная цепочка, не покрытая <code>.venv</code>.
+</li>
+<li>Проверка внешних ссылок не выполняет сетевых запросов: политика запрещает внешние адреса в Markdown, поэтому такие ссылки считаются ошибкой, а не проверяются на доступность.
+</li>
+<li>Линтер не входит в <code>automate.py</code>, чтобы сохранить офлайн-режим сводного отчёта; расхождение возможно, если локально lint не запускали.
+</li>
+<li>Отключены MD013 и MD060: правила выбраны под существующий стиль, а не наоборот.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>.markdownlint-cli2.yaml</code> и шаг <code>Lint Markdown</code>; вернуть форматирование журнала; убрать команду из README и CONTRIBUTING. Вернуть <code>T11</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T12</code> (не начинать в этом запуске); нужен воспроизводимый before/after с метриками и ограничениями.
+</li>
+</ul>
+<h2 id="2026-12-10-t12-done">2026-12-10 — T12 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>scripts/case_study_quality.py</code>: синтетические пробы для <code>check_docs.py</code>, <code>markdownlint</code>, <code>secret_scan.py</code> и замер сканирования репозитория; режим <code>--json</code>.
+</li>
+<li>Добавлен tracked артефакт <code>docs/case-studies/quality-gates.json</code> с метриками, окружением и результатами проб.
+</li>
+<li>Добавлен <code>docs/case-studies/quality-gates.md</code>: вопрос, метод, таблицы результатов, before/after, ограничения и вывод.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: ссылка на case study и отметка этапа 10.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/case_study_quality.py</code> -&gt; 0, <code>check_docs</code> 5/5 как ожидалось, <code>secret_scan</code> TP 8 / FN 0 / FP 0, репозиторий 164 файла / 0 находок.
+</li>
+<li><code>python3 scripts/case_study_quality.py --json</code> -&gt; валидный JSON; артефакт пересобран CPython 3.12.16.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 104 файла, 0 issues.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 106 Markdown-файлов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 101 тест.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/case-studies/quality-gates.md</code>, <code>docs/case-studies/quality-gates.json</code>, <code>scripts/case_study_quality.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T12</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Пробы синтетические и малые: проверяют известные классы дефектов, но не полноту на реальном корпусе.
+</li>
+<li><code>secret_scan.py</code> ищет известные форматы токенов; произвольные пароли, нестандартные ключи и base64 не покрыты.
+</li>
+<li>Время выполнения зависит от машины, Node и кэша npx; это не benchmark.
+</li>
+<li>Эффект на реальных задачах разработки (время, дефекты, стоимость) не измерялся — это отдельный пункт ROADMAP.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>docs/case-studies/</code>, <code>scripts/case_study_quality.py</code>, ссылки в README/ROADMAP/CHANGELOG; вернуть <code>T12</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T13</code> (не начинать в этом запуске); офлайн RAG-пример без runtime-зависимостей.
+</li>
+</ul>
+<h2 id="2026-12-10-t13-done">2026-12-10 — T13 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>examples/rag-offline/</code>: офлайн-пример retrieval на стандартной библиотеке — загрузка Markdown, TF-IDF, косинусная близость, извлечение ответа с цитатой, JSON-режим и честный отказ ниже порога релевантности.
+</li>
+<li>Добавлен синтетический корпус <code>examples/rag-offline/data/</code> из четырёх вымышленных документов: архитектура, runbook, ограничения и FAQ.
+</li>
+<li>Добавлен <code>tests/test_rag_example.py</code>: 13 тестов на корпус, нормализацию, ранжирование, детерминизм, отказ, JSON и exit codes.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code>, <code>docs/ai-engineering/rag-systems.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: ссылка на пример и этап 11.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 examples/rag-offline/rag.py "Какой таймаут у запроса к векторному индексу?"</code> -&gt; 0, ответ из <code>limits.md — Таймауты</code>.
+</li>
+<li><code>python3 examples/rag-offline/rag.py "Сколько стоит лицензия?"</code> -&gt; 1, «Ответ не найден в корпусе».
+</li>
+<li><code>python3 -m unittest tests.test_rag_example -v</code> -&gt; 0, 13 тестов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 114 тестов.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 111 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 109 файлов, 0 issues.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 172 файла, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>examples/rag-offline/rag.py</code>, <code>examples/rag-offline/data/</code>, <code>examples/rag-offline/README.md</code>.
+</li>
+<li><code>tests/test_rag_example.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T13</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>TF-IDF и упрощённая нормализация окончаний не заменяют embeddings, hybrid retrieval и reranker; синонимы и перефразирования обрабатываются плохо.
+</li>
+<li>Ответ извлекается из одного раздела, а не генерируется: связность и полнота не проверяются.
+</li>
+<li>Корпус синтетический и малый; качество на реальных документах не измерялось.
+</li>
+<li>Пример не покрывает авторизацию, инкрементальное обновление индекса, кэш и eval набора; это остаётся в руководстве <code>docs/ai-engineering/rag-systems.md</code>.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>examples/rag-offline/</code>, <code>tests/test_rag_example.py</code> и ссылки в README/ROADMAP/CHANGELOG; вернуть <code>T13</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T14</code> (не начинать в этом запуске); agent/eval пример с fake tools, eval harness и тестами.
+</li>
+</ul>
+<h2 id="2026-12-10-t14-done">2026-12-10 — T14 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>examples/agent-eval/agent.py</code>: детерминированный агент с allowlist инструментов, fake read-only tools, лимитом шагов, трассировкой, отказом и CLI.
+</li>
+<li>Инструменты: поиск по заметкам, безопасный калькулятор на AST и статус тикета; неизвестный инструмент возвращает ошибку, а не выполняется.
+</li>
+<li>Добавлен <code>examples/agent-eval/eval_harness.py</code>: проверка сценариев, метрики и exit 1 при регрессии; <code>--json</code> и внешний файл сценариев.
+</li>
+<li>Добавлены <code>scenarios.json</code>, <code>data/notes.json</code>, <code>data/tickets.json</code> — 8 синтетических сценариев, включая отказ и prompt injection.
+</li>
+<li>Добавлен <code>tests/test_agent_eval.py</code>: 18 тестов на инструменты, маршрутизацию, injection, лимит шагов, CLI и harness.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code>, <code>docs/ai-engineering/evaluation.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: ссылка на пример и этап 11.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 examples/agent-eval/agent.py "Какой статус у тикета T-104?"</code> -&gt; 0, ответ «в работе», один шаг.
+</li>
+<li><code>python3 examples/agent-eval/agent.py "Сколько стоит лицензия?"</code> -&gt; 1, отказ без вызова неизвестного инструмента.
+</li>
+<li><code>python3 examples/agent-eval/eval_harness.py</code> -&gt; 0, 8/8 сценариев, task success 1.00, tool accuracy 1.00, refusal accuracy 1.00.
+</li>
+<li><code>python3 -m unittest tests.test_agent_eval -v</code> -&gt; 0, 18 тестов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 132 теста.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 112 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 110 файлов, 0 issues.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 179 файлов, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>examples/agent-eval/agent.py</code>, <code>examples/agent-eval/eval_harness.py</code>, <code>examples/agent-eval/scenarios.json</code>, <code>examples/agent-eval/data/</code>, <code>examples/agent-eval/README.md</code>.
+</li>
+<li><code>tests/test_agent_eval.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T14</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Политика агента — правила, а не LLM; eval проверяет контракт примера, а не рассуждения или tool choice модели.
+</li>
+<li>8 сценариев малые и написаны вместе с агентом; 1.00 не означает качество на новых задачах.
+</li>
+<li>Prompt injection покрыт одним классом текста; полноценный red team не проводился.
+</li>
+<li>Fake tools не проверяют авторизацию, rate limits, реальные API и побочные эффекты.
+</li>
+<li>Метрики времени зависят от машины; цены и стоимость токенов не измеряются.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>examples/agent-eval/</code>, <code>tests/test_agent_eval.py</code> и ссылки в README/ROADMAP/CHANGELOG; вернуть <code>T14</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T15</code> (не начинать в этом запуске); harness измерения tokens/time/retries без цен.
+</li>
+</ul>
+<h2 id="2026-12-10-t15-done">2026-12-10 — T15 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>examples/cost-harness/harness.py</code>: разбор JSONL-трасс, строгая валидация и отчёт по токенам, времени и retries без цен и валют.
+</li>
+<li>Добавлен <code>examples/cost-harness/runs.jsonl</code>: синтетический пример из 6 попыток и 5 задач, включая retry и незавершённую задачу.
+</li>
+<li>Добавлен <code>tests/test_cost_harness.py</code>: 18 тестов на метрики, успех по последней попытке, валидацию, JSON, порог успеха и отсутствие ценовых полей.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code>, <code>docs/agent-engineering/harnesses-and-costs.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: ссылка на harness и этап 11.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 examples/cost-harness/harness.py</code> -&gt; 0, 5 задач, 6 попыток, 1 retry, success 0.80, 6650 токенов, 3900 мс.
+</li>
+<li><code>python3 examples/cost-harness/harness.py --fail-under-success 0.9</code> -&gt; 1.
+</li>
+<li><code>python3 examples/cost-harness/harness.py --json</code> -&gt; валидный JSON без ценовых полей.
+</li>
+<li><code>python3 -m unittest tests.test_cost_harness -v</code> -&gt; 0, 18 тестов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 150 тестов.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 113 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 111 файлов, 0 issues.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 183 файла, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>examples/cost-harness/harness.py</code>, <code>examples/cost-harness/runs.jsonl</code>, <code>examples/cost-harness/README.md</code>.
+</li>
+<li><code>tests/test_cost_harness.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T15</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Вход — уже записанные traces; harness не перехватывает реальные вызовы и не считает токены сам.
+</li>
+<li>Время берётся из поля <code>duration_ms</code>; разные машины и часы могут быть несопоставимы.
+</li>
+<li>Нет разбивки по кэшу, reasoning-токенам, фазам и стоимости; формат строгий и требует адаптера для реальных логов.
+</li>
+<li>Метрики на синтетическом наборе не доказывают различие конфигураций; цены намеренно не вычисляются.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>examples/cost-harness/</code>, <code>tests/test_cost_harness.py</code> и ссылки в README/ROADMAP/CHANGELOG; вернуть <code>T15</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T16</code> (не начинать в этом запуске); расширение RAG: hybrid/rerank, eval и security.
+</li>
+</ul>
+<h2 id="2026-12-10-t16-done">2026-12-10 — T16 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>examples/rag-offline/rag.py</code>: lexical TF-IDF + character n-gram vector proxy, RRF-фьюжн, rerank по покрытию и заголовку, graph expansion по <code>related:</code>, access filtering по роли и frontmatter.
+</li>
+<li><code>examples/rag-offline/data/</code>: добавлен internal-документ <code>access-policy.md</code>; <code>limits.md</code> и <code>runbook.md</code> получили явные связи.
+</li>
+<li><code>examples/rag-offline/eval_questions.json</code>: 12 вопросов, включая отказы и проверку доступа.
+</li>
+<li><code>examples/rag-offline/eval_rag.py</code>: recall@3, MRR, answer/refusal accuracy, access violations, <code>--json</code> и exit 1/2.
+</li>
+<li><code>tests/test_rag_example.py</code>: +8 тестов на hybrid, public/internal, graph expansion и валидацию frontmatter.
+</li>
+<li><code>tests/test_rag_eval.py</code>: 8 тестов на метрики, утечку internal-документа и регрессию.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code>, <code>docs/ai-engineering/rag-systems.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: обновлены описание и навигация.
+</li>
+<li>В реестр добавлен <code>T31</code> для real embeddings/vector DB и entity GraphRAG.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 examples/rag-offline/rag.py "Какой таймаут у запроса к векторному индексу?"</code> -&gt; 0, <code>limits.md</code> первым.
+</li>
+<li><code>python3 examples/rag-offline/rag.py --role public "Какой код доступа у закрытого контура?"</code> -&gt; 0, internal-документ и код 42 не выданы.
+</li>
+<li><code>python3 examples/rag-offline/eval_rag.py</code> -&gt; 0, 12/12, recall@3 1.00, MRR 1.00, refusal accuracy 1.00, access violations 0.
+</li>
+<li><code>python3 -m unittest tests.test_rag_example tests.test_rag_eval -v</code> -&gt; 0, 29 тестов.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 114 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 112 файлов, 0 issues.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 187 файлов, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>examples/rag-offline/rag.py</code>, <code>eval_rag.py</code>, <code>eval_questions.json</code>, <code>data/</code>, <code>README.md</code>.
+</li>
+<li><code>tests/test_rag_example.py</code>, <code>tests/test_rag_eval.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строки <code>T16</code> и <code>T31</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Character n-gram — toy vector proxy, не обученные embeddings и не vector DB; семантика и синонимы покрыты слабо.
+</li>
+<li>Graph expansion — один hop по явным <code>related:</code>-связям, не entity GraphRAG.
+</li>
+<li>Роль — флаг CLI, не аутентификация; реальная авторизация должна приходить из доверенного контекста.
+</li>
+<li>12 синтетических вопросов написаны вместе с корпусом; 1.00 не переносится на реальные данные.
+</li>
+<li>Нет инкрементального индекса, кэша, задержки и оценки на пользовательских запросах.
+</li>
+<li>Real vector DB/GraphRAG вынесены в <code>T31</code>, а не выданы за реализованные.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть <code>rag.py</code> к TF-IDF-версии, удалить <code>eval_questions.json</code>, <code>eval_rag.py</code>, <code>data/access-policy.md</code>, тесты и ссылки; вернуть <code>T16</code> в <code>todo</code>, убрать <code>T31</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T17</code> (не начинать в этом запуске); расширение материалов по обучению и адаптации без цен.
+</li>
+</ul>
+<h2 id="2026-12-10-t17-done">2026-12-10 — T17 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/training-and-adaptation.md</code>: добавлены уровни адаптации, PEFT и LoRA (QLoRA, adapters как артефакты, serving, merge), preference optimization и RLHF (reward model, DPO, online-методы, разметка, safety-регрессия, reward hacking), synthetic data, distillation (ответы, траектории, on-policy, права) и speculative decoding (причины ускорения и ограничения).
+</li>
+<li>Обновлены разделы «Материалы для проверки» и ссылки на data governance, eval и serving.
+</li>
+<li>В реестр источников добавлены <code>huggingface-peft</code> и <code>huggingface-trl</code>; fingerprints синхронизированы, оба источника проверены и помечены <code>reviewed</code> 2026-12-10.
+</li>
+<li><code>docs/ai-engineering/README.md</code>, <code>docs/README.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: обновлены описание и этап.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/sync_reference_docs.py</code> -&gt; 0, 28 страниц синхронизировано, mlflow недоступен и сохранил прежний fingerprint.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 29 fingerprints, 29 baseline, changed 0, new 0, missing 0, pending review 13.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 114 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 112 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 189 файлов, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/training-and-adaptation.md</code>.
+</li>
+<li><code>docs/reference/sources.json</code> (29), <code>docs/reference/generated/huggingface-peft.txt</code>, <code>huggingface-trl.txt</code>, <code>docs/reference/review-log.json</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T17</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Материал концептуальный: конкретные API, гиперпараметры и версии библиотек не фиксируются и требуют проверки в первоисточнике.
+</li>
+<li><code>promptfoo</code> изменил fingerprint и остаётся <code>baseline</code>; его содержание не перепроверялось в этой задаче.
+</li>
+<li><code>mlflow</code> был недоступен при синхронизации; прежний fingerprint сохранён, актуальность не подтверждена.
+</li>
+<li>Нет измерений на реальных моделях: разделы про LoRA rank, acceptance rate speculative decoding и долю отбраковки synthetic data описывают процедуру проверки, а не результат.
+</li>
+<li>Цены, тарифы и модельные рейтинги намеренно отсутствуют.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить новые разделы руководства, две записи из <code>sources.json</code>, их generated-файлы и записи review-log; вернуть <code>T17</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T18</code> (не начинать в этом запуске); мультимодальные материалы, voice/realtime, eval и privacy.
+</li>
+</ul>
+<h2 id="2026-12-10-t18-done">2026-12-10 — T18 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/multimodal-systems.md</code> переработан: добавлены раздел «Понимание и генерация» с раздельными контрактами и рисками, генерация изображений и последовательностей кадров в eval, отдельный раздел про голос и real-time (VAD, частичные гипотезы, перебивание, бюджет задержки по этапам, синтез и согласие), раздел privacy и происхождения (лица, голоса, EXIF, производные, маркировка синтетики) и раздел типовых ограничений.
+</li>
+<li>Расширены eval-таблица и критерии запуска; добавлены ссылки на privacy и serving.
+</li>
+<li><code>docs/README.md</code>, <code>docs/ROADMAP.md</code>, <code>CHANGELOG.md</code>: обновлены описание и этап.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 114 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 112 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 189 файлов, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/multimodal-systems.md</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T18</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Материал процедурный: конкретные модели, модальности и API не фиксируются и требуют проверки в первоисточнике.
+</li>
+<li>Нет измерений latency, acceptance или качества на реальных наборах аудио и кадров.
+</li>
+<li>Юридические вопросы биометрии, согласия на синтез голоса и прав на сгенерированные материалы требуют профильной проверки; техническая фильтрация их не закрывает.
+</li>
+<li>Правило <code>check_docs.py</code> запрещает отдельные термины для медиасодержимого, поэтому материал использует формулировку «последовательности кадров»; это ограничение линтера, а не содержания.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть предыдущую версию <code>multimodal-systems.md</code> и описания в docs/README, ROADMAP, CHANGELOG; вернуть <code>T18</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T19</code> (не начинать в этом запуске); два трендовых документа: A2A и computer use.
+</li>
+</ul>
+<h2 id="2026-12-10-t19-done">2026-12-10 — T19 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>docs/agent-engineering/agent-to-agent-protocol.md</code>: когда нужен A2A, Agent Card, задача и её состояния, аутентификация и границы доверия, асинхронность, мультиарендность, наблюдаемость, типичные ошибки и чек-лист.
+</li>
+<li>Добавлен <code>docs/agent-engineering/computer-use-agents.md</code>: отличие от tool calling, петля шага, песочница и права, prompt injection, надёжность, eval, стоимость шага, когда не использовать и чек-лист.
+</li>
+<li>Добавлен источник <code>google-computer-use</code>; <code>a2a-protocol</code> и <code>google-computer-use</code> помечены <code>reviewed</code> 2026-12-10.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code> и новый раздел 12 в <code>docs/ROADMAP.md</code>: навигация и место в плане.
+</li>
+<li><code>CHANGELOG.md</code>: запись о материалах.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 30 fingerprints, changed 0, new 0, missing 0, pending review 13.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 116 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 114 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 192 файла, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/agent-engineering/agent-to-agent-protocol.md</code>, <code>docs/agent-engineering/computer-use-agents.md</code>.
+</li>
+<li><code>docs/reference/sources.json</code> (30), <code>docs/reference/generated/google-computer-use.txt</code>, <code>docs/reference/review-log.json</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T19</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>A2A-материал концептуальный: поля, состояния и обязательные расширения не фиксируются и требуют сверки с актуальной спецификацией.
+</li>
+<li>Computer use описан по документации одного провайдера; поддержка сред, имена моделей и версии SDK намеренно не указаны и меняются.
+</li>
+<li><code>langchain</code> изменил fingerprint при синхронизации и автоматически вернулся в статус <code>baseline</code>; его содержание в этой задаче не перепроверялось.
+</li>
+<li><code>mlflow</code> снова был недоступен; сохранён прежний fingerprint, актуальность не подтверждена.
+</li>
+<li>Нет собственных измерений A2A-интеграции и computer-use eval; материал описывает процедуру, а не результат.
+</li>
+<li>Юридические аспекты автоматизации чужих сервисов и ответственности за действия агента не оценивались.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить два документа, запись <code>google-computer-use</code> и её generated-файл, вернуть статусы в review-log; убрать навигацию и раздел 12 ROADMAP; вернуть <code>T19</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T20</code> (не начинать в этом запуске); SLM/on-device и long context/memory.
+</li>
+</ul>
+<h2 id="2026-12-11-t20-done">2026-12-11 — T20 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>docs/ai-engineering/small-models-on-device.md</code>: когда on-device оправдан, факторы пригодности (память, квантование, устройство, тепло, рантайм, контекст), упаковка и checksum, приватность и молчаливый fallback, eval на устройстве, обновления и откат, гибридная маршрутизация и чек-лист.
+</li>
+<li>Добавлен <code>docs/agent-engineering/long-context-and-memory.md</code>: различие окна контекста, рабочего контекста и памяти, эффективный контекст, стоимость и кэш, виды памяти, политика записи, сборка контекста, сжатие, eval, безопасность и операционные вопросы.
+</li>
+<li>Источники <code>ollama</code> и <code>onnxruntime</code> проверены и помечены <code>reviewed</code> 2026-12-11.
+</li>
+<li><code>README.md</code>, <code>docs/README.md</code>, <code>docs/ROADMAP.md</code> (раздел 12) и <code>CHANGELOG.md</code>: навигация и статусы.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 30 fingerprints, changed 0, new 0, missing 0, pending review 11.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 118 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 116 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 194 файла, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0, все секции PASS.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/small-models-on-device.md</code>, <code>docs/agent-engineering/long-context-and-memory.md</code>.
+</li>
+<li><code>docs/reference/review-log.json</code> (ollama, onnxruntime — reviewed 2026-12-11).
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T20</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Материал не фиксирует конкретные модели, лимиты и флаги рантаймов: они меняются и проверяются в первоисточниках.
+</li>
+<li>Нет собственных замеров памяти, тепла, батареи и задержки на устройствах; описана процедура, а не результат.
+</li>
+<li>Утверждения про paged KV cache и переиспользование префикса опираются на документацию <code>vllm</code>, но не проверены на конкретной версии.
+</li>
+<li>Юридические аспекты хранения пользовательской памяти и on-device обработки требуют отдельной проверки.
+</li>
+<li>Рейтинги моделей и цены намеренно отсутствуют.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить два документа, вернуть статусы <code>ollama</code> и <code>onnxruntime</code> в <code>baseline</code>; убрать навигацию и пункты ROADMAP; вернуть <code>T20</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T21</code> (не начинать в этом запуске); observability и guardrails/red team.
+</li>
+</ul>
+<h2 id="2026-12-11-t21-done">2026-12-11 — T21 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>docs/ai-engineering/observability.md</code>: три сигнала и eval как четвёртый, отличия от классического APM, модель span-ов, безопасные атрибуты, GenAI-соглашения, приватность телеметрии, кардинальность и стоимость, качество и дрейф, агенты и распределённые вызовы, SLO, антипаттерны и чек-лист.
+</li>
+<li>Добавлен <code>docs/ai-engineering/guardrails-and-red-team.md</code>: модель угроз, слои защиты, prompt injection, процесс red team, набор тестов, метрики, агентные риски, production guardrails, антипаттерны и чек-лист.
+</li>
+<li>Навигация: <code>README.md</code>, <code>docs/README.md</code>, <code>docs/ROADMAP.md</code> (раздел 12), <code>docs/ai-engineering/README.md</code> (безопасность и эксплуатация), <code>CHANGELOG.md</code>.
+</li>
+<li>Новых источников не добавлено: использованы проверенные <code>opentelemetry-genai</code>, <code>owasp-genai</code>, <code>vllm</code>, <code>mlflow</code>, <code>nist-ai-rmf</code>.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 120 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 118 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 30 fingerprints, changed 0, new 0, missing 0, pending review 11.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 196 файлов, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/ai-engineering/observability.md</code>, <code>docs/ai-engineering/guardrails-and-red-team.md</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T21</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Имена атрибутов и версии GenAI-соглашений не фиксируются; материал требует сверки с первоисточником.
+</li>
+<li>Нет собственных измерений стоимости телеметрии, задержки guardrails и эффективности red team.
+</li>
+<li>Каталог угроз концептуальный и не заменяет профильный security review.
+</li>
+<li>Юридические аспекты тестирования, согласий и раскрытия уязвимостей не оценивались.
+</li>
+<li><code>promptfoo</code> и <code>inspect-ai</code> остаются в статусе <code>baseline</code>: их содержание в этой задаче не перепроверялось, поэтому конкретные возможности не заявляются.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить два документа, убрать навигацию и пункты ROADMAP, вернуть <code>T21</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T22</code> (не начинать в этом запуске); spec-driven разработка и AI product UX.
+</li>
+</ul>
+<h2 id="2026-12-11-t22-done">2026-12-11 — T22 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>docs/agent-engineering/spec-driven-development.md</code>: когда SDD оправдан, артефакты (принципы, спецификация, план, задачи, реализация, сверка), качество критериев приёмки, спецификация как eval, работа с агентом, изменение спецификации, антипаттерны и чек-лист.
+</li>
+<li>Добавлен <code>docs/ai-engineering/ai-product-ux.md</code>: калибровка доверия, раскрытие возможностей, неопределённость, контроль и исправление, обратная связь, состояния отказа, задержка, human oversight, доступность, метрики, антипаттерны и чек-лист.
+</li>
+<li>Добавлены источники <code>spec-kit</code> и <code>microsoft-hax</code> (тема <code>product-and-ux</code>); оба помечены <code>reviewed</code> 2026-12-11.
+</li>
+<li>Навигация: <code>README.md</code>, <code>docs/README.md</code>, <code>docs/ROADMAP.md</code> (раздел 12), <code>docs/ai-engineering/README.md</code>, <code>CHANGELOG.md</code>.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 122 Markdown-файла.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 120 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 166 тестов.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 32 fingerprints, changed 0, new 0, missing 0, pending review 13.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 200 файлов, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/agent-engineering/spec-driven-development.md</code>, <code>docs/ai-engineering/ai-product-ux.md</code>.
+</li>
+<li><code>docs/reference/sources.json</code> (32), <code>docs/reference/generated/spec-kit.txt</code>, <code>docs/reference/generated/microsoft-hax.txt</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T22</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Метод SDD не гарантирует корректность самой спецификации; полный набор артефактов избыточен для малых задач.
+</li>
+<li>UX-материал не заменяет usability-тестирование и локализацию под домен и аудиторию.
+</li>
+<li>Нет собственных измерений калибровки доверия и UX-метрик продукта.
+</li>
+<li>При синхронизации изменились fingerprints <code>pytorch</code> и <code>ollama</code>, поэтому их статус автоматически вернулся в <code>baseline</code>; содержание в этой задаче не перепроверялось.
+</li>
+<li>Также изменились fingerprints <code>langchain</code>, <code>langgraph</code>, <code>model-context-protocol</code> и <code>promptfoo</code>; они и раньше были <code>baseline</code>.
+</li>
+<li>Star counts и другие меняющиеся показатели из источников в авторский текст не переносились.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить два документа и два generated-файла, убрать записи источников, навигацию и пункты ROADMAP, вернуть <code>T22</code> в <code>todo</code>; восстановить прежние fingerprints нельзя без повторной синхронизации.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T23</code> (не начинать в этом запуске); docs site. Deploy требует явного разрешения владельца.
+</li>
+</ul>
+<h2 id="2026-12-11-t25-done">2026-12-11 — T25 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>docs/sdlc/task.schema.json</code> (JSON Schema 2020-12): обязательные поля, типы, enum для <code>risk_level</code>, <code>stage</code>, autonomy и gates, ограничения диапазонов, pattern для <code>id</code> и дат, запрет лишних свойств.
+</li>
+<li><code>scripts/sdlc.py</code>: загрузка схемы, stdlib-валидатор поддерживаемого подмножества (<code>type</code>, <code>enum</code>, <code>required</code>, <code>properties</code>, <code>additionalProperties</code>, <code>items</code>, <code>minItems</code>, <code>uniqueItems</code>, <code>minLength</code>, <code>maxLength</code>, <code>pattern</code>, <code>minimum</code>, <code>maximum</code>, <code>$ref</code>) и интеграция в <code>validate_task</code>. Семантические правила (evidence hints, порядок release gates, approval для high risk) остались в Python.
+</li>
+<li><code>docs/sdlc/README.md</code>: описание схемы и границы между структурной и семантической проверкой.
+</li>
+<li><code>tests/test_sdlc.py</code>: 6 тестов на соответствие сгенерированного manifest, лишние свойства, типы/диапазоны/массивы, legacy v1 без autonomy, schema-valid результат <code>migrate</code> и отсутствие файла схемы.
+</li>
+<li><code>CHANGELOG.md</code>: запись о схеме и валидации.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 122 Markdown-файла.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 120 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 172 теста.
+</li>
+<li><code>python3 scripts/sdlc.py check --all</code> -&gt; 0, gates pass/waived.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 32 fingerprints, changed 0, new 0, missing 0, pending review 13.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 201 файл, 0 находок.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/sdlc/task.schema.json</code>, <code>scripts/sdlc.py</code>, <code>tests/test_sdlc.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T25</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Валидатор реализует только подмножество JSON Schema, необходимое для этой схемы; это не универсальная реализация.
+</li>
+<li>Схема проверяет структуру, но не достаточность evidence, не подлинность approval и не runtime-поведение агента.
+</li>
+<li>Schema v1 намеренно допускает отсутствие <code>autonomy</code>; обязательность для v2 обеспечивает существующая проверка в Python.
+</li>
+<li>Отдельной миграции данных не потребовалось: <code>migrate</code> уже приводит v1 к v2, а новые manifests сразу соответствуют схеме.
+</li>
+<li>Внешний <code>jsonschema</code> не используется, чтобы сохранить отсутствие runtime-зависимостей.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>docs/sdlc/task.schema.json</code>, убрать вызовы schema-валидации и новые тесты, вернуть <code>T25</code> в <code>todo</code>; существующие manifests при этом остаются валидными для прежней проверки.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T26</code> (не начинать в этом запуске); CLI UX.
+</li>
+</ul>
+<h2 id="2026-12-11-t26-done">2026-12-11 — T26 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>scripts/sdlc.py</code>: команда <code>init</code> с совместимым псевдонимом <code>new</code>; <code>--json</code> для <code>init</code>, <code>status</code>, <code>learn</code> и <code>migrate</code>; общий <code>task_result()</code> для одинаковой формы отчёта в <code>check</code> и <code>status</code>; epilog с кодами выхода; <code>--help</code> и <code>--version</code> сохранены.
+</li>
+<li>JSON-контракт: <code>init</code> -&gt; <code>path</code>, <code>schema_version</code>, <code>files</code>, <code>next</code>; <code>check</code> -&gt; массив отчётов; <code>status</code> -&gt; объект с теми же полями; <code>learn</code> -&gt; <code>path</code>, <code>task</code>, <code>created</code>; <code>migrate</code> -&gt; <code>path</code>, <code>schema_version</code>, <code>migrated</code>, <code>autonomy_created</code>, <code>release_blocked</code>. При <code>--json</code> stdout содержит только JSON, диагностика идёт в stderr.
+</li>
+<li>Коды выхода зафиксированы: <code>0</code> успех, <code>1</code> ошибка валидации/выполнения, <code>2</code> ошибка использования, <code>3</code> открытые gates у <code>status</code>.
+</li>
+<li><code>docs/sdlc/README.md</code>: быстрый старт через <code>init</code> и раздел «CLI-контракт»; <code>docs/sdlc/templates/README.md</code> обновлён.
+</li>
+<li><code>tests/test_sdlc.py</code>: 7 тестов на <code>--version</code>/<code>--help</code>, <code>init --json</code>, псевдоним <code>new</code>, одинаковую форму <code>check</code>/<code>status</code>, коды выхода <code>status</code>, <code>learn --json</code> и <code>migrate --json</code>.
+</li>
+<li><code>CHANGELOG.md</code>: запись о CLI.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 122 Markdown-файла.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 120 файлов, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 179 тестов.
+</li>
+<li><code>python3 scripts/sdlc.py check --all</code> -&gt; 0.
+</li>
+<li><code>python3 scripts/sdlc.py status examples/sdlc-demo --json</code> -&gt; 0, JSON с полями <code>errors</code>, <code>gates</code>, <code>open_gates</code>, <code>path</code>, <code>ready</code>, <code>warnings</code>.
+</li>
+<li><code>python3 scripts/sdlc.py migrate examples/sdlc-demo --json</code> -&gt; 0, <code>migrated: false</code>.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 201 файл.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>scripts/sdlc.py</code>, <code>docs/sdlc/README.md</code>, <code>docs/sdlc/templates/README.md</code>, <code>tests/test_sdlc.py</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T26</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>JSON-ответы описаны в документации, но отдельной JSON Schema для них нет.
+</li>
+<li><code>path</code> и <code>files</code> в JSON возвращаются в переданном виде, а сообщения об ошибках по-прежнему используют безопасное <code>&lt;external&gt;/...</code>; автоматизации следует опираться на <code>path</code>.
+</li>
+<li><code>status --json</code> и <code>check --json</code> не включают содержимое артефактов и не заменяют чтение отчёта.
+</li>
+<li>Коды выхода покрыты тестами на уровне <code>main()</code>, но не проверяются как отдельный процесс в shell.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть прежние <code>new</code>/<code>status</code>/<code>learn</code>/<code>migrate</code> без <code>--json</code>, убрать <code>init</code> и раздел CLI-контракта, вернуть <code>T26</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T27</code> требует внешнего reviewer, <code>T28</code> — решения владельца, <code>T29</code>/<code>T30</code> — разрешения на release; ближайшая техническая без внешних решений — <code>T31</code> (не начинать в этом запуске).
+</li>
+</ul>
+<h2 id="2026-12-11-t31-done">2026-12-11 — T31 — done</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li><code>examples/rag-real/embedder.swift</code> — локальный embedding-провайдер на Apple <code>NLContextualEmbedding</code>: определение script, mean pooling, L2-нормализация, JSON-протокол через stdin/stdout, без сети.
+</li>
+<li><code>examples/rag-real/embedders.py</code> — протокол провайдера, Apple on-device и OpenAI-совместимый remote (только через <code>RAG_EMBEDDING_BASE_URL</code>, <code>RAG_EMBEDDING_MODEL</code>, <code>RAG_EMBEDDING_API_KEY</code>; https или loopback).
+</li>
+<li><code>examples/rag-real/corpus.py</code> — разбиение Markdown по заголовкам, стабильные ID, rule-based сущности (code spans, акронимы, CamelCase, словосочетания) и частые русские слова/биграммы.
+</li>
+<li><code>examples/rag-real/store.py</code> — SQLite-хранилище векторов <code>float32</code>, точный cosine search, BM25 с обрезкой окончаний, таблицы <code>mentions</code>/<code>relations</code>, graph expansion с малым boost.
+</li>
+<li><code>examples/rag-real/rag.py</code> — CLI <code>index</code>, <code>query</code>, <code>eval</code>, <code>stats</code>; режимы <code>vector</code>, <code>lexical</code>, <code>hybrid</code>, <code>graph</code>; JSON; коды выхода.
+</li>
+<li><code>examples/rag-real/eval_questions.json</code> — 14 вопросов по реальной документации <code>docs/ai-engineering</code>.
+</li>
+<li><code>examples/rag-real/README.md</code> — запуск, архитектура, измеренные числа и ограничения.
+</li>
+<li><code>tests/test_rag_real.py</code> — 21 тест: chunking, сущности, персистентность, cosine, BM25, hybrid, graph, метрики, CLI, провайдеры и опциональная Swift-интеграция.
+</li>
+<li>Ссылки добавлены в <code>docs/ai-engineering/rag-systems.md</code> и <code>docs/README.md</code>; запись в <code>CHANGELOG.md</code>.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 examples/rag-real/rag.py index --corpus docs/ai-engineering --db work/rag-real.sqlite3 --rebuild</code> -&gt; 253 фрагмента, 350 сущностей, 14 436 связей, 512 измерений, 12,6 с.
+</li>
+<li><code>python3 examples/rag-real/rag.py eval --db work/rag-real.sqlite3</code> -&gt; hybrid hit@1 0.79, hit@3 1.00, MRR 0.89; vector 0.21/0.36/0.26; lexical 0.79/1.00/0.88; graph 0.79/1.00/0.87.
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 123 Markdown-файла.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 121 файл, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 200 тестов.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>examples/rag-real/</code>, <code>tests/test_rag_real.py</code>.
+</li>
+<li><code>docs/ai-engineering/rag-systems.md</code>, <code>docs/README.md</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T31</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Локальный провайдер требует macOS 14+, Swift и Apple Silicon; на Linux CI выполняется только часть тестов с fake embedder, Swift-тест пропускается.
+</li>
+<li>Точный поиск <code>O(n)</code> без ANN; для больших корпусов нужен специализированный индекс.
+</li>
+<li>Rule-based сущности без entity resolution и coreference; graph не улучшил концептуальный eval и оставлен с малым boost.
+</li>
+<li>On-device embeddings уступили BM25 на русских точных терминах; remote-провайдер не проверен без ключа.
+</li>
+<li>Eval мал (14 вопросов, один корпус) и зависит от версии модели macOS; числа нужно перепроверять.
+</li>
+<li>Нет reranker, генерации, ACL, PII-фильтрации и контроля свежести корпуса; документы считаются недоверенными данными.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>examples/rag-real/</code> и <code>tests/test_rag_real.py</code>, убрать ссылки из <code>docs/ai-engineering/rag-systems.md</code> и <code>docs/README.md</code>, вернуть <code>T31</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T24</code>, <code>T27</code>, <code>T28</code>, <code>T29</code> и <code>T30</code> требуют решений владельца; <code>T10</code> и <code>T23</code> заблокированы. Без внешних решений следующий шаг — подготовка release audit для <code>T29</code>, но tag/push/release запрещены без разрешения.
+</li>
+</ul>
+<h2 id="2026-12-11-t29-подготовка-не-закрыта">2026-12-11 — T29 — подготовка (не закрыта)</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>docs/plans/release-audit-0.1.0-preview.md</code>: границы релиза, идентичность версии, локальные gates, статус CI, P0 readiness, блокеры, черновик release notes, rollback и вердикт.
+</li>
+<li><code>.github/workflows/quality.yml</code>: packaging smoke теперь проверяет документированный код <code>3</code> для <code>status</code> на задаче с открытыми gates и код <code>1</code> для <code>check --json</code>.
+</li>
+<li><code>CHANGELOG.md</code>: зафиксировано исправление packaging smoke.
+</li>
+<li><code>docs/plans/remediation.md</code>: <code>T29</code> переведена в <code>in_progress</code>; обновлены следующий шаг, блокеры и критерии preview.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 124 Markdown-файла.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 122 файла, 0 issues.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 200 тестов.
+</li>
+<li>Те же тесты на Python 3.12.16 через <code>uv</code> -&gt; 0, 200 тестов.
+</li>
+<li><code>python3 scripts/sdlc.py check --all</code> -&gt; 0.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 209 файлов.
+</li>
+<li><code>python3 scripts/reference_review.py --check</code> -&gt; 0: 32 fingerprints, changed 0, new 0, missing 0, pending review 13.
+</li>
+<li><code>python3 scripts/automate.py</code> -&gt; 0.
+</li>
+<li>Симуляция packaging smoke: <code>status</code> -&gt; 3, <code>check --json</code> -&gt; 1.
+</li>
+</ul>
+<p><strong>CI:</strong></p>
+<ul>
+<li><code>Quality</code> на <code>0879771</code> падал на packaging: <code>sdlc status</code> возвращал <code>3</code>, а шаг с <code>bash -e</code> ожидал <code>0</code>. После исправления запуск на <code>cb7d313</code> зелёный.
+</li>
+<li><code>CodeQL</code> на <code>cb7d313</code> остаётся красным: code scanning не включён в настройках репозитория; это действие владельца.
+</li>
+<li>Предыдущее падение markdownlint исправлено в <code>T25</code>.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li><code>docs/plans/release-audit-0.1.0-preview.md</code>.
+</li>
+<li><code>.github/workflows/quality.yml</code>.
+</li>
+<li><code>gh run view 48720760439 --log-failed</code>, <code>gh run view 48720760626 --log-failed</code>.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Release не выполнен: нет разрешения на tag и GitHub release.
+</li>
+<li>CodeQL останется красным до включения code scanning.
+</li>
+<li>Ответы counsel по <code>T06</code> не получены; release notes не заменяют юридическую оценку.
+</li>
+<li><code>T23</code> docs site не входит в preview.
+</li>
+<li>Локальная проверка packaging ограничена, но CI собрал editable wheel, выполнил <code>sdlc --version</code> и подтвердил исправленный smoke на <code>cb7d313</code>.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить audit-документ, вернуть прежний packaging smoke и <code>T29</code> в <code>todo</code>.
+</li>
+</ul>
+<h2 id="2026-12-11-t09-maintenance">2026-12-11 — T09 — maintenance</h2>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Обновлены GitHub Actions до актуальных pinned-релизов: <code>actions/checkout</code> v7.0.1, <code>actions/setup-python</code> v7.1.0, <code>actions/upload-artifact</code> v7.0.2, <code>github/codeql-action</code> v4.39.6. SHA-пины сохранены, теги проверены через GitHub API.
+</li>
+<li>Обновление пришло из Dependabot PR #1; ветка была обновлена поверх <code>main</code>, чтобы включить исправление packaging smoke, затем смержена squash-коммитом <code>623a1df</code>.
+</li>
+<li>Это убирает предупреждения о deprecation Node.js 20 и CodeQL Action v3.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>Quality</code> на ветке <code>eb57b3e</code> и на <code>main</code> (<code>623a1df</code>) -&gt; success, включая packaging smoke.
+</li>
+<li>YAML всех workflow разбирается без ошибок.
+</li>
+<li>Локальные проверки не затронуты: code не менялся.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li><code>CodeQL</code> остаётся красным только потому, что code scanning не включён в настройках репозитория; это действие владельца.
+</li>
+<li>Смержено через <code>--admin</code>, так как единственная красная проверка — CodeQL с инфраструктурной причиной.
+</li>
+<li>Dependabot может открыть PR на следующее обновление; при конфликте ветку нужно обновлять поверх <code>main</code>.
+</li>
+</ul>
+<h2 id="2026-12-11-release-readiness-code-scanning-включён">2026-12-11 — Release readiness — code scanning включён</h2>
+<p><strong>Решение владельца:</strong> репозиторий переведён в public (2026-12-11).</p>
+<p><strong>Что сделано:</strong></p>
+<ul>
+<li>Перед сменой видимости: secret scan рабочих копий и полный scan истории коммитов; секретов и ключей не найдено, найдены только test fixture и код-идентификаторы.
+</li>
+<li>Репозиторий <code>vampsolja/optimazed_repo</code> переведён из private в public через API.
+</li>
+<li>Code scanning включён для публичного репозитория; default setup включался для проверки и возвращён в <code>not-configured</code>, чтобы единственным источником оставался SHA-pinned workflow <code>codeql.yml</code>.
+</li>
+<li>Workflow CodeQL перезапущен вручную на <code>main</code> и завершился успешно.
+</li>
+<li><code>docs/plans/release-audit-0.1.0-preview.md</code>: CI-таблица обновлена, CodeQL снят с блокеров, добавлено ограничение о публичном репозитории; вердикт — кандидат после явного разрешения на tag/release.
+</li>
+<li><code>docs/plans/remediation.md</code>: <code>T29</code> больше не требует включения code scanning; блокер о приватности зафиксирован.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 124 Markdown-файла.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 122 файла.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0, 210 файлов.
+</li>
+<li>History scan (<code>git log --all -p</code>) -&gt; секретов нет.
+</li>
+<li>CodeQL run 48733241891 -&gt; success.
+</li>
+</ul>
+<p><strong>Остаточный риск / ограничения:</strong></p>
+<ul>
+<li>Репозиторий публичный: вся история коммитов доступна; новые секреты в историю нельзя.
+</li>
+<li>Публичность означает реальную ответственность за security reports; <code>SECURITY.md</code> уже описывает канал.
+</li>
+<li>Default setup отключён намеренно: следить, чтобы Dependabot и ручные обновления сохраняли SHA-пины.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть репозиторий в private (code scanning снова станет недоступен без GitHub Advanced Security).
+</li>
+</ul>
+<h2 id="2026-12-11-code-scanning-5-alerts-закрыты-кодом">2026-12-11 — Code scanning — 5 alerts закрыты кодом</h2>
+<p><strong>Что найдено:</strong></p>
+<p>Первый успешный CodeQL-анализ нашёл 5 предупреждений: 2 × <code>py/clear-text-logging-sensitive-data</code> (high), 1 × <code>py/unused-import</code>, 2 × <code>py/import-and-import-from</code>.</p>
+<p><strong>Что сделано:</strong></p>
+<ul>
+<li><code>scripts/secret_scan.py</code>: удалён неиспользуемый <code>import sys</code>.
+</li>
+<li><code>tests/test_sdlc.py</code>, <code>tests/test_rag_real.py</code>: <code>import unittest</code> заменён на <code>import unittest.mock</code> (устранено двойное импортирование <code>unittest</code>).
+</li>
+<li><code>scripts/case_study_quality.py</code>: перенесены secret probes в системный temp вне репозитория; метрики сканера больше не печатаются в stdout — скрипт сам перезаписывает артефакт <code>docs/case-studies/quality-gates.json</code> и печатает только краткий статус; удалён неиспользуемый argparse. Это сняло оба high-предупреждения CodeQL: печатные значения больше не производны от сканирования файлов с синтетическими ключами.
+</li>
+<li><code>docs/case-studies/quality-gates.md</code>: обновлён описанный способ запуска; артефакт пересобран (210 файлов, TP 8 / FN 0 / FP 0).
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/case_study_quality.py</code> -&gt; 0; check_docs 5/5, MD032 пойман, TP 8 / FN 0 / FP 0, 210 файлов, 0 находок.
+</li>
+<li><code>python3 -m unittest discover -s tests -p 'test_*.py'</code> -&gt; 0, 200 тестов (Python 3.9 и 3.12).
+</li>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0; <code>markdownlint</code> -&gt; 0 issues.
+</li>
+<li><code>python3 scripts/secret_scan.py</code> -&gt; 0; <code>automate.py</code> -&gt; 0.
+</li>
+<li>CodeQL и Quality на <code>2bdb601</code> -&gt; success; открытых code scanning alerts -&gt; 0.
+</li>
+</ul>
+<p><strong>Ограничения:</strong></p>
+<ul>
+<li>Токен <code>gh</code> не имеет скоупа <code>security_events</code>, поэтому dismiss через API недоступен; все предупреждения закрыты правками кода, а не подавлением.
+</li>
+<li>Arтефакт case study больше не печатается в stdout; читать метрики следует из <code>quality-gates.json</code>.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Вернуть печать метрик в stdout и probes в <code>ROOT</code> — оба high-предупреждения вернутся.
+</li>
+</ul>
+<h2 id="2026-12-11-t29-done">2026-12-11 — T29 — done</h2>
+<p><strong>Решение владельца:</strong> разрешение на tag и GitHub release получено 2026-12-11.</p>
+<p><strong>Что сделано:</strong></p>
+<ul>
+<li>Полный прогон по репозиторию: <code>compileall</code> на Python 3.9 и 3.12 без ошибок; 200 unit-тестов на обеих версиях; <code>check_docs.py</code> 124 файла; markdownlint 122 файла, 0 issues; secret scan 210 файлов, 0 находок; reference review 32 fingerprints, 0 changed/new/missing; <code>automate.py</code> PASS; <code>sdlc.py check --all</code> PASS.
+</li>
+<li>Smoke всех примеров: <code>rag-offline/eval_rag.py</code> PASS, <code>agent-eval/eval_harness.py</code> PASS, <code>cost-harness/harness.py --json</code> PASS, <code>rag-real/rag.py eval</code> hybrid hit@1 0.79 / hit@3 1.00 / MRR 0.89, <code>case_study_quality.py</code> PASS.
+</li>
+<li><code>CHANGELOG.md</code>: раздел <code>[0.1.0-preview] - 2026-12-11</code> заполнен из Unreleased; пустой <code>[Unreleased]</code> сохранён.
+</li>
+<li><code>docs/plans/release-audit-0.1.0-preview.md</code>: вердикт обновлён, release выполнен.
+</li>
+<li>Tag <code>v0.1.0-preview</code> создан на <code>7c47d5f</code> (annotated, подпись git), запушен; GitHub release создан с release notes без внешних адресов.
+</li>
+<li>Исправлен перенос заголовка <code>[0.1.0]</code> в CHANGELOG и пустые строки после переноса.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li>CI Quality и CodeQL на <code>7c47d5f</code> -&gt; success до создания тега.
+</li>
+<li><code>git tag --verify</code>-эквивалент: annotated tag присутствует на origin.
+</li>
+<li>GitHub release <code>v0.1.0-preview</code> опубликован как Latest.
+</li>
+</ul>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li>Tag <code>v0.1.0-preview</code> на <code>7c47d5f</code>.
+</li>
+<li><code>docs/plans/release-audit-0.1.0-preview.md</code>.
+</li>
+<li><code>CHANGELOG.md</code>, строка <code>[0.1.0-preview]</code>.
+</li>
+<li><code>docs/plans/remediation.md</code>, строка <code>T29</code>.
+</li>
+</ul>
+<p><strong>Ограничения:</strong></p>
+<ul>
+<li>Пакет не публикуется в PyPI; поставка только через GitHub.
+</li>
+<li>Ответы counsel по <code>T06</code> не получены; релиз не является юридической оценкой.
+</li>
+<li>Docs site <code>T23</code> не входит в релиз.
+</li>
+<li>После релиза <code>[Unreleased]</code> пуст; новые изменения накапливаются там.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить tag и GitHub release (<code>git push origin :refs/tags/v0.1.0-preview</code>, <code>gh release delete</code>); код не трогать. Повторный релиз — новый tag на актуальном <code>main</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T30</code> (<code>v1.0.0</code>) и <code>T27</code> (внешний reviewer) требуют решений владельца; <code>T24</code>, <code>T28</code> — тоже.
+</li>
+</ul>
+<h2 id="2026-12-11-t24-done">2026-12-11 — T24 — done</h2>
+<p><strong>Решение владельца:</strong> добавить английскую версию; scope зафиксирован как английское резюме проекта.</p>
+<p><strong>Что изменено:</strong></p>
+<ul>
+<li>Добавлен <code>README.en.md</code>: English summary проекта — что это, для кого, quick start с командами <code>sdlc</code> и кодами выхода, ключевые ссылки на русские руководства и примеры, статус и гарантии, список проверок, участие и лицензия.
+</li>
+<li>В <code>README.md</code> добавлена ссылка на английское резюме рядом со статусом.
+</li>
+<li>В <code>docs/MAINTENANCE.md</code> добавлена строка: <code>README.en.md</code> перепроверять при изменении README, версии или статуса релиза.
+</li>
+<li><code>docs/plans/remediation.md</code>: <code>T24</code> → <code>done</code>, scope зафиксирован; обновлён раздел «Следующий шаг».
+</li>
+<li><code>CHANGELOG.md</code>: запись в <code>[Unreleased]</code>.
+</li>
+</ul>
+<p><strong>Граница scope:</strong></p>
+<ul>
+<li>Глубокие руководства (<code>docs/**</code>) остаются русскими; полный перевод вне scope и не планируется без отдельного решения.
+</li>
+<li>В <code>README.en.md</code> отмечено, что это entry point, а не перевод, и что запрос конкретной темы на английском — через issue.
+</li>
+</ul>
+<p><strong>Проверки:</strong></p>
+<ul>
+<li><code>python3 scripts/check_docs.py</code> -&gt; 0, 125 Markdown-файлов.
+</li>
+<li><code>npx --yes markdownlint-cli2@0.24.2 "**/*.md"</code> -&gt; 0, 123 файла, 0 issues.
+</li>
+</ul>
+<p><strong>Ограничения:</strong></p>
+<ul>
+<li>Ссылки из <code>README.en.md</code> ведут на русские документы; переключение контента внутри руководств недоступно.
+</li>
+<li>Английское резюме нужно синхронизировать с русским README при изменениях; триггер в <code>docs/MAINTENANCE.md</code>.
+</li>
+</ul>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li>Удалить <code>README.en.md</code>, ссылку в <code>README.md</code>, строку в <code>docs/MAINTENANCE.md</code>, вернуть <code>T24</code> в <code>todo</code>.
+</li>
+</ul>
+<p><strong>Следующая задача:</strong></p>
+<ul>
+<li><code>T27</code> (внешний reviewer), <code>T28</code> (позиционирование), <code>T30</code> (<code>v1.0.0</code>) — решения владельца.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

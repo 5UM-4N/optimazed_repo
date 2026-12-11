@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy и инциденты в AI-системах — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html" class="active">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="privacy-и-инциденты-в-ai-системах">Privacy и инциденты в AI-системах</h1>
+<p>AI-системы могут передавать, логировать, индексировать и повторно использовать пользовательские данные через модель, инструменты и инфраструктуру. Privacy нужно проверять по всему потоку данных, а не только по тексту prompt. Эта памятка не заменяет юридическую оценку требований конкретной юрисдикции.</p>
+<h2 id="privacy-до-запуска">Privacy до запуска</h2>
+<h3 id="карта-данных">Карта данных</h3>
+<p>Для каждого сценария отметьте:</p>
+<ul>
+<li>категории входов/выходов, владельца, цель и ожидаемый объём;
+</li>
+<li>персональные, чувствительные, детские, медицинские, финансовые и конфиденциальные данные;
+</li>
+<li>места обработки: клиент, backend, provider/API, retrieval, logs, traces, cache, backup и сторонние инструменты;
+</li>
+<li>пользователей и сотрудников с доступом, регион/передачу и сроки хранения;
+</li>
+<li>назначение повторного использования, обучения, аналитики и human review;
+</li>
+<li>способ исправления, экспорта и проверяемого удаления данных и derived artifacts.
+</li>
+</ul>
+<p>Запрашивайте и передавайте только необходимые поля. Если функция работает без идентификатора, не отправляйте идентификатор. Не полагайтесь на удаление имени как гарантию анонимности, если контекст позволяет повторную идентификацию.</p>
+<h3 id="провайдеры-и-логи">Провайдеры и логи</h3>
+<ul>
+<li>Проверьте применимые договоры, retention, использование данных провайдером, расположение обработки, subprocessors и условия использования outputs.
+</li>
+<li>Настройте redaction и минимальные поля до логирования; скрытие в UI не удаляет данные из исходного хранилища.
+</li>
+<li>Не сохраняйте полные prompts, ответы, документы retrieval и tool arguments по умолчанию.
+</li>
+<li>Если sampling нужен для качества/отладки, задайте разрешённую цель, минимальный объём, срок, аудит доступа и удаление.
+</li>
+<li>Разделяйте production data и eval/training sets; переносите данные между ними только при наличии разрешения и контроля качества.
+</li>
+<li>Не сохраняйте секреты в репозитории, примерах, telemetry, trace labels и URL.
+</li>
+</ul>
+<h3 id="проверка-перед-релизом">Проверка перед релизом</h3>
+<p>Проверьте отсутствие утечек между users/tenants, редактирование логов, доступ сотрудников, retention/deletion, поведение backup и отказ провайдера. Испытайте удаление на всех производных копиях: индексе, кэше, аналитике и резервных данных. Зафиксируйте владельца, срок и evidence проверки.</p>
+<h2 id="ai-инциденты">AI-инциденты</h2>
+<p>Примеры событий для планирования реагирования:</p>
+<ul>
+<li>раскрытие персональных/секретных данных или межпользовательская утечка;
+</li>
+<li>prompt injection, обход доступа или неожиданный tool call с последствиями;
+</li>
+<li>устойчиво вредные/неверные ответы или деградация критической группы;
+</li>
+<li>poisoning данных/индекса, неверная модельная версия или нарушенная цепочка поставки;
+</li>
+<li>runaway cost, DoS, компрометация credentials, сбой провайдера/сервинга;
+</li>
+<li>нарушение заявленного назначения или неожиданные действия системы.
+</li>
+</ul>
+<h2 id="runbook">Runbook</h2>
+<h3 id="подготовка">Подготовка</h3>
+<ul>
+<li>Назначьте incident commander, технические, privacy/security и product контакты.
+</li>
+<li>Определите уровни severity, способы связи, требования к внешней эскалации и кто вправе остановить систему.
+</li>
+<li>Держите проверенный kill switch для модели, tool, retrieval source или интеграции; регулярно тестируйте его.
+</li>
+<li>Подготовьте безопасный fallback или ручной процесс и процедуру rollback.
+</li>
+</ul>
+<h3 id="реакция">Реакция</h3>
+<ol>
+<li><strong>Классифицировать:</strong> что произошло, когда началось, какие версии/пользователи/данные затронуты, продолжается ли событие.
+</li>
+<li><strong>Ограничить:</strong> остановить или сузить рискованный маршрут, отключить tool/source, закрыть доступ или переключить fallback. Не ждать полной root cause, если вред продолжается.
+</li>
+<li><strong>Сохранить минимальные доказательства:</strong> timestamps, версии, request IDs, конфигурацию и sanitized traces; не размножать чувствительные payload.
+</li>
+<li><strong>Оценить воздействие:</strong> масштаб, возможность повторения, целостность и конфиденциальность данных, последствия для людей, внешних систем и финансов.
+</li>
+<li><strong>Эскалировать:</strong> уведомить назначенных security/privacy/product владельцев; внешние уведомления выполнять по утверждённым требованиям и с ответственным специалистом.
+</li>
+<li><strong>Устранить и проверить:</strong> исправить причину, добавить regression tests и повторить security/eval на безопасной среде.
+</li>
+<li><strong>Возобновить контролируемо:</strong> только после одобрения владельца и наблюдаемого ограниченного rollout.
+</li>
+</ol>
+<h3 id="после-инцидента">После инцидента</h3>
+<p>Зафиксируйте timeline, impact, root cause, обнаружение, меры containment, неудавшиеся контроли и открытые риски. Назначьте ответственных и сроки для исправлений. Не возвращайте чувствительные данные в тестовые примеры, постмортемы или prompt logs.</p>
+<h2 id="контрольный-список-готовности">Контрольный список готовности</h2>
+<ul>
+<li>[ ] Потоки и владельцы данных документированы.
+</li>
+<li>[ ] Цель обработки, доступ и retention определены и проверены ответственным специалистом.
+</li>
+<li>[ ] Provider/tool условия и регионы обработки понятны.
+</li>
+<li>[ ] Redaction и минимизация логов испытаны на реальных форматах.
+</li>
+<li>[ ] Удаление распространяется на индексы, кэши, backups и производные данные.
+</li>
+<li>[ ] Есть kill switch, fallback и назначенный incident owner.
+</li>
+<li>[ ] Команда отрепетировала обнаружение, containment, эскалацию и безопасное возобновление.
+</li>
+<li>[ ] Изменения в data flow, провайдере и назначении требуют повторной privacy/security оценки.
+</li>
+</ul>
+<p>Связанные процедуры: <a href="../../../../../../../docs/ai-engineering/data-governance.html">управление данными</a>, <a href="../../../../../../../docs/ai-engineering/risk-management.html">управление AI-рисками</a>, <a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">serving и эксплуатация</a>.</p>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

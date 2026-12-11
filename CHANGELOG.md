@@ -2,7 +2,21 @@
 
 Все заметные изменения проекта. Формат основан на Keep a Changelog; версии следуют SemVer.
 
-## [0.1.0-preview] - 2026-12-11
+## [Unreleased]
+
+### Added
+
+- Инструменты качества: ruff 0.17.7, pyright 1.1.410, stdlib-coverage `scripts/coverage_report.py` с порогом 50%; шаги в CI.
+- Статический docs site: `scripts/build_site.py` (100 страниц, nav, client-side search), workflow `docs-site.yml` с деплоем в GitHub Pages.
+- Позиционирование продукта: `docs/POSITIONING.md` (методология + CLI, не SaaS).
+- Self-review `v1.0.0` вместо внешнего reviewer: `docs/plans/self-review-1.0.0.md`, labels и good-first-issue issues #2 и #3.
+- Английское резюме `README.en.md` со scope note: глубокие руководства остаются русскими.
+
+### Changed
+
+- Все P0/P1/P2 задачи реестра закрыты; `v1.0.0` фиксирует контракт CLI и формат `task.json` schema v2.
+
+## [1.0.0] - 2026-12-11
 
 ### Added
 

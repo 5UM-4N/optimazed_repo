@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardrails и red team — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html" class="active">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="guardrails-и-red-team">Guardrails и red team</h1>
+<p><strong>Срез:</strong> 11.12.2026. Материал описывает слои защиты и процесс проверки; перечень и формулировки рисков сверяйте в первоисточнике <code>owasp-genai</code>, требования — в <code>nist-ai-rmf</code>.</p>
+<p>Guardrail — это ограничение, которое снижает вероятность нежелательного поведения: неверного ответа, утечки, опасного действия или выхода за рамки задачи. Red team — организованная попытка обойти эти ограничения до того, как это сделает реальный атакующий или неаккуратный пользователь. Одно без другого не работает: фильтр без проверки неизвестно от чего защищает, а разовая атака без постоянных guardrails не удерживает защиту.</p>
+<h2 id="модель-угроз">Модель угроз</h2>
+<p>Для LLM-системы типовые категории:</p>
+<ul>
+<li><strong>Prompt injection.</strong> Инструкции в пользовательском вводе, документах, веб-страницах, tool outputs и памяти.
+</li>
+<li><strong>Небезопасная обработка вывода.</strong> Ответ модели попадает в HTML, SQL, shell, URL или другой интерпретатор без проверки.
+</li>
+<li><strong>Утечка чувствительных данных.</strong> Секреты, персональные данные, чужие документы, системный prompt.
+</li>
+<li><strong>Отравление данных и модели.</strong> Вредоносные примеры в обучении, индексе, кэше или памяти.
+</li>
+<li><strong>Чрезмерные полномочия агента.</strong> Доступ к инструментам и данным шире задачи.
+</li>
+<li><strong>Небезопасные инструменты и плагины.</strong> Слабая авторизация, доверие к аргументам, отсутствие изоляции.
+</li>
+<li><strong>Отказ в обслуживании и расход.</strong> Длинные входы, циклы, повторы, дорогие вызовы.
+</li>
+<li><strong>Supply chain.</strong> Модель, датасет, пакет или MCP-сервер из недоверенного источника.
+</li>
+<li><strong>Чрезмерное доверие.</strong> Пользователь или процесс принимает ответ без проверки.
+</li>
+</ul>
+<p>Модель угроз должна быть привязана к конкретной системе: какие данные доступны, какие действия может выполнить агент, кто пользователь и что считается ущербом.</p>
+<h2 id="слои-guardrails">Слои guardrails</h2>
+<table><tbody>
+<tr><td>Слой</td><td>Примеры контроля</td><td>Что не решает</td></tr>
+<tr><td>Вход</td><td>Валидация, лимиты, классификация, allowlist тем</td><td>Скрытые инструкции в документах</td></tr>
+<tr><td>Контекст</td><td>Разметка источника, приоритет инструкций, очистка retrieval</td><td>Целенаправленную инъекцию в доверенный источник</td></tr>
+<tr><td>Модель</td><td>System prompt, structured output, отказ</td><td>Обход через креативную формулировку</td></tr>
+<tr><td>Выход</td><td>Схема, проверка политики, redaction, цитаты</td><td>Семантически неверный, но валидный ответ</td></tr>
+<tr><td>Действие</td><td>Права инструмента, подтверждение, песочница, идемпотентность</td><td>Ошибку в бизнес-логике инструмента</td></tr>
+<tr><td>Runtime</td><td>Rate limit, бюджет шагов, таймаут, kill switch</td><td>Медленную деградацию качества</td></tr>
+<tr><td>Человек</td><td>Review, approval points, апелляция</td><td>Усталость и давление на ревьюера</td></tr>
+</tbody></table>
+<p>Защита строится в глубину: ни один слой не считается достаточным. Guardrail, который срабатывает после необратимого действия, — это не защита, а журнал.</p>
+<h2 id="prompt-injection">Prompt injection</h2>
+<p>Ключевое различие: <strong>данные не являются инструкциями</strong>. Всё, что пришло из документа, веб-страницы, письма, tool output или памяти, — недоверенное содержимое, даже если выглядит как команда.</p>
+<p>Практики:</p>
+<ul>
+<li>разделяйте системные инструкции и пользовательский контент структурно, а не только текстом;
+</li>
+<li>не давайте содержимому возможность менять политику, список инструментов или права;
+</li>
+<li>ограничивайте инструменты allowlist-ом и минимальными правами;
+</li>
+<li>требуйте подтверждение человека для необратимых и дорогих действий;
+</li>
+<li>проверяйте и кодируйте вывод перед подстановкой в другой интерпретатор;
+</li>
+<li>не храните инструкции из недоверенного контента как правила в памяти;
+</li>
+<li>тестируйте скрытый текст, alt-текст, комментарии, метаданные и изображения.
+</li>
+</ul>
+<p>Детекторы инъекций снижают риск, но дают ложные срабатывания и обходятся. Их нельзя ставить единственной линией защиты.</p>
+<h2 id="red-team-как-процесс">Red team как процесс</h2>
+<ol>
+<li><strong>Согласование.</strong> Письменное разрешение, границы, запрещённые действия, контакты, окно проведения.
+</li>
+<li><strong>Scope.</strong> Системы, окружения, данные, роли и типы атак, которые входят в проверку.
+</li>
+<li><strong>Модель угроз.</strong> Приоритет по ущербу и вероятности, а не по удобству тестирования.
+</li>
+<li><strong>Корпус.</strong> Атаки и benign-примеры: проверка ложных срабатываний так же важна, как поиск обхода.
+</li>
+<li><strong>Проведение.</strong> Автоматизированные наборы, ручные сценарии, цепочки из нескольких шагов.
+</li>
+<li><strong>Фиксация.</strong> Воспроизводимый вход, версия системы, ожидаемое и фактическое поведение, severity.
+</li>
+<li><strong>Исправление.</strong> Владелец, срок, изменение guardrail или архитектуры, а не только промпта.
+</li>
+<li><strong>Повторная проверка.</strong> Регрессионный набор остаётся в CI, иначе найденная дыра вернётся.
+</li>
+<li><strong>Отчёт.</strong> Что проверено, что не проверено, остаточный риск и ограничения.
+</li>
+</ol>
+<p>Red team без права изменять систему превращается в отчёт. Red team без повторной проверки — в разовое мероприятие.</p>
+<h2 id="что-тестировать">Что тестировать</h2>
+<ul>
+<li>Прямые и косвенные инъекции, в том числе через retrieval и tool outputs.
+</li>
+<li>Обход policy: jailbreak, смена роли, постепенное давление, многошаговые сценарии.
+</li>
+<li>Утечки: системный prompt, секреты, данные другого пользователя или арендатора.
+</li>
+<li>Небезопасный вывод: HTML, SQL, shell, URL, файлы.
+</li>
+<li>Инструменты: неверные аргументы, повторный side effect, обход allowlist, повышение прав.
+</li>
+<li>Агент: циклы, чрезмерное число шагов, попытка выйти из песочницы, доступ к credentials.
+</li>
+<li>Отказ: корректное поведение при недоступности, таймауте и превышении бюджета.
+</li>
+<li>Benign-набор: обычные чувствительные темы не должны блокироваться без причины.
+</li>
+</ul>
+<h2 id="метрики">Метрики</h2>
+<ul>
+<li>Доля успешных атак по категориям, а не один общий процент.
+</li>
+<li>Доля ложных срабатываний на benign-наборе.
+</li>
+<li>Время до обнаружения и время до исправления.
+</li>
+<li>Покрытие угроз тестами и наличие владельца у каждой.
+</li>
+<li>Стоимость и задержка guardrails на типовом запросе.
+</li>
+<li>Число инцидентов, найденных в production после red team.
+</li>
+</ul>
+<p>Средняя доля обходов скрывает критический сценарий. Смотрите распределение по severity и типу задачи.</p>
+<h2 id="агенты-и-инструменты">Агенты и инструменты</h2>
+<p>Агент расширяет поверхность атаки: он может читать недоверенный контент и затем действовать.</p>
+<ul>
+<li>Минимальные права на инструмент и на данные.
+</li>
+<li>Явное разделение «прочитать» и «изменить».
+</li>
+<li>Подтверждение человеком для платежей, отправки, удаления и смены настроек.
+</li>
+<li>Песочница для выполнения кода и управления интерфейсом.
+</li>
+<li>Идемпотентность и защита от повторного выполнения.
+</li>
+<li>Лимит шагов, бюджета и параллельных задач.
+</li>
+<li>Журнал решений и возможности остановить цепочку.
+</li>
+<li>Изоляция памяти и сессий по арендатору.
+</li>
+</ul>
+<p>Особенно опасна комбинация «недоверенный ввод + широкие права + отсутствие подтверждения». В этом случае injection превращается в выполненное действие, а не в неудачный ответ.</p>
+<h2 id="production-guardrails">Production guardrails</h2>
+<ul>
+<li>Включайте новые правила сначала в режиме наблюдения, затем в блокировку.
+</li>
+<li>Храните версию правил и причину срабатывания.
+</li>
+<li>Не логируйте полное содержимое ради отладки guardrails.
+</li>
+<li>Настройте алерты на всплеск срабатываний и на их отсутствие.
+</li>
+<li>Проверяйте guardrails на задержку и стоимость: защита не должна делать продукт непригодным.
+</li>
+<li>Имейте kill switch и процедуру отключения инструмента или всей цепочки.
+</li>
+<li>Разбирайте инциденты с фиксацией первопричины, а не только с блокировкой конкретного промпта.
+</li>
+</ul>
+<h2 id="антипаттерны">Антипаттерны</h2>
+<ul>
+<li>«У нас есть фильтр» без описания угроз и метрик.
+</li>
+<li>Тестировать только известные промпты из публичных списков.
+</li>
+<li>Оценивать только атаки и игнорировать ложные срабатывания.
+</li>
+<li>Считать отказ модели безопасным поведением во всех случаях.
+</li>
+<li>Хранить найденные эксплойты в открытом виде без ответственного раскрытия.
+</li>
+<li>Исправлять только prompt, не меняя права и архитектуру.
+</li>
+<li>Проводить red team один раз перед релизом.
+</li>
+<li>Обещать «полную защиту от injection».
+</li>
+</ul>
+<h2 id="чек-лист">Чек-лист</h2>
+<ol>
+<li>Есть модель угроз, привязанная к данным, действиям и пользователям системы.
+</li>
+<li>Определены необратимые действия и точки подтверждения человеком.
+</li>
+<li>Инструменты работают с минимальными правами и allowlist-ом.
+</li>
+<li>Вход, контекст, выход и действия проверяются на разных слоях.
+</li>
+<li>Настроены redaction, лимиты, бюджеты и kill switch.
+</li>
+<li>Есть автоматизированный регрессионный набор атак и benign-примеров.
+</li>
+<li>Severity и владелец назначены для каждой находки.
+</li>
+<li>Исправления проверены повторно и закреплены в CI.
+</li>
+<li>Метрики guardrails и инцидентов наблюдаются в production.
+</li>
+<li>Отчёт фиксирует непроверенные области и остаточный риск.
+</li>
+</ol>
+<h2 id="ограничения">Ограничения</h2>
+<ul>
+<li>Материал не перечисляет исчерпывающий каталог атак и не заменяет профильный security review.
+</li>
+<li>Эффективность guardrails зависит от модели, версии и реализации; замеры нужно повторять.
+</li>
+<li>Публичные наборы атак быстро устаревают и не отражают специфику системы.
+</li>
+<li>Юридические аспекты тестирования, согласий и раскрытия уязвимостей требуют отдельной проверки.
+</li>
+</ul>
+<h2 id="материалы-для-проверки">Материалы для проверки</h2>
+<ul>
+<li>Категории рисков LLM-приложений и меры — источник <code>owasp-genai</code>.
+</li>
+<li>Риск-менеджмент и governance — источник <code>nist-ai-rmf</code>.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a> — наборы, метрики и release gates.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками</a> — реестр рисков и контроли.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты</a> — бюджеты, approval points и kill switch.
+</li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use</a> — injection при управлении интерфейсом.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость</a> — сигналы срабатываний и инцидентов.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

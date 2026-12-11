@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import TypeGuard
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_DIR = ROOT / "docs" / "sdlc" / "templates"

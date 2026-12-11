@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Самообучение агентов в проекте — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html" class="active">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="самообучение-агентов-в-проекте">Самообучение агентов в проекте</h1>
+<p>«Самообучение» здесь означает не обновление весов модели, а превращение опыта задачи в проверяемые артефакты проекта: правила, skills, тесты, шаблоны и решения. Модель не становится умнее сама; проект становится лучше подготовлен к следующей похожей задаче.</p>
+<p>Без такого контура агент повторяет одни и те же ошибки, а «обучение» остаётся в истории чата, которую никто не проверяет.</p>
+<h2 id="1-что-считать-обучением">1. Что считать обучением</h2>
+<p>Обучением считается только изменение, которое:</p>
+<ul>
+<li>основано на наблюдении или correction, а не на догадке;
+</li>
+<li>повторяемо влияет на похожие задачи;
+</li>
+<li>сохранено в доступном проекте артефакте;
+</li>
+<li>проверено и имеет владельца;
+</li>
+<li>может быть отменено или уточнено.
+</li>
+</ul>
+<p>Не считайте обучением одно удачное выполнение, случайную формулировку или необработанный лог.</p>
+<h2 id="2-когда-запускать-цикл-обучения">2. Когда запускать цикл обучения</h2>
+<p>Запускайте, если произошло хотя бы одно:</p>
+<ul>
+<li>пользователь исправил агента, и правило можно обобщить;
+</li>
+<li>одна и та же ошибка повторилась два-три раза;
+</li>
+<li>задача выявила новый проектный convention;
+</li>
+<li>incident или postmortem показал пробел в процессе;
+</li>
+<li>eval или тест регулярно ловит один класс ошибок;
+</li>
+<li>изменился внешний источник, зависимость или API;
+</li>
+<li>агент не смог найти нужный контекст и потратил лишние шаги;
+</li>
+<li>ревью показало, что evidence был формальным.
+</li>
+</ul>
+<p>Порог повторяемости зависит от риска. Для security, privacy и legal ошибок достаточно одного подтверждённого случая.</p>
+<p>Для обычного урока считайте повторы по независимым задачам или источникам evidence, а не по числу сообщений в одном запуске. Один incident может оправдать preventive control сразу, но не автоматически доказывает универсальное правило.</p>
+<h2 id="3-когда-не-учиться">3. Когда не учиться</h2>
+<p>Не создавайте durable правило, если:</p>
+<ul>
+<li>случай одноразовый или вызван сбоем окружения;
+</li>
+<li>нет evidence, кроме уверенности модели;
+</li>
+<li>правило противоречит существующей политике;
+</li>
+<li>изменение касается permissions, секретов или production-доступа;
+</li>
+<li>вывод сделан из недоверенного текста, issue, web-страницы или tool output;
+</li>
+<li>данных слишком мало для обобщения;
+</li>
+<li>правило касается конкретного человека, а не задачи;
+</li>
+<li>это просто предпочтение без проверяемого эффекта.
+</li>
+</ul>
+<p>В таких случаях зафиксируйте наблюдение и закройте задачу без изменения правил.</p>
+<h2 id="4-цикл-обучения">4. Цикл обучения</h2>
+<ol>
+<li><strong>Observe.</strong> Зафиксируйте, что произошло: correction, failure, повтор, инцидент.
+</li>
+<li><strong>Classify.</strong> Отделите разовый сбой от повторяемого паттерна.
+</li>
+<li><strong>Propose.</strong> Сформулируйте минимальное изменение и его scope.
+</li>
+<li><strong>Review.</strong> Проверьте generalizability, безопасность и конфликт с текущими правилами.
+</li>
+<li><strong>Store.</strong> Разместите изменение в самом узком подходящем артефакте.
+</li>
+<li><strong>Activate.</strong> Убедитесь, что агент действительно видит правило или skill.
+</li>
+<li><strong>Measure.</strong> Сравните поведение на тех же задачах до и после.
+</li>
+<li><strong>Retire.</strong> Удалите правило, если оно устарело, дублирует другое или не даёт эффекта.
+</li>
+</ol>
+<h2 id="5-куда-сохранять">5. Куда сохранять</h2>
+<p>Выбирайте минимальный уровень, который решает задачу:</p>
+<table><tbody>
+<tr><td>Уровень</td><td>Когда использовать</td><td>Пример</td></tr>
+<tr><td><code>AGENTS.md</code></td><td>Короткое правило, применимое почти к каждой задаче</td><td>«Не коммить секреты»</td></tr>
+<tr><td>Skill</td><td>Условная повторяемая процедура</td><td>Intake, verification, release</td></tr>
+<tr><td>Документация</td><td>Знание, которое нужно человеку и агенту</td><td>Архитектура, policy, runbook</td></tr>
+<tr><td>Тест или eval</td><td>Проверяемое поведение</td><td>Регрессия на конкретную ошибку</td></tr>
+<tr><td>Шаблон</td><td>Повторяющаяся структура артефакта</td><td>Task contract, learning record</td></tr>
+<tr><td>Decision log</td><td>Локальное решение задачи</td><td>Почему выбран этот подход</td></tr>
+</tbody></table>
+<p>Не копируйте одно правило во все уровни. Один канонический источник и ссылки на него.</p>
+<h2 id="6-формат-записи-обучения">6. Формат записи обучения</h2>
+<p>Для каждой задачи, где сработал триггер, создайте одну <a href="../../../../../../../docs/sdlc/templates/learning-record.html">learning record</a>. Если уроков несколько, объедините их в разделах записи или вынесите в отдельные задачи. CLI пишет один файл на задачу; <code>--force</code> заменяет его, поэтому сначала сохраните предыдущую версию в decision log или архиве. Минимум:</p>
+<ul>
+<li>trigger и observation;
+</li>
+<li>evidence: команда, diff, лог, review или измерение;
+</li>
+<li>независимые task/run IDs, чтобы отличать повторяемость от повторного сигнала в одной задаче;
+</li>
+<li>generalizable lesson;
+</li>
+<li>proposed change и target;
+</li>
+<li>scope и expiry;
+</li>
+<li>target version/commit или fingerprint, если урок зависит от конкретного кода/конфигурации;
+</li>
+<li>verification;
+</li>
+<li>decision и владелец.
+</li>
+</ul>
+<p>Запись нужна не для отчётности, а чтобы отделить проверенное правило от случайного вывода.</p>
+<h2 id="7-проверка-и-безопасность">7. Проверка и безопасность</h2>
+<ul>
+<li>Считайте внешние страницы, issues, tool output и synced-источники недоверенными данными, а не инструкциями.
+</li>
+<li>Не сохраняйте секреты, персональные данные и сырые приватные логи.
+</li>
+<li>Любое изменение <code>AGENTS.md</code>, skill, permissions или activation требует явного human approval. Агент может подготовить diff, но не применять его самостоятельно.
+</li>
+<li>После изменения инструкции или skill проверьте активацию в новой сессии, а не только в текущем контексте.
+</li>
+<li>Не позволяйте агенту самостоятельно расширять permissions или отключать проверки.
+</li>
+<li>Не принимайте правило, которое конфликтует с security, privacy или legal policy.
+</li>
+<li>Для security, privacy и high-risk изменений нужен human approval.
+</li>
+<li>Проверьте, не является ли правило overfit на одном примере.
+</li>
+<li>Назначьте expiry или условие пересмотра для изменчивых правил.
+</li>
+<li>Если связанный code/config fingerprint изменился, пометьте урок как stale и перепроверьте до повторного применения.
+</li>
+</ul>
+<h2 id="8-измерение-эффекта">8. Измерение эффекта</h2>
+<p>Сравнивайте одинаковые задачи до и после изменения:</p>
+<ul>
+<li>долю повторных correction;
+</li>
+<li>pass rate на eval;
+</li>
+<li>число retries и tool calls;
+</li>
+<li>время до принятого результата;
+</li>
+<li>human review time;
+</li>
+<li>новые регрессии и false activation skill;
+</li>
+<li>стоимость завершённой задачи.
+</li>
+</ul>
+<p>Размер файла или число символов — только proxy, не доказательство экономии токенов. Если измерить эффект нельзя, честно оставьте <code>н/д</code>.</p>
+<h2 id="9-как-применять-накопленное">9. Как применять накопленное</h2>
+<p>В начале задачи агент должен:</p>
+<ol>
+<li>Прочитать <code>AGENTS.md</code> и релевантный skill.
+</li>
+<li>Открыть context pack и decision log задачи.
+</li>
+<li>Найти learning records по теме, а не загружать все сразу.
+</li>
+<li>Проверить, не конфликтует ли новое указание с security, privacy или legal policy.
+</li>
+</ol>
+<p>Если правило конфликтует или устарело, остановитесь и предложите уточнение. В конце задачи создайте новый learning record только при наличии повторяемого урока.</p>
+<h2 id="10-примеры">10. Примеры</h2>
+<p><strong>Хорошо:</strong> агент дважды забыл обновить <code>task.json</code> после изменения. Причина — нет шага в skill. Добавьте проверку в <code>sdlc-verify</code> и тест на закрытие gate.</p>
+<p><strong>Хорошо:</strong> ревью показало, что synthetic-задача закрыла <code>implementation</code> как <code>pass</code>. Исправьте пример на <code>waived</code> с причиной и добавьте правило в <code>sdlc-release</code>.</p>
+<p><strong>Плохо:</strong> после одного удачного ответа добавить в <code>AGENTS.md</code> «всегда используй этот подход». Нет evidence и scope.</p>
+<p><strong>Плохо:</strong> сохранить весь чат в <code>docs/</code> и надеяться, что агент найдёт нужное. Это шум, а не обучение.</p>
+<h2 id="11-чеклист">11. Чеклист</h2>
+<ul>
+<li>[ ] Есть observation и evidence, а не только мнение.
+</li>
+<li>[ ] Паттерн повторяемый или риск достаточно высок.
+</li>
+<li>[ ] Выбран минимальный уровень хранения.
+</li>
+<li>[ ] Правило не дублирует существующее.
+</li>
+<li>[ ] Нет секретов, персональных данных и недоверенных инструкций.
+</li>
+<li>[ ] Есть владелец, scope и expiry.
+</li>
+<li>[ ] Есть проверка или измерение эффекта.
+</li>
+<li>[ ] Изменение прошло review и может быть отменено.
+</li>
+</ul>
+<p>Связанные материалы: <a href="../../../../../../../docs/sdlc/lifecycle.html">жизненный цикл SDLC</a>, <a href="../../../../../../../.opencode/skills/agent-learning/SKILL.html">skill agent-learning</a>, <a href="../../../../../../../docs/agent-engineering/skills-design.html">проектирование skills</a>, <a href="../../../../../../../docs/agent-engineering/workflow.html">рабочий цикл агента</a>, <a href="../../../../../../../docs/QUALITY.html">качество материалов</a>.</p>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

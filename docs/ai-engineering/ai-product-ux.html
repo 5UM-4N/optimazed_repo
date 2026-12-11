@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI product UX — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html" class="active">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="ai-product-ux">AI product UX</h1>
+<p><strong>Срез:</strong> 11.12.2026. Материал описывает принципы проектирования взаимодействия; формулировки guidelines и примеры паттернов сверяйте в первоисточнике <code>microsoft-hax</code>.</p>
+<p>AI product UX — это не оформление ответа модели, а способ сделать поведение системы понятным и управляемым. Пользователь должен понимать, что система умеет, где она ошибается, как исправить результат и что произойдёт дальше. Ошибка UX здесь равна ошибке продукта: неверная уверенность, скрытое действие или отсутствие отмены превращают техническую неточность в ущерб.</p>
+<h2 id="доверие-должно-быть-калиброванным">Доверие должно быть калиброванным</h2>
+<p>Доверие калибровано, когда совпадает с реальной надёжностью:</p>
+<ul>
+<li>система не выглядит увереннее, чем есть;
+</li>
+<li>пользователь видит границы применимости;
+</li>
+<li>ошибка обнаруживается до необратимого действия;
+</li>
+<li>успех не создаёт ложного ожидания для сложных случаев.
+</li>
+</ul>
+<p>Чрезмерное доверие опаснее явного отказа: пользователь перестаёт проверять. Недостаточное доверие убивает продукт, даже если модель работает хорошо. Задача UX — дать честные сигналы, а не максимизировать ощущение интеллекта.</p>
+<h2 id="раскрытие-возможностей">Раскрытие возможностей</h2>
+<ul>
+<li>Что система делает и для кого.
+</li>
+<li>На каких данных училась и какие данные использует сейчас, если это важно.
+</li>
+<li>Какие ограничения существенны для задачи.
+</li>
+<li>Где заканчивается автоматизация и начинается человек.
+</li>
+<li>Сколько времени и какие действия потребуются.
+</li>
+<li>Что происходит с введёнными данными.
+</li>
+</ul>
+<p>Раскрытие должно быть в момент решения, а не только в документации. Пользователь не обязан читать политику, чтобы понять, можно ли доверять ответу о лекарстве или платеже.</p>
+<h2 id="уверенность-и-неопределённость">Уверенность и неопределённость</h2>
+<ul>
+<li>Не показывайте ложную точность: «97,3%» без калибровки вводит в заблуждение.
+</li>
+<li>Отделяйте факт, вывод и предположение.
+</li>
+<li>Показывайте источник или основание, когда это возможно.
+</li>
+<li>Для неизвестного используйте явное «недостаточно данных».
+</li>
+<li>Не превращайте вероятность в рекомендацию без порога и объяснения.
+</li>
+<li>Учитывайте, что пользователи по-разному читают проценты и формулировки.
+</li>
+</ul>
+<p>Уверенный тон модели не является сигналом качества. UX должен опираться на измеренную надёжность, а не на стиль ответа.</p>
+<h2 id="контроль-и-исправление">Контроль и исправление</h2>
+<ul>
+<li><strong>Вызов.</strong> Пользователь понимает, когда запускается AI и сколько это стоит по времени.
+</li>
+<li><strong>Отмена.</strong> Долгую операцию можно остановить.
+</li>
+<li><strong>Исправление.</strong> Результат можно поправить без повторного ввода всего.
+</li>
+<li><strong>Отмена действия.</strong> Необратимое действие требует подтверждения и, где возможно, отката.
+</li>
+<li><strong>Гранулярность.</strong> Пользователь может принять часть результата и отклонить остальное.
+</li>
+<li><strong>Глобальные настройки.</strong> Автоматизацию, память и передачу данных можно выключить.
+</li>
+</ul>
+<p>Чем выше автономность, тем важнее пауза перед действием и понятное объяснение последствий.</p>
+<h2 id="обратная-связь">Обратная связь</h2>
+<ul>
+<li>Собирайте сигнал в контексте задачи, а не только общую оценку.
+</li>
+<li>Различайте «неверно», «неполно», «не по задаче» и «небезопасно».
+</li>
+<li>Не заставляйте пользователя писать длинный отзыв ради исправления.
+</li>
+<li>Показывайте, что произошло с обратной связью.
+</li>
+<li>Не используйте отзывы как метки без проверки и согласия.
+</li>
+<li>Учитывайте, что недовольные пользователи пишут чаще довольных.
+</li>
+</ul>
+<h2 id="состояния-и-отказы">Состояния и отказы</h2>
+<p>Продумайте заранее:</p>
+<ul>
+<li>пустой результат и отсутствие совпадений;
+</li>
+<li>частичный ответ и обрыв стрима;
+</li>
+<li>таймаут и повтор;
+</li>
+<li>отказ модели и отказ политики;
+</li>
+<li>недоступность инструмента или источника;
+</li>
+<li>превышение лимита или бюджета;
+</li>
+<li>переход на другую модель или ручной режим.
+</li>
+</ul>
+<p>Молчаливый fallback на другой провайдер с иными условиями обработки данных недопустим. Пользователь должен знать, что изменилось, или получить безопасный отказ.</p>
+<h2 id="задержка-и-прогресс">Задержка и прогресс</h2>
+<ul>
+<li>Показывайте, что система работает, а не только спиннер.
+</li>
+<li>Для длинных задач давайте этапы и промежуточный результат.
+</li>
+<li>Не начинайте стриминг, если ответ нельзя отменить.
+</li>
+<li>Объясняйте, почему операция долгая, если это влияет на решение.
+</li>
+<li>Не скрывайте повторные попытки и их причину.
+</li>
+<li>Для пакетных операций показывайте прогресс и возможность остановки.
+</li>
+</ul>
+<p>Ожидание без обратной связи воспринимается как зависание. Ложный прогресс хуже честного ожидания.</p>
+<h2 id="человеческий-контроль">Человеческий контроль</h2>
+<p>Для действий с последствиями:</p>
+<ul>
+<li>покажите, что именно будет сделано, до выполнения;
+</li>
+<li>дайте diff или предпросмотр;
+</li>
+<li>запросите подтверждение на необратимые шаги;
+</li>
+<li>объясните, кто несёт ответственность;
+</li>
+<li>предусмотрите эскалацию к человеку;
+</li>
+<li>не прячьте управление в глубине настроек.
+</li>
+</ul>
+<p>Подтверждение должно быть осмысленным: «Вы уверены?» без описания последствий не помогает.</p>
+<h2 id="доступность-и-язык">Доступность и язык</h2>
+<ul>
+<li>Не полагайтесь только на цвет и иконку.
+</li>
+<li>Обеспечьте работу с клавиатурой и экранным диктором.
+</li>
+<li>Избегайте жаргона и ложной персонализации.
+</li>
+<li>Учитывайте разные языки и культурные нормы.
+</li>
+<li>Давайте альтернативу текстовому вводу, если задача этого требует.
+</li>
+<li>Проверяйте, что отказ и ошибка понятны без технического контекста.
+</li>
+</ul>
+<h2 id="метрики-ux">Метрики UX</h2>
+<ul>
+<li>Доля задач, завершённых без вмешательства человека.
+</li>
+<li>Доля исправлений и повторных попыток.
+</li>
+<li>Время до обнаружения и исправления ошибки.
+</li>
+<li>Частота отмены и отказа от результата.
+</li>
+<li>Доля обращений в поддержку и жалоб на поведение.
+</li>
+<li>Калибровка доверия: совпадает ли оценка пользователя с фактической надёжностью.
+</li>
+<li>Доступность ключевых сценариев для разных групп.
+</li>
+</ul>
+<p>Высокая вовлечённость не равна пользе. Если пользователь вынужден перепроверять каждый ответ, продукт не решает задачу.</p>
+<h2 id="антипаттерны">Антипаттерны</h2>
+<ul>
+<li>Антропоморфизм, скрывающий ограничения.
+</li>
+<li>Уверенный ответ без источника и возможности проверить.
+</li>
+<li>Скрытая автоматизация и действия без подтверждения.
+</li>
+<li>Тёмные паттерны: сложно отключить, легко согласиться.
+</li>
+<li>Бесконечный стриминг без отмены.
+</li>
+<li>Одна кнопка «нравится» вместо понятной обратной связи.
+</li>
+<li>Молчаливая смена модели или политики данных.
+</li>
+<li>Требование оценить ответ до того, как его можно проверить.
+</li>
+</ul>
+<h2 id="чек-лист">Чек-лист</h2>
+<ol>
+<li>Пользователь понимает возможности и ограничения до начала работы.
+</li>
+<li>Неопределённость показана честно и без ложной точности.
+</li>
+<li>Есть отмена, исправление и, где возможно, откат.
+</li>
+<li>Необратимые действия требуют понятного подтверждения.
+</li>
+<li>Состояния ошибки, пустоты и таймаута спроектированы.
+</li>
+<li>Fallback явный и не меняет условия обработки данных молча.
+</li>
+<li>Обратная связь гранулярная и связана с исправлением.
+</li>
+<li>Интерфейс доступен с клавиатуры и экранного диктора.
+</li>
+<li>Метрики UX включают исправления и восстановление, а не только успех.
+</li>
+<li>Поведение и ограничения пересматриваются после инцидентов.
+</li>
+</ol>
+<h2 id="ограничения">Ограничения</h2>
+<ul>
+<li>Материал не заменяет usability-тестирование с реальными пользователями.
+</li>
+<li>Культурные и юридические нормы различаются; глобальные guidelines требуют адаптации.
+</li>
+<li>Влияние конкретных паттернов на доверие зависит от домена и аудитории.
+</li>
+<li>Нет собственных измерений калибровки доверия и UX-метрик продукта.
+</li>
+</ul>
+<h2 id="материалы-для-проверки">Материалы для проверки</h2>
+<ul>
+<li>Guidelines for human-AI interaction и паттерны проектирования — источник <code>microsoft-hax</code>.
+</li>
+<li>Риск-менеджмент и человеческий надзор — источник <code>nist-ai-rmf</code>.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight</a> — уровни автономии, review UX и automation bias.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка задачи и выбор модели</a> — ценность, baseline и цена ошибки.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a> — защита от нежелательного поведения.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость</a> — метрики качества и инцидентов.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

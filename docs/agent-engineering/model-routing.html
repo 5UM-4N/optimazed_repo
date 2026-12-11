@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маршрутизация моделей и бюджет токенов — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html" class="active">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="маршрутизация-моделей-и-бюджет-токенов">Маршрутизация моделей и бюджет токенов</h1>
+<p>Практическое руководство для coding-агентов: как разделять модели по фазам задачи и не платить за лишний контекст. Это не обзор тарифов и не рейтинг моделей; конкретные цены, лимиты и названия проверяйте у провайдера. Общие принципы стоимости задачи собраны в <a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">агентах и стоимости</a>, работа с контекстом в OpenCode — в <a href="../../../../../../../docs/opencode/token-optimization-plan.html">оптимизации токенов</a>.</p>
+<h2 id="1-что-оптимизировать-в-первую-очередь">1. Что оптимизировать в первую очередь</h2>
+<p>В агентской задаче обычно доминирует не генерация ответа, а повторно отправляемый input: системные правила, схемы инструментов, история, содержимое файлов и вывод команд. Поэтому дешёвая модель сама по себе редко даёт экономию: если она чаще ошибается, повторные попытки съедают выигрыш.</p>
+<p>Порядок рычагов:</p>
+<ol>
+<li>Не отправлять лишнее повторно: стабильный префикс, provider cache, компакция истории.
+</li>
+<li>Сокращать вывод инструментов: точный поиск, чтение диапазонов, diff вместо целых файлов, лимиты на логи.
+</li>
+<li>Изолировать контекст: субагенты и фазы с короткими handoff-сводками.
+</li>
+<li>Заменять модельный вызов детерминированной проверкой: тесты, линтер, форматтер, поиск, AST.
+</li>
+<li>Ограничивать output и reasoning effort для механических операций.
+</li>
+<li>И только затем менять модель или провайдера.
+</li>
+</ol>
+<p>Сначала измерьте, какая часть расхода доминирует. Если это вывод тестов и повторные чтения файлов, смена модели почти не поможет.</p>
+<h2 id="2-маршрутизация-по-фазам-а-не-по-сообщениям">2. Маршрутизация по фазам, а не по сообщениям</h2>
+<p>Модель выбирается на границе фазы. Переключение внутри одной фазы ломает provider cache и добавляет накладные расходы, поэтому «умный» выбор на каждом сообщении часто дороже фиксированной модели.</p>
+<table><tbody>
+<tr><td>Фаза</td><td>Класс модели</td><td>Effort</td><td>Что передавать</td><td>Бюджет и остановка</td></tr>
+<tr><td>Планирование</td><td>сильная reasoning-модель</td><td>high</td><td>карта репозитория, задача, 3–5 ключевых файлов</td><td>ограниченный output; остановка после плана и критериев</td></tr>
+<tr><td>Разведка</td><td>дешёвая/быстрая или детерминированный поиск</td><td>off</td><td>запрос и короткие сниппеты</td><td>не читать файлы целиком без необходимости</td></tr>
+<tr><td>Правки</td><td>средняя модель</td><td>low/off</td><td>целевой файл, diff, релевантные тесты</td><td>лимит шагов; эскалация при конфликте требований</td></tr>
+<tr><td>Test-fix</td><td>дешёвая модель</td><td>off</td><td>падающий тест, ошибка, diff</td><td>максимум несколько итераций, затем эскалация</td></tr>
+<tr><td>Review</td><td>сильная модель</td><td>medium</td><td>только diff и критерии приёмки</td><td>не передавать весь репозиторий</td></tr>
+<tr><td>Сжатие и суммаризация</td><td>маленькая или локальная модель</td><td>off</td><td>только tool output</td><td>сохранять ссылку на оригинал</td></tr>
+</tbody></table>
+<p>Правила:</p>
+<ul>
+<li>Сильная модель — для планирования, неоднозначности и review. Ошибка там дороже сэкономленных токенов.
+</li>
+<li>Дешёвая модель — исполнитель в узкой фазе, а не архитектор.
+</li>
+<li>Review не должен выполняться той же слабой моделью, которая писала код, если требуется независимая проверка.
+</li>
+<li>Если harness не поддерживает фазы явно, используйте отдельных субагентов с разными моделями и короткими отчётами.
+</li>
+<li>Явный hint от клиента (<code>plan</code>, <code>edit</code>, <code>review</code>) надёжнее скрытой эвристики.
+</li>
+</ul>
+<h2 id="3-как-выбирать-модель-и-провайдера">3. Как выбирать модель и провайдера</h2>
+<ul>
+<li>Сравнивайте не цену за токен, а стоимость принятой задачи: input, output, кэш, повторы, tool calls и human fixes.
+</li>
+<li>Дешёвый провайдер с маленьким контекстом и без кэша может увеличить полный расход: обрезка контекста ведёт к повторным чтениям и ошибкам.
+</li>
+<li>Для основного цикла важнее большое контекстное окно, предсказуемый tool use и кэш; для ограниченных подзадач — цена и скорость.
+</li>
+<li>Не смешивайте провайдеров внутри одной фазы без причины: разные форматы, кэш и поведение инструментов усложняют сравнение.
+</li>
+<li>Fallback должен сохранять фазу и, по возможности, модель; переход на другой провайдер может сбросить кэш и изменить качество.
+</li>
+</ul>
+<h3 id="эскалация">Эскалация</h3>
+<p>Эскалируйте модель только по наблюдаемому сигналу:</p>
+<ul>
+<li>несколько неудачных test-fix итераций;
+</li>
+<li>diff или число файлов превышает порог;
+</li>
+<li>агент повторяет один и тот же шаг;
+</li>
+<li>тест падает по причине, которую дешёвая модель не объясняет;
+</li>
+<li>задача затрагивает безопасность, миграции данных или необратимые операции.
+</li>
+</ul>
+<p>Эскалация «на всякий случай» превращает экономию в постоянный расход на старшую модель.</p>
+<h2 id="4-бюджет-и-остановка">4. Бюджет и остановка</h2>
+<p>Задайте бюджет на задачу, а не только на отдельный запрос:</p>
+<ul>
+<li>максимум input и output токенов;
+</li>
+<li>максимум tool calls и повторных чтений одного файла;
+</li>
+<li>максимум retries и итераций test-fix;
+</li>
+<li>максимум времени и параллельных субагентов;
+</li>
+<li>hard stop при отсутствии прогресса или повторяющемся действии.
+</li>
+</ul>
+<p>Бюджет учитывается по фазам. Если фаза исчерпала лимит, агент должен вернуть объяснимый отказ или запросить решение человека, а не молча продолжать с обрезанным контекстом.</p>
+<h2 id="5-кэш-и-стабильный-префикс">5. Кэш и стабильный префикс</h2>
+<ul>
+<li>Держите неизменный порядок: системные правила, инструменты, проектные ограничения, затем задача и динамика.
+</li>
+<li>Не вставляйте в кэшируемый префикс время, случайные ID, результаты поиска и другие меняющиеся данные.
+</li>
+<li>Меняйте только хвост контекста, если задача это позволяет.
+</li>
+<li>Проверяйте, что прокси или harness не переупорядочивает сообщения и не теряет cache-разметку при конвертации между API.
+</li>
+<li>Не переключайте модель внутри фазы: кэш обычно привязан к модели и провайдеру.
+</li>
+<li>Считайте cache read/write отдельно от обычного input; провайдеры показывают их по-разному.
+</li>
+</ul>
+<h2 id="6-что-реализуется-в-harness-а-что-в-прокси">6. Что реализуется в harness, а что в прокси</h2>
+<table><tbody>
+<tr><td>Слой</td><td>Что делать</td><td>Чего не ждать</td></tr>
+<tr><td>Harness</td><td>фазы, субагенты, выбор модели на агента, короткие handoff-сводки, stop conditions</td><td>прокси не исправит шумный цикл и лишние чтения файлов</td></tr>
+<tr><td>Прокси/роутер</td><td>сопоставление тиров, hint фазы, бюджеты, нормализация usage и cache</td><td>прокси не заменяет планирование и проверку качества</td></tr>
+<tr><td>Локальные инструменты</td><td>grep, тесты, линтеры, AST/граф, diff</td><td>не отправлять в модель то, что можно проверить детерминированно</td></tr>
+</tbody></table>
+<p>Прокси полезен как транспорт и учёт, но основная экономия находится в harness и дисциплине контекста.</p>
+<h2 id="7-метрики-и-проверка-эффекта">7. Метрики и проверка эффекта</h2>
+<p>Минимальный набор:</p>
+<ul>
+<li>стоимость и токены на принятую задачу, а не на вызов;
+</li>
+<li>input, output, cache read/write и reasoning, если доступны;
+</li>
+<li>число retries, tool calls и повторных чтений;
+</li>
+<li>доля эскалаций и причины;
+</li>
+<li>время до принятого результата и число human fixes.
+</li>
+</ul>
+<p>Порядок эксперимента:</p>
+<ol>
+<li>Зафиксируйте baseline на 15–20 типовых задачах с проверяемым результатом.
+</li>
+<li>Меняйте один фактор за раз: кэш, лимиты вывода, затем routing.
+</li>
+<li>Повторите те же задачи в сопоставимых условиях.
+</li>
+<li>Сравните стоимость принятой задачи и качество; недоступные метрики отмечайте как <code>н/д</code>.
+</li>
+<li>Откатите изменение, если оно повышает retries или переносит расход в дополнительные шаги.
+</li>
+</ol>
+<p>Не задавайте целевой процент экономии без замера: результат зависит от проекта, harness, контекста и тарификации. Методика оценки описана в <a href="../../../../../../../docs/agent-engineering/evaluation.html">оценке агентов</a>.</p>
+<h2 id="8-анти-паттерны">8. Анти-паттерны</h2>
+<ul>
+<li>LLM-классификатор на каждый запрос: сам тратит токены и добавляет задержку; используйте явный hint или дешёвую эвристику.
+</li>
+<li>Смена модели на каждом сообщении: ломает кэш и усложняет сравнение.
+</li>
+<li>Сжатие кода, который будет редактироваться: экономит input, но повышает риск ошибки и повторной работы.
+</li>
+<li>Перевод основного цикла на бесплатного провайдера с малым контекстом: обрезка и retries могут стоить дороже.
+</li>
+<li>Сильная модель для механических правок без измеренной необходимости.
+</li>
+<li>Оценка «токенов на запрос» вместо стоимости принятой задачи.
+</li>
+<li>Считать сокращение кода автоматической экономией: правило, внедряемое каждый ход, добавляет input, а на больших задачах может увеличить число tool calls; проверяйте полный расход сессии.
+</li>
+<li>Перенос процентов экономии из README стороннего проекта на свой workload.
+</li>
+<li>Отключение тестов или review ради экономии: цена ошибки выше счёта за токены.
+</li>
+</ul>
+<h2 id="9-вывод">9. Вывод</h2>
+<p>Максимальная экономия достигается не «моделью на каждое действие», а одной сильной моделью для планирования и review, дешёвым исполнителем для ограниченных фаз и жёсткой дисциплиной контекста. Разделение моделей эффективно только на границах фаз, где оно не разрушает кэш и не увеличивает число повторных попыток.</p>
+<h2 id="дальше">Дальше</h2>
+<ul>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Агенты и стоимость</a> — цена завершённой задачи и выбор связки.
+</li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов в OpenCode</a> — baseline, сжатие и настройки контекста.
+</li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow</a> — изоляция контекста и отчёты.
+</li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка агентов</a> — метрики, повторы и критерии приёмки.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

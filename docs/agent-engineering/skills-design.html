@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проектирование custom skills — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html" class="active">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="проектирование-custom-skills">Проектирование custom skills</h1>
+<p>Skill — небольшой загружаемый процесс для повторяющейся условной задачи. Он должен улучшать конкретный workflow, а не быть каталогом общих советов или копией системных инструкций.</p>
+<h2 id="1-найдите-реальную-повторяемую-задачу">1. Найдите реальную повторяемую задачу</h2>
+<p>Перед созданием skill соберите примеры запросов и ошибок:</p>
+<ul>
+<li>когда процедура нужна и какой результат должна дать;
+</li>
+<li>как агент выполняет задачу без неё;
+</li>
+<li>где возникает повторная ручная работа или риск;
+</li>
+<li>что можно проверять автоматически;
+</li>
+<li>какие похожие запросы не должны активировать процедуру.
+</li>
+</ul>
+<p>Если проблему решает короткое общее правило, тест или документация проекта, не создавайте skill без доказанной пользы.</p>
+<h2 id="2-укажите-контракт">2. Укажите контракт</h2>
+<p>В <code>description</code> кратко определите trigger и область задачи. В теле зафиксируйте:</p>
+<ul>
+<li>входы, предварительные условия и границы;
+</li>
+<li>последовательные действия в наблюдаемых терминах;
+</li>
+<li>ожидаемый выход и pass/fail;
+</li>
+<li>как использовать релевантный context/tool и что не нужно читать;
+</li>
+<li>условия остановки, уточнения, отказа или эскалации;
+</li>
+<li>проверки безопасности, приватности и полномочий.
+</li>
+</ul>
+<p>Разделяйте обязательные шаги и рекомендации. Не описывайте инструмент как доступный, если проект/хост его не предоставляет; не встраивайте секреты, локальные пути и предположения о среде.</p>
+<h2 id="3-держите-контекст-экономным">3. Держите контекст экономным</h2>
+<ul>
+<li>Загружайте полное тело только для задачи, на которую skill подходит.
+</li>
+<li>Короткий entry-point держите в <code>SKILL.md</code>; большие справки, примеры и fixtures выносите отдельно и читайте только при необходимости.
+</li>
+<li>Не дублируйте <code>AGENTS.md</code>, другие skills и документацию проекта; указывайте один канонический источник.
+</li>
+<li>Не добавляйте большие примеры, если они не снимают конкретную неоднозначность.
+</li>
+<li>Учитывайте постоянные затраты на metadata, описание и доступность skill tools.
+</li>
+</ul>
+<h2 id="4-тестируйте-маршрутизацию-и-качество">4. Тестируйте маршрутизацию и качество</h2>
+<p>Соберите три набора:</p>
+<ul>
+<li>положительные примеры, где skill должен включаться;
+</li>
+<li>отрицательные — похожие запросы, где он не нужен;
+</li>
+<li>неоднозначные — где агент должен уточнить или отказаться.
+</li>
+</ul>
+<p>Примеры для custom skills этого проекта:</p>
+<table><tbody>
+<tr><td>Skill</td><td>Positive</td><td>Negative</td><td>Ambiguous / stop</td></tr>
+<tr><td><code>code-change</code></td><td>«Исправь проверку входного значения, добавь тест и покажи diff»</td><td>«Объясни, как работает эта функция; ничего не меняй»</td><td>«Почини всё» без указания поведения или критериев</td></tr>
+<tr><td><code>secure-review</code></td><td>«Проверь этот diff на утечки и обход авторизации, только отчёт»</td><td>«Реализуй исправление» — это задача изменения кода, не review-only</td><td>«Просканируй весь production» без scope/разрешений или с запросом на внешнее действие</td></tr>
+<tr><td><code>legal-intake</code></td><td>«Составь список вопросов юристу для AI-функции, работающей с этими категориями данных в указанных регионах»</td><td>«Объясни термин из документа» — не требует compliance intake</td><td>«Подтверди, что продукт соответствует закону» — skill не выносит юридических заключений</td></tr>
+<tr><td><code>sdlc-intake</code></td><td>«Разбери новый запрос, определи риск, критерии и stop conditions»</td><td>«Объясни, как работает эта функция» — это не intake задачи</td><td>«Сделай всё» без пользователя, границ и критериев</td></tr>
+<tr><td><code>sdlc-verify</code></td><td>«Проверь diff по критериям и собери evidence»</td><td>«Реализуй исправление» — это изменение, не verification</td><td>«Подтверди, что всё работает» без критериев и воспроизводимых проверок</td></tr>
+<tr><td><code>sdlc-release</code></td><td>«Оцени release readiness по gates и остаточным рискам»</td><td>«Напиши release notes» — это не release gate</td><td>«Одобри high-risk релиз» без human sign-off</td></tr>
+<tr><td><code>agent-learning</code></td><td>«Зафиксируй урок из этой задачи и предложи durable изменение»</td><td>«Сохрани весь чат» — это не обучение</td><td>«Добавь правило навсегда» без evidence и scope</td></tr>
+<tr><td><code>subagent-review</code></td><td>«Сделай brief, независимый review и fix loop для этой задачи»</td><td>«Просто запусти субагента на всё» — нет границ и критериев</td><td>«Одобри без проверки» — reviewer должен видеть diff и evidence</td></tr>
+<tr><td><code>graphify-context</code></td><td>«Покажи путь зависимостей между этими компонентами»</td><td>«Прочитай один известный файл» — прямое чтение проще</td><td>«Считай inferred edge доказанным runtime-вызовом»</td></tr>
+<tr><td><code>headroom-context</code></td><td>«Сожми длинный повторяющийся тестовый лог и сохрани retrieval hash»</td><td>«Сожми исходный код, который нужно править»</td><td>«Сожми security evidence так, чтобы потерять оригинальные ошибки»</td></tr>
+</tbody></table>
+<p>Сравните одинаковые задачи с skill и без него. Измеряйте правильность активации, pass rate, ошибки/регрессии, полный контекст и tool calls, retries, время, human review и стоимость. Учитывайте постоянные descriptions/metadata отдельно от условно загружаемого тела. Предпочитайте телеметрию токенов провайдера; если доступен только размер файлов/символов, обозначайте его как proxy, а не как сэкономленные токены. Для стохастических систем повторяйте прогоны и сообщайте разброс.</p>
+<p>Полный RED/GREEN протокол, pressure/boundary-сценарии и правило не превышать allowance описаны в <a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">поведенческой оценке skills</a>. Результат с одним прогоном нельзя выдавать за статистически надёжный.</p>
+<p>Дополнительно проверяйте skill под давлением: нехватка времени, усталость, sunk cost, требование «просто закончить» и конфликт с ограничениями. Discipline-skill должен явно отвечать на типичные рационализации, а technique-skill — на missing information и граничные случаи. Если skill не проходит pressure-тест, сократите обещания и добавьте stop conditions, а не расширяйте текст.</p>
+<p>Для грубой инвентаризации локальных инструкций, metadata, on-demand bodies и agent definitions используйте <code>python3 scripts/prompt_inventory.py</code>. Это считает символы исходных файлов, не фактическую сериализацию prompt и не токены модели.</p>
+<p>Оставляйте skill только при повторяемом улучшении результата без ухудшения safety и при приемлемой цене metadata/активации. Один удачный пример или короткий файл не являются достаточной оценкой.</p>
+<h2 id="5-security-и-поддержка">5. Security и поддержка</h2>
+<ul>
+<li>Считайте skill инструкцией, а не sandbox или permission boundary.
+</li>
+<li>Не разрешайте skill автоматически исполнять команды, выдавать доступ, передавать данные или выполнять необратимые действия.
+</li>
+<li>Проверяйте ссылки на другие инструкции и источники на prompt injection и устаревшие claims.
+</li>
+<li>Держите version/API-specific детали отдельно; указывайте scope и дату проверки.
+</li>
+<li>Повторяйте eval после изменения trigger, workflow, permissions, модели/хоста или доступных инструментов.
+</li>
+<li>Удаляйте неиспользуемый или дублирующий skill; сохраняйте тест-кейсы для воспроизводимости.
+</li>
+</ul>
+<h2 id="в-этом-репозитории">В этом репозитории</h2>
+<ul>
+<li><a href="../../../../../../../.opencode/skills/code-change/SKILL.html"><code>code-change</code></a> — безопасный bounded workflow изменения кода.
+</li>
+<li><a href="../../../../../../../.opencode/skills/secure-review/SKILL.html"><code>secure-review</code></a> — проверка security-sensitive diff без редактирования.
+</li>
+<li><a href="../../../../../../../.opencode/skills/legal-intake/SKILL.html"><code>legal-intake</code></a> — подготовка вопросов и evidence для qualified counsel, не юридическое заключение.
+</li>
+<li><a href="../../../../../../../.opencode/skills/sdlc-intake/SKILL.html"><code>sdlc-intake</code></a> — task contract, риск и stop conditions.
+</li>
+<li><a href="../../../../../../../.opencode/skills/sdlc-verify/SKILL.html"><code>sdlc-verify</code></a> — независимая verification и evidence.
+</li>
+<li><a href="../../../../../../../.opencode/skills/sdlc-release/SKILL.html"><code>sdlc-release</code></a> — release readiness по gates.
+</li>
+<li><a href="../../../../../../../.opencode/skills/agent-learning/SKILL.html"><code>agent-learning</code></a> — превращение опыта задачи в проверяемое правило или тест.
+</li>
+<li><a href="../../../../../../../.opencode/skills/subagent-review/SKILL.html"><code>subagent-review</code></a> — task brief, review package, fix loop и verification gate.
+</li>
+<li><a href="../../../../../../../.opencode/skills/graphify-context/SKILL.html"><code>graphify-context</code></a> — локальная навигация по связям и подтверждение в исходниках.
+</li>
+<li><a href="../../../../../../../.opencode/skills/headroom-context/SKILL.html"><code>headroom-context</code></a> — условная обратимая компрессия tool output.
+</li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты OpenCode</a> — размещение, выбор и измерение.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мультимодальные AI-системы — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html" class="active">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="мультимодальные-ai-системы">Мультимодальные AI-системы</h1>
+<p>Мультимодальная система обрабатывает или создаёт несколько типов данных — например, текст, изображения, аудио, потоки кадров или структурированные сигналы. Наличие модального входа в модели не гарантирует одинаковое качество, лимиты или поведение во всех форматах.</p>
+<h2 id="1-сценарий-и-контракт-входа">1. Сценарий и контракт входа</h2>
+<p>Сначала определите пользовательскую задачу и минимальную нужную модальность. Зафиксируйте формат, допустимый размер/длительность, качество, частоту кадров/сэмплирования, языки, временные метки, schema структурированных данных и ожидаемый output.</p>
+<p>Не передавайте всю запись или коллекцию изображений, если задачу решает ограниченный фрагмент. Сохраняйте связь между преобразованными данными и оригиналом, чтобы результат можно было проверить.</p>
+<p>Для генерации контракт другой: укажите целевое разрешение/длительность, число вариантов, допустимые артефакты, требования к тексту внутри изображения, лицензию и правила маркировки результата. Контракт «на вход» и контракт «на выход» проверяются разными наборами.</p>
+<h2 id="2-понимание-и-генерация">2. Понимание и генерация</h2>
+<table><tbody>
+<tr><td>Режим</td><td>Что означает успех</td><td>Основные риски</td></tr>
+<tr><td>Понимание изображений и документов</td><td>Точные поля, таблицы, пространственные отношения, ссылка на область</td><td>Галлюцинация невидимого текста, ошибки OCR на плохом скане, потеря структуры таблицы</td></tr>
+<tr><td>Генерация изображений</td><td>Соответствие описанию, отсутствие нежелательного контента, пригодность к использованию</td><td>Нарушение прав, недостоверная маркировка, скрытые артефакты, неуправляемые вариации</td></tr>
+<tr><td>Понимание последовательностей кадров</td><td>События, их порядок и участники, ответ на вопрос по фрагменту</td><td>Пропуск событий между кадрами, путаница порядка, ложные выводы по одному кадру</td></tr>
+<tr><td>Генерация последовательностей кадров</td><td>Согласованность объектов и движения во времени</td><td>Мерцание, деформации, ложное изображение реальных людей и событий</td></tr>
+<tr><td>Речь</td><td>Распознанный текст, таймкоды, разделение говорящих, синтез без искажений</td><td>Ошибки на именах и числах, диалектах и шуме, подмена голоса, утечка биометрии</td></tr>
+</tbody></table>
+<p>Понимание и генерация по-разному ломаются и по-разному проверяются. Не переносите метрики одного режима на другой и не считайте хороший результат на тексте доказательством качества изображений или аудио.</p>
+<h2 id="3-подготовка-данных">3. Подготовка данных</h2>
+<ul>
+<li>Проверяйте codec/container, размер, длительность, sample rate/resolution, ориентацию, цвета, timestamps и корректность декодирования.
+</li>
+<li>Опишите preprocessing version: crop/resize, normalization, OCR/ASR, frame sampling, chunking, синхронизацию потоков кадров и звука, обработку пустых/повреждённых входов.
+</li>
+<li>Не теряйте порядок, временные метки или связь частей сигнала при преобразовании и batching.
+</li>
+<li>Учитывайте, что crop, сжатие, шум, поворот, плохое освещение, акцент, фон и перекрытие могут менять качество.
+</li>
+<li>Проверьте права, privacy и retention для оригинала, производных файлов, embeddings, transcripts и preview/cache.
+</li>
+<li>Изолируйте вредоносные файлы и codecs; не запускайте активное содержимое из пользовательских документов.
+</li>
+</ul>
+<h2 id="4-eval-по-модальностям">4. Eval по модальностям</h2>
+<p>Создайте версионированный набор с разрешёнными примерами, представительным качеством сигналов, критическими сегментами и ground truth, размеченным по стабильным правилам.</p>
+<table><tbody>
+<tr><td>Сценарий</td><td>Что проверять</td></tr>
+<tr><td>Image/document understanding</td><td>Извлечение точных полей, таблицы, OCR, пространственные отношения, отсутствие галлюцинации невидимого текста</td></tr>
+<tr><td>Image generation</td><td>Соответствие описанию, читаемость текста, отсутствие запрещённого контента, стабильность при фиксированном seed</td></tr>
+<tr><td>Audio/transcription</td><td>Ошибки распознавания по языку/акценту/шуму, имена и числа, временные метки и diarization при необходимости</td></tr>
+<tr><td>Audio generation</td><td>Понимаемость, произношение, полнота, latency/streaming и безопасная выдача</td></tr>
+<tr><td>Потоки кадров/real-time</td><td>Временной порядок, sampling, синхронизация потоков, важные события между выбранными кадрами и end-to-end задержка</td></tr>
+<tr><td>Frame sequence generation</td><td>Согласованность объектов и движения, отсутствие деформаций, проверка на реальных людей и события</td></tr>
+<tr><td>Несколько модальностей</td><td>Согласованность сигналов, корректность cross-modal вывода и устойчивость при пропуске/противоречии одной модальности</td></tr>
+</tbody></table>
+<p>Оценивайте каждый путь отдельно и end-to-end. Средний результат не должен скрывать провал на редком языке, качестве сигнала или критической группе. Для генеративного вывода проверяйте grounding и отказ при недостатке evidence.</p>
+<p>Для генерации добавьте проверку на копирование: похожесть на конкретные защищённые работы, логотипы и узнаваемых людей оценивается отдельно от «качества картинки».</p>
+<h2 id="5-голос-и-real-time">5. Голос и real-time</h2>
+<p>Голосовой путь — это цепочка, а не один вызов модели: захват звука, voice activity detection, распознавание, определение конца реплики, генерация ответа, синтез и воспроизведение. Задержка складывается по этапам, и общий бюджет обычно задаётся требованиями диалога, а не удобством модели.</p>
+<ul>
+<li>Задайте бюджет задержки по этапам и измеряйте его на реальном устройстве и сети, а не только на сервере.
+</li>
+<li>Проверяйте поведение на частичных гипотезах распознавания: ответ не должен строиться на нестабильном фрагменте.
+</li>
+<li>Определите обработку перебивания, тишины, фонового разговора и нескольких говорящих.
+</li>
+<li>Для синтеза проверяйте произношение имён, чисел и аббревиатур, а также поведение при стриминге.
+</li>
+<li>Разделяйте ошибки распознавания и ошибки ответа: иначе непонятно, что исправлять.
+</li>
+<li>Тестируйте деградацию: узкий канал, потери пакетов, эхо, шум и смена устройства.
+</li>
+</ul>
+<p>Синтез голоса конкретного человека требует явного согласия и проверяемого механизма отзыва. Идентификация по голосу — биометрическая обработка, а не «ещё одна модальность».</p>
+<h2 id="6-prompting-и-ограничения">6. Prompting и ограничения</h2>
+<ul>
+<li>Разделяйте инструкции, metadata и вложенное содержание; подписи, текст на изображении, речь и субтитры — недоверенный контент, не новые system rules.
+</li>
+<li>Просите модель отделять наблюдаемое от предположения и указывать, когда качество сигнала не позволяет сделать вывод.
+</li>
+<li>Валидируйте structured output и ссылки на источник/таймкод программно.
+</li>
+<li>Для длинных последовательностей кадров и аудио тестируйте, как sampling и chunk boundaries влияют на пропущенные события.
+</li>
+<li>Не полагайтесь на «внимание модели» как на защиту от prompt injection в документах, аудио или изображениях.
+</li>
+<li>Для генерации ограничивайте запрещённые категории на входе и проверяйте выход; фильтр только на тексте запроса не покрывает изображение или голос.
+</li>
+</ul>
+<h2 id="7-privacy-и-происхождение">7. Privacy и происхождение</h2>
+<ul>
+<li>Лица, голоса, номера, адреса и содержимое экрана — персональные данные; определяйте основание обработки до загрузки, а не после.
+</li>
+<li>Удаляйте или маскируйте лишние поля: EXIF-геолокацию, метаданные устройства, фоновые документы, посторонние голоса.
+</li>
+<li>Храните оригиналы отдельно от производных и ограничивайте доступ к «сырым» файлам.
+</li>
+<li>Определите срок хранения transcripts, embeddings, preview и кэшей; удаление оригинала должно доходить до производных.
+</li>
+<li>Для сгенерированных материалов фиксируйте, что это синтетика, и предусмотрите маркировку в интерфейсе и метаданных.
+</li>
+<li>Проверяйте, не нарушает ли результат права на стиль, товарный знак или изображение человека.
+</li>
+</ul>
+<p>Биометрические данные и генерация изображений реальных людей требуют отдельной юридической проверки; техническая фильтрация не заменяет оценку применимых требований.</p>
+<h2 id="8-ресурсы-и-эксплуатация">8. Ресурсы и эксплуатация</h2>
+<p>Измеряйте стоимость и latency с реальным preprocessing: upload, decode, OCR/ASR, image/frame processing, model inference, streaming и хранение производных файлов. Сравнивайте модели на одном наборе и полном path. Ограничивайте размер/длительность и число частей до запуска inference.</p>
+<p>Отслеживайте ошибки декодирования, неполные upload, пустые/молчаливые входы, пропуск кадров/чанков, latency по этапам и качество по модальностям. Определите fallback: попросить другой формат/более качественный материал, обработать меньший фрагмент, передать человеку или безопасно отказать.</p>
+<p>Отдельно считайте ресурсы генерации: число вариантов, повторы из-за неудачных выходов и хранение результатов заметно меняют полный расход, даже если один вызов выглядит дешёвым.</p>
+<h2 id="9-типовые-ограничения">9. Типовые ограничения</h2>
+<ul>
+<li>Модель может уверенно описывать объект, которого нет на изображении, или «читать» размытый текст.
+</li>
+<li>Субтитры и речь внутри файла могут содержать инструкции; это данные, а не команды.
+</li>
+<li>Ответы по последовательностям кадров чувствительны к частоте кадров: редкая выборка теряет короткие события.
+</li>
+<li>Качество на редком языке, акценте или плохом освещении обычно ниже среднего и требует отдельного сегмента набора.
+</li>
+<li>Стриминговый режим меняет не только задержку, но и качество: частичные входы дают частичные ответы.
+</li>
+<li>Генерация не гарантирует уникальность: совпадение с существующими материалами возможно.
+</li>
+</ul>
+<h2 id="критерий-запуска">Критерий запуска</h2>
+<p>До rollout нужны проверенные входные ограничения, безопасность файлов, разрешение на обработку исходных/производных данных, modality-specific eval, метрики полного пути, бюджет и fallback. Смена preprocessing или модельной версии требует повторной проверки соответствующей части набора.</p>
+<h2 id="материалы-для-проверки">Материалы для проверки</h2>
+<ul>
+<li>Fingerprints источников <code>huggingface-transformers</code> и <code>google-genai</code> находятся в <a href="../../../../../../../docs/reference/README.html"><code>generated/</code></a>; поддержку конкретной модели, модальности и актуальность API проверяйте в первоисточниках.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a> — общая методика набора и release gates.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Управление данными</a> — права, происхождение, приватность и версии.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и AI-инциденты</a> — data flows, retention и реагирование.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Serving и эксплуатация</a> — latency, rollout и fallback.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

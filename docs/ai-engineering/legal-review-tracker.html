@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal review tracker — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html" class="active">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="legal-review-tracker">Legal review tracker</h1>
+<p>Реестр вопросов профильному юристу или compliance-специалисту и evidence, который нужен для ответа. Документ не является юридическим заключением, не подтверждает применимость требований и не заменяет решение специалиста.</p>
+<p>Наборы вопросов ниже покрывают EU AI Act, GDPR и ISO/IEC 42001 как области проверки. Это карта вопросов, а не вывод о том, что проект подпадает под эти требования.</p>
+<h2 id="как-использовать">Как использовать</h2>
+<ol>
+<li>Заполните scope: юрисдикции, продукт, пользователей, затронутых лиц, данные и способы обработки.
+</li>
+<li>Отделите подтверждённые факты, assumptions и неизвестные места. Не отмечайте неизвестное как выполненное.
+</li>
+<li>Сформулируйте проверяемый вопрос и evidence, который нужен для ответа.
+</li>
+<li>Назначьте владельца и срок; зафиксируйте статус и ответ специалиста с датой и областью применения.
+</li>
+<li>Повторно открывайте вопрос при изменении продукта, данных, модели, поставщика, рынка или требований.
+</li>
+</ol>
+<h2 id="текущий-scope-проекта">Текущий scope проекта</h2>
+<p>Подтверждённые факты о репозитории на 09.12.2026:</p>
+<ul>
+<li>продукт — документация и локальный CLI <code>sdlc</code> в статусе preview <code>0.1.0</code>;
+</li>
+<li>CLI не выполняет сетевых вызовов и не содержит runtime-зависимостей; синхронизация источников — отдельный workflow, который пишет в <code>docs/reference/generated/</code>;
+</li>
+<li>примеры задач в <code>examples/</code> и <code>work/</code> создаются из синтетических данных;
+</li>
+<li>сторонние материалы не зеркалируются; их лицензии перечислены в <a href="../../../../../../../docs/reference/third-party.html">инвентаризации</a>;
+</li>
+<li>владелец репозитория — одно физическое лицо; внешнего reviewer нет.
+</li>
+</ul>
+<p>Неизвестно и требует ответа владельца или counsel:</p>
+<ul>
+<li>юрисдикции и рынки, где материалы используются;
+</li>
+<li>сценарии, в которых пользователь применяет шаблоны к реальным людям, high-impact решениям или регулируемым данным;
+</li>
+<li>обработка персональных данных в issue, CI-логах и у пользователя;
+</li>
+<li>отраслевые ограничения и требования клиентов (включая сертификацию).
+</li>
+</ul>
+<h2 id="реестр">Реестр</h2>
+<p>Один ID — один проверяемый вопрос. Статус ставится только после ответа специалиста или явного решения владельца о мониторинге.</p>
+<p>Статусы: <code>не начато</code>, <code>intake</code>, <code>на review</code>, <code>получен ответ</code>, <code>не применимо (подтверждено counsel)</code>, <code>мониторинг</code>.</p>
+<h3 id="eu-ai-act">EU AI Act</h3>
+<table><tbody>
+<tr><td>ID</td><td>Вопрос</td><td>Evidence</td><td>Владелец</td><td>Статус</td><td>Ответ counsel / дата</td></tr>
+<tr><td>EUA-001</td><td>Какую роль проект играет по регламенту — provider, deployer, importer или distributor — при публикации документации, шаблонов и локального CLI? Какие действия владельца создают или меняют роль?</td><td>описание продукта, README, состав репозитория, модель распространения</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>EUA-002</td><td>Относятся ли примеры, шаблоны и демонстрационные сценарии к запрещённым практикам? Нужны ли ограничения на публикуемые примеры?</td><td>состав <code>examples/</code>, шаблоны, тексты руководств</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>EUA-003</td><td>Если пользователь применяет шаблоны к high-risk сценарию, какие обязанности остаются у пользователя, а какие могут возникнуть у проекта? Нужны ли предупреждения в шаблонах?</td><td>шаблоны gates, risk register, system card, документация по применению</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>EUA-004</td><td>Какой набор артефактов нужен для инструкций по применению, технической документации, логирования и human oversight, и должен ли проект включить их в шаблоны?</td><td><code>docs/sdlc/templates/</code>, gates, system card, eval plan</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>EUA-005</td><td>Какие обязательства по прозрачности возникают при публикации материалов о возможностях AI-систем и примеров взаимодействия?</td><td>тексты README и руководств, примеры</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>EUA-006</td><td>Какие даты применения относятся к каждой роли и как отслеживать изменения регламента и официальных разъяснений?</td><td>журнал реестра, <a href="../../../../../../../docs/MAINTENANCE.html">поддержка актуальности</a></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>EUA-007</td><td>Какие формулировки disclaimer и release notes не создают обещания соответствия требованиям?</td><td>README, <code>SECURITY.md</code>, release checklist</td><td>владелец</td><td>не начато</td><td></td></tr>
+</tbody></table>
+<h3 id="gdpr-и-защита-данных">GDPR и защита данных</h3>
+<table><tbody>
+<tr><td>ID</td><td>Вопрос</td><td>Evidence</td><td>Владелец</td><td>Статус</td><td>Ответ counsel / дата</td></tr>
+<tr><td>GDPR-001</td><td>Обрабатывает ли проект персональные данные через issue, pull request, CI-логи и локальные артефакты, и кто в этих сценариях controller и processor?</td><td>настройки репозитория, workflow, <code>reports/</code>, <code>work/</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-002</td><td>Какие lawful basis, notices и минимизация нужны для публичного репозитория и для инструментов, которые могут появиться позже?</td><td>README, <code>SUPPORT.md</code>, <code>SECURITY.md</code>, процессы CI</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-003</td><td>Нужна ли оценка влияния на защиту данных (DPIA) и при каких сценариях использования шаблонов? Кто её инициирует — проект или пользователь?</td><td>шаблоны, data-flow описание, сценарии применения</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-004</td><td>Какие права субъектов и сроки ответа применимы к репозиторию и как разграничить их с обязанностями пользователя?</td><td>процессы issue, контакты, <code>SECURITY.md</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-005</td><td>Какие требования к трансграничной передаче и subprocessors возникают из выбранного хостинга и CI?</td><td>конфигурация workflow, хостинг репозитория</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-006</td><td>Как обрабатывать запрос на удаление данных, если они попали в git history, forks, caches и backups?</td><td>политика работы с секретами и историей, <code>SECURITY.md</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-007</td><td>Какие retention и удаление нужны для <code>work/</code>, <code>reports/</code>, логов и сгенерированных файлов?</td><td><code>.gitignore</code>, workflow, <code>docs/automation.md</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>GDPR-008</td><td>Как сформулировать границу ответственности, если пользователь применяет материалы к собственной обработке данных?</td><td>README, <code>SUPPORT.md</code>, шаблоны</td><td>владелец</td><td>не начато</td><td></td></tr>
+</tbody></table>
+<h3 id="iso-iec-42001">ISO/IEC 42001</h3>
+<table><tbody>
+<tr><td>ID</td><td>Вопрос</td><td>Evidence</td><td>Владелец</td><td>Статус</td><td>Ответ counsel / дата</td></tr>
+<tr><td>ISO-001</td><td>Требуется ли сертификация системы менеджмента ИИ для целевого рынка и клиентов, или достаточно документированной внутренней системы?</td><td>планы релиза, требования предполагаемых пользователей</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>ISO-002</td><td>Какие области стандарта применимы к проекту: контекст, лидерство, планирование, поддержка, операции, оценка результатов, улучшение?</td><td><code>GOVERNANCE.md</code>, <code>docs/QUALITY.md</code>, gates</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>ISO-003</td><td>Какие записи и документы должны существовать и как они соотносятся с gates, evidence и журналом ремедиации?</td><td><code>docs/sdlc/</code>, <code>docs/plans/remediation-log.md</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>ISO-004</td><td>Как оформить AI policy, роли и распределение ответственности для open-source проекта с одним владельцем?</td><td><code>GOVERNANCE.md</code>, <code>CONTRIBUTING.md</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>ISO-005</td><td>Какие контроли из приложения к стандарту релевантны проекту, а какие требуют данных, которых у проекта нет?</td><td>risk register, security checklist, eval plan</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>ISO-006</td><td>Как учитывать стандарты по управлению рисками ИИ и информационной безопасности вместе, не дублируя документы?</td><td><code>docs/ai-engineering/risk-management.md</code>, <code>infosec-and-legal.md</code></td><td>владелец</td><td>не начато</td><td></td></tr>
+</tbody></table>
+<h3 id="общие-вопросы">Общие вопросы</h3>
+<table><tbody>
+<tr><td>ID</td><td>Вопрос</td><td>Evidence</td><td>Владелец</td><td>Статус</td><td>Ответ counsel / дата</td></tr>
+<tr><td>L-001</td><td>Какие отраслевые требования (здравоохранение, финансы, образование, публичный сектор, несовершеннолетние) применимы к материалам и шаблонам?</td><td>сценарии применения, roadmap</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>L-002</td><td>Какие права на training/eval данные, модели, код и сгенерированные outputs нужно проверить и как оформить provenance?</td><td><code>docs/reference/third-party.md</code>, inventory</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>L-003</td><td>Какие заявления о возможностях, ограничениях и качестве допустимы в README, release notes и документации?</td><td>README, CHANGELOG, release checklist</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>L-004</td><td>Какие условия поставщиков и договоры нужно проверить до подключения внешних сервисов и моделей?</td><td>конфигурация MCP и CI, планы интеграций</td><td>владелец</td><td>не начато</td><td></td></tr>
+<tr><td>L-005</td><td>Какие документы, approvals и audit trail нужно сохранять для review и релиза?</td><td>gates, evidence, журнал ремедиации</td><td>владелец</td><td>не начато</td><td></td></tr>
+</tbody></table>
+<h2 id="ограничение-релиза">Ограничение релиза</h2>
+<p>Пока вопросы без ответа:</p>
+<ul>
+<li>релиз остаётся preview и не содержит заявлений о соответствии GDPR, EU AI Act, ISO/IEC 42001 или отраслевым требованиям;
+</li>
+<li>в README, CHANGELOG и release notes не используются формулировки «сертифицировано», «соответствует» и их аналоги;
+</li>
+<li>критичные для релиза вопросы (<code>EUA-001</code>, <code>EUA-003</code>, <code>GDPR-001</code>, <code>GDPR-008</code>, <code>L-001</code>, <code>L-003</code>) не закрываются предположением или ответом модели;
+</li>
+<li>gate <code>release</code> в task workspace не считается закрытым без ответа специалиста или явного решения владельца с остаточным риском.
+</li>
+</ul>
+<p>Снятие ограничения фиксируется в этом документе с датой, областью применения и ответственным.</p>
+<h2 id="что-фиксировать-в-ответе-counsel">Что фиксировать в ответе counsel</h2>
+<ul>
+<li>юрисдикция и редакция нормы или стандарта;
+</li>
+<li>дата ответа и срок следующей проверки;
+</li>
+<li>применимость к конкретному продукту, роли и сценарию;
+</li>
+<li>assumptions и данные, которых не хватало;
+</li>
+<li>требуемые изменения в продукте или документах;
+</li>
+<li>остаточный риск и кто его принимает.
+</li>
+</ul>
+<h2 id="границы">Границы</h2>
+<ul>
+<li>Не выводите обязанность или освобождение из общего benchmark, provider setting или открытой страницы.
+</li>
+<li>Не подменяйте ответ специалиста шаблоном, чек-листом или ответом модели.
+</li>
+<li>Не отправляйте конфиденциальные данные и договоры внешнему сервису без разрешения.
+</li>
+<li>Не переносите ответ на другой продукт, рынок или сценарий без повторной проверки.
+</li>
+</ul>
+<p>Связанные материалы: <a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness</a>, <a href="../../../../../../../docs/ai-engineering/risk-management.html">управление AI-рисками</a>, <a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">privacy и инциденты</a>, <a href="../../../../../../../docs/reference/third-party.html">инвентаризация сторонних материалов</a>.</p>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

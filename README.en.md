@@ -2,11 +2,11 @@
 
 A practical ML lifecycle knowledge base and a local CLI for AI SDLC: task workspaces, artifacts, gates and evidence. The focus is verifiable recommendations and visible gaps, not a promise of complete coverage.
 
-**Status: preview `0.1.0`.** The CLI, the `task.json` format and templates may change without backward compatibility; there is no SLA or support guarantee. See [Status and guarantees](#status-and-guarantees).
+**Status: release `1.0.0`.** The CLI contract and the `task.json` v2 schema are fixed; breaking changes happen only in major versions. There is no SLA or support guarantee. See [Status and guarantees](#status-and-guarantees).
 
 ## Language scope
 
-The deep documentation in this repository is written in Russian. This file is the English entry point: it summarizes the project and links to the primary material. Translation of individual guides is not in scope; if you need a specific topic in English, open an issue.
+The deep documentation in this repository is written in Russian. This file is the English entry point: it summarizes the project and links to the primary material. Translation of individual guides is not in scope; if you need a specific topic in English, open an issue. A static docs site is published on GitHub Pages; the address is in the repository description.
 
 ## What it is
 
@@ -48,7 +48,7 @@ sdlc --version
 ```
 
 ```text
-sdlc 0.1.0
+sdlc 1.0.0
 ```
 
 Validate the reference task (no network needed):
@@ -88,12 +88,13 @@ Runnable examples:
 
 ## Status and guarantees
 
-Preview `0.1.0`:
+Release `1.0.0`:
 
-- **Works:** offline operation without runtime dependencies, the `init`, `status`, `check`, `learn` and `migrate` commands, `check_docs.py`, `automate.py`, unit tests.
-- **May change:** section structure, the set of gates and template texts, CLI flags, the `task.json` v2 schema, report formats.
-- **Not promised:** backward compatibility before `1.0.0`, an SLA, support for third-party models, providers and harnesses.
-- **Limitations:** the material is not legal advice; legal review is not closed; there is no external reviewer yet.
+- **Works:** offline operation without runtime dependencies, the `init`, `status`, `check`, `learn` and `migrate` commands, `check_docs.py`, `automate.py`, `coverage_report.py`, ruff and pyright in CI, the docs site on GitHub Pages.
+- **Stable:** the CLI contract, the `task.json` v2 schema and artifact templates; breaking changes only in major versions.
+- **May change:** documentation structure and guide texts, added gates and checks, report formats.
+- **Not promised:** an SLA, support for third-party models, providers and harnesses.
+- **Limitations:** the material is not legal advice; legal review is not closed; there is no external reviewer — the release is confirmed by a documented self-review.
 
 Release criteria and residual risks live in the [remediation registry](docs/plans/remediation.md) and the [execution log](docs/plans/remediation-log.md). The changelog is in [CHANGELOG.md](CHANGELOG.md).
 

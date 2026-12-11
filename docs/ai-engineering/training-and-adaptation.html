@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обучение и адаптация моделей — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html" class="active">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="обучение-и-адаптация-моделей">Обучение и адаптация моделей</h1>
+<p>Не начинайте с fine-tuning только потому, что он доступен. Сначала определите, чего именно не хватает существующей системе, и выберите наименее дорогой способ закрыть этот разрыв.</p>
+<h2 id="выбор-подхода">Выбор подхода</h2>
+<table><tbody>
+<tr><td>Подход</td><td>Подходит, когда</td><td>Основные ограничения</td></tr>
+<tr><td>Prompting / in-context examples</td><td>Нужно быстро изменить инструкции, формат или поведение без изменения весов</td><td>Контекст ограничен; результат чувствителен к формулировкам и примерам</td></tr>
+<tr><td>Retrieval / RAG</td><td>Ответ зависит от изменяемых, частных или цитируемых знаний</td><td>Требуется поддерживать корпус, поиск и отдельную оценку retrieval и генерации</td></tr>
+<tr><td>Fine-tuning</td><td>Повторяющийся шаблон поведения или задача плохо достигается prompt-ом, а есть качественные репрезентативные примеры</td><td>Нужны права на данные и базовую модель, ресурс обучения, eval, обслуживание версий; обновление фактов не становится автоматически надёжным</td></tr>
+<tr><td>Distillation</td><td>Нужно перенести проверенное поведение в меньшую или более дешёвую модель</td><td>Ошибки учителя могут закрепиться; необходимо проверить права, покрытие и регрессию качества</td></tr>
+<tr><td>Обучение с нуля</td><td>Есть особое требование, которое нельзя разумно закрыть адаптацией готовой модели, и доступны данные, инфраструктура и команда</td><td>Самая высокая стоимость, длительность и потребность в экспертизе; нужен отдельный план управления модельным риском</td></tr>
+</tbody></table>
+<p>Сначала попробуйте prompting и retrieval, если проблему можно решить инструкциями или актуальными источниками. Рассматривайте обучение весов, когда измеренный baseline показывает устойчивый пробел и сравнение подтверждает ожидаемую пользу после учёта подготовки данных, compute, eval и эксплуатации.</p>
+<h2 id="уровни-адаптации">Уровни адаптации</h2>
+<table><tbody>
+<tr><td>Уровень</td><td>Что меняется</td><td>Когда оправдан</td><td>Что проверить</td></tr>
+<tr><td>Prompt / in-context</td><td>Ничего в весах</td><td>Нужен формат, тон или набор правил</td><td>Стабильность на перефразированиях, длина контекста</td></tr>
+<tr><td>RAG</td><td>Внешний корпус</td><td>Знания меняются или требуют цитат</td><td>Retrieval eval отдельно от генерации</td></tr>
+<tr><td>PEFT (LoRA и другие adapters)</td><td>Небольшой набор дополнительных параметров</td><td>Нужен стиль, формат или доменное поведение при ограниченном compute</td><td>Rank, target modules, влияние на базовую модель, хранение и версии adapters</td></tr>
+<tr><td>Полный fine-tuning</td><td>Все веса</td><td>PEFT не достигает цели при измеренном сравнении</td><td>Риск забывания, стоимость, воспроизводимость, откат</td></tr>
+<tr><td>Preference optimization</td><td>Политика ответов по парным предпочтениям</td><td>Есть размеченные пары «лучше/хуже» и нужна калибровка поведения</td><td>Качество разметки, reward hacking, регрессия на safety</td></tr>
+<tr><td>Distillation</td><td>Поведение переносится в меньшую модель</td><td>Проверенный учитель и нужна меньшая latency или стоимость inference</td><td>Права на outputs учителя, покрытие, деградация на краях</td></tr>
+<tr><td>Обучение с нуля</td><td>Архитектура и веса с нуля</td><td>Требование нельзя закрыть адаптацией</td><td>Данные, инфраструктура, команда, полный lifecycle риска</td></tr>
+</tbody></table>
+<p>Уровни не выстраиваются в обязательную лестницу: PEFT не нужен, если хватает retrieval, а preference optimization бессмысленна без чистого SFT-baseline.</p>
+<h2 id="peft-и-lora">PEFT и LoRA</h2>
+<p>Parameter-Efficient Fine-Tuning меняет малую часть параметров вместо всех весов. Это снижает требования к памяти и упрощает хранение: один базовый checkpoint и несколько небольших adapters.</p>
+<ul>
+<li><strong>LoRA.</strong> К весам добавляются низкоранговые матрицы; rank, alpha и список target modules — основные параметры, влияющие на ёмкость и качество.
+</li>
+<li><strong>QLoRA и квантованные базы.</strong> Базовая модель хранится в пониженной точности, adapters обучаются поверх. Проверяйте, что квантование не ухудшило целевые метрики и не изменило формат ответов.
+</li>
+<li><strong>Adapters как артефакты.</strong> Adapter версионируется отдельно от базовой модели; фиксируйте base checkpoint, tokenizer, chat template и совместимый runtime.
+</li>
+<li><strong>Serving.</strong> Несколько adapters могут обслуживаться поверх одной базы, но проверьте изоляцию арендаторов, память и поведение при переключении.
+</li>
+<li><strong>Merge.</strong> Слияние adapter с базой упрощает serving, но затрудняет откат и сравнение; сохраняйте исходные артефакты.
+</li>
+</ul>
+<p>Минимальный набор проверок перед принятием PEFT-результата: сравнение с полным fine-tuning или baseline на том же holdout, замер памяти и latency при serving, проверка деградации на данных вне целевого домена.</p>
+<h2 id="preference-optimization-и-rlhf">Preference optimization и RLHF</h2>
+<p>Обучение по предпочтениям меняет распределение ответов, а не добавляет факты. Типовой порядок: SFT на качественных примерах, затем оптимизация по предпочтениям.</p>
+<ul>
+<li><strong>Reward model и RL.</strong> Модель вознаграждения учится на парах «лучше/хуже»; политика оптимизируется против неё. Риск — оптимизация против несовершенной награды, а не против реального качества.
+</li>
+<li><strong>DPO и родственные offline-методы.</strong> Работают на готовых парах предпочтений без отдельного цикла генерации; дешевле и проще в воспроизведении, но чувствительны к качеству и покрытию пар.
+</li>
+<li><strong>Online-методы (например, GRPO-семейство).</strong> Требуют генерации и оценки в цикле; дают другой профиль стабильности и стоимости, чем offline-подход.
+</li>
+<li><strong>Разметка.</strong> Предпочтения субъективны: фиксируйте инструкцию для аннотаторов, согласованность и долю спорных пар.
+</li>
+<li><strong>Safety-регрессия.</strong> Оптимизация на «полезность» может ухудшить отказы и защиту от злоупотреблений; safety-eval обязателен и не выводится из общего score.
+</li>
+<li><strong>Данные из продукта.</strong> Логи и голоса пользователей — не готовый датасет: нужны права, согласие, дедупликация и защита персональных данных.
+</li>
+</ul>
+<p>Reward hacking обнаруживается не по training loss, а по расхождению между метрикой награды и слепой человеческой оценкой на holdout.</p>
+<h2 id="synthetic-data">Synthetic data</h2>
+<p>Синтетические данные полезны, когда реальных примеров мало или они чувствительны. Они не бесплатны по качеству и правам.</p>
+<ul>
+<li>Генерируйте с явной схемой, проверками и ограничениями по домену; сохраняйте prompt, модель-генератор и seed.
+</li>
+<li>Отфильтровывайте по правилам, затем проверяйте выборку вручную; доля отбраковки — метрика качества генератора.
+</li>
+<li>Ищите дубликаты и почти-дубликаты, включая пересечение с eval-наборами; синтетика легко создаёт утечку.
+</li>
+<li>Для табличных данных используйте генераторы синтетических таблиц с проверкой статистических свойств и риска восстановления записей.
+</li>
+<li>Проверяйте лицензию модели-генератора и допустимость использования её outputs для обучения.
+</li>
+<li>Держите примесь реальных данных и сравнение «только реальные» / «реальные + синтетика» на одном holdout.
+</li>
+</ul>
+<p>Синтетика, сгенерированная той же моделью, что и целевая, усиливает её ошибки и стиль; это ограничение, а не деталь реализации.</p>
+<h2 id="distillation">Distillation</h2>
+<p>Distillation переносит поведение учителя в компактную модель. Различайте перенос ответов и перенос траекторий.</p>
+<ul>
+<li><strong>Ответы.</strong> Ученик обучается на выходах учителя; дешевле, но наследует ошибки и не видит процесса.
+</li>
+<li><strong>Траектории и reasoning.</strong> Переносятся промежуточные шаги; требуют проверки, что шаги корректны, а не только финальный ответ.
+</li>
+<li><strong>On-policy варианты.</strong> Ученик генерирует, учитель оценивает; дороже, но лучше покрывает собственные ошибки ученика.
+</li>
+<li><strong>Права.</strong> Проверьте условия использования outputs учителя и ограничения его лицензии.
+</li>
+<li><strong>Оценка.</strong> Сравнивайте ученика с учителем и с baseline на одинаковых задачах, отдельно на редких и сложных случаях.
+</li>
+</ul>
+<p>Дистилляция не заменяет eval: меньшая модель может выглядеть сопоставимо на среднем score и заметно хуже на критических сегментах.</p>
+<h2 id="speculative-decoding">Speculative decoding</h2>
+<p>Speculative decoding ускоряет inference, а не обучение. Черновая модель предлагает токены, целевая проверяет их пакетно; при совпадении распределения результат остаётся эквивалентным целевой модели.</p>
+<ul>
+<li>Выигрыш зависит от доли принятых токенов, а не от размера черновой модели.
+</li>
+<li>Черновая модель должна быть достаточно близка по распределению и дешевле целевой.
+</li>
+<li>Проверяйте latency на реальном профиле запросов, включая длинные ответы и стриминг.
+</li>
+<li>Не путайте ускорение inference с улучшением качества: метрики качества не должны меняться.
+</li>
+<li>Соблюдайте лицензии и ограничения на использование дополнительной модели.
+</li>
+</ul>
+<h2 id="до-обучения">До обучения</h2>
+<ol>
+<li>Запишите сценарий, целевых пользователей, допустимые ошибки, критерии качества и ограничения безопасности.
+</li>
+<li>Зафиксируйте baseline на текущем подходе и независимый набор eval-задач.
+</li>
+<li>Проверьте права на базовую модель, входные/целевые данные, teacher outputs и результат обучения.
+</li>
+<li>Проверьте качество и происхождение данных по процедуре <a href="../../../../../../../docs/ai-engineering/data-governance.html">управления данными</a>.
+</li>
+<li>Разделите train, validation и test до аугментации и других преобразований; исключите дубликаты и утечку связанных примеров.
+</li>
+<li>Оцените бюджет GPU/CPU, времени, хранения checkpoints, повторов, serving и мониторинга; заранее задайте лимит эксперимента.
+</li>
+<li>Определите, кто одобряет релиз, как откатить версию и как прекратить использование модели.
+</li>
+</ol>
+<p>Если baseline уже удовлетворяет критериям, нет законного и безопасного набора данных или нельзя независимо оценить результат — не запускайте обучение.</p>
+<h2 id="дизайн-эксперимента">Дизайн эксперимента</h2>
+<ul>
+<li>Меняйте по одному существенному фактору за проход: модель, данные, метод, параметры или этап обработки.
+</li>
+<li>Сохраняйте неизменный финальный holdout; не подбирайте конфигурацию по нему.
+</li>
+<li>Ведите небольшую матрицу экспериментов с гипотезой, config, затратами, метриками, неудачами и решением.
+</li>
+<li>Отдельно анализируйте критические сегменты и типы ошибок; общий score может скрыть регрессию.
+</li>
+<li>Для стохастических процедур фиксируйте seed, где применимо, и повторяйте прогон, если разброс влияет на решение.
+</li>
+<li>Сравнивайте с baseline по качеству, безопасности, latency, стоимости inference и стоимости полного цикла, включая создание/поддержку данных.
+</li>
+</ul>
+<p>Training loss или успешный запуск job сами по себе не доказывают улучшения на целевой задаче.</p>
+<h2 id="воспроизводимость-и-артефакты">Воспроизводимость и артефакты</h2>
+<p>Сохраняйте достаточные метаданные для повторения и аудита:</p>
+<ul>
+<li>идентификатор и точную версию base model, tokenizer и chat template;
+</li>
+<li>ссылки на разрешённые версии наборов, split и preprocessing;
+</li>
+<li>код и зависимости, конфигурацию, seed и окружение;
+</li>
+<li>логи обучения и eval, выбранный checkpoint и причину выбора;
+</li>
+<li>версию артефакта, лицензионные ограничения и ответственного владельца;
+</li>
+<li>измерения качества, безопасности, стоимости, задержки и памяти.
+</li>
+</ul>
+<p>Не помещайте приватные данные, credentials или необработанные пользовательские запросы в Git, логи или карточки модели.</p>
+<h2 id="релиз-и-поддержка">Релиз и поддержка</h2>
+<p>Перед запуском в production:</p>
+<ul>
+<li>повторите eval на защищённом holdout и протестируйте отказы, злоупотребления и критические сценарии;
+</li>
+<li>проверьте совместимость модели, tokenizer/template, serving runtime и требуемой аппаратуры;
+</li>
+<li>измерьте latency, throughput, memory и полную стоимость на целевом окружении;
+</li>
+<li>выпустите ограниченно, наблюдайте за качеством и предусмотрите fallback/rollback;
+</li>
+<li>задайте владельца, условия остановки, график пересмотра данных и процедуру удаления/архивации версии.
+</li>
+</ul>
+<p>После изменения данных, базовой модели, preprocessing или serving stack повторите релевантные eval. Не считать прежний результат автоматически действительным для новой сборки.</p>
+<h2 id="критерий-успеха">Критерий успеха</h2>
+<p>Принимать адаптацию только если повторяемое улучшение на заранее выбранных метриках оправдывает дополнительные затраты и не нарушает безопасность, права на данные или эксплуатационные ограничения. Если эффект мал, нестабилен или достигается только на обучающих примерах — оставить более простой baseline.</p>
+<h2 id="материалы-для-проверки">Материалы для проверки</h2>
+<ul>
+<li>Fingerprints источников <code>huggingface-transformers</code>, <code>pytorch</code>, <code>huggingface-peft</code>, <code>huggingface-trl</code>, <code>huggingface-datasets</code> и <code>sdv</code> находятся в <a href="../../../../../../../docs/reference/README.html"><code>generated/</code></a>; полные тексты и лицензии сверяйте в первоисточниках из реестра.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Управление данными</a> — права, качество, безопасность и предотвращение утечек.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a> — offline/online eval, judges и release gates для адаптированной модели.
+</li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Serving и эксплуатация</a> — latency, rollout, fallback и наблюдение после релиза.
+</li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents</a> — общая методика сравнения, которую следует адаптировать для ML-эксперимента.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>

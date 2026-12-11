@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>План ремедиации репозитория — AI SDLC Control Plane</title>
+<style>:root {
+  --bg: #0f1117; --panel: #161a23; --text: #d7dae2; --muted: #9aa2b1;
+  --accent: #6ea8fe; --border: #262b38; --code-bg: #1c2130;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 280px; flex: 0 0 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+nav.sidebar h1 { font-size: 16px; margin: 0 0 12px; }
+nav.sidebar h1 a { color: var(--text); }
+nav.sidebar .group { margin: 14px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li { margin: 2px 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text); font-size: 13.5px; }
+nav.sidebar li a:hover { background: var(--border); text-decoration: none; }
+nav.sidebar li a.active { background: var(--border); color: var(--accent); }
+main { padding: 28px 40px; max-width: 980px; }
+#search-box { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; }
+#search-results { margin-top: 8px; }
+#search-results .hit { padding: 6px 8px; border-radius: 6px; }
+#search-results .hit:hover { background: var(--border); }
+#search-results .hit .snippet { display: block; color: var(--muted); font-size: 12.5px; }
+.content h1 { font-size: 26px; margin: 8px 0 16px; }
+.content h2 { font-size: 20px; margin: 26px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.content h3 { font-size: 17px; margin: 20px 0 8px; }
+.content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.content code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.content pre code { padding: 0; background: none; }
+.content table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; }
+.content td { border: 1px solid var(--border); padding: 6px 10px; font-size: 14px; }
+.content blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 4px 12px; color: var(--muted); }
+.content ul, .content ol { padding-left: 24px; }
+.pager { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 14px; }
+.pager span { color: var(--muted); font-size: 13px; display: block; }
+footer.site { margin: 30px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .layout { flex-direction: column; } nav.sidebar { position: static; width: auto; height: auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h1><a href="index.html">AI SDLC Control Plane</a></h1>
+<input id="search-box" type="search" placeholder="Поиск по документации..." autocomplete="off">
+<div id="search-results"></div>
+<div class="group">Обзор</div>
+<ul>
+<li><a href="../../../../../../../index.html">AI SDLC Control Plane</a></li>
+<li><a href="../../../../../../../README.en.html">AI SDLC Control Plane — English summary</a></li>
+<li><a href="../../../../../../../CHANGELOG.html">Changelog</a></li>
+<li><a href="../../../../../../../docs/MAINTENANCE.html">Поддержка актуальности</a></li>
+<li><a href="../../../../../../../docs/POSITIONING.html">Позиционирование продукта</a></li>
+<li><a href="../../../../../../../docs/QUALITY.html">Актуальность и качество материалов</a></li>
+<li><a href="../../../../../../../docs/ROADMAP.html">План развития</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/agent-to-agent-protocol.html">A2A: взаимодействие агентов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/computer-use-agents.html">Computer use: агенты, управляющие интерфейсом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/evaluation.html">Оценка coding agents на своих задачах</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/harnesses-and-costs.html">Coding agents: харнес, стоимость и безопасность</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/long-context-and-memory.html">Long context и память агента</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/model-routing.html">Маршрутизация моделей и бюджет токенов</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/repo-map.html">Repo map: дешёвая карта проекта</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/research-pipeline.html">Research pipeline: источники, статус и evidence</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/self-learning.html">Самообучение агентов в проекте</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skill-evaluation.html">Поведенческая оценка skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/skills-design.html">Проектирование custom skills</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/spec-driven-development.html">Spec-driven разработка с coding-агентом</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/subagent-workflow.html">Subagent workflow: brief, review и fix loop</a></li>
+<li><a href="../../../../../../../docs/agent-engineering/workflow.html">Рабочий цикл coding agent</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agent-gateway-operations.html">Agent gateway: сессии, capacity и metering</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/agents-and-orchestration.html">Agents и orchestration в AI-продуктах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/ai-product-ux.html">AI product UX</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/autonomous-agents.html">Автономные агенты: полномочия, лимиты и контроль</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/cost-and-efficiency.html">Стоимость и эффективность AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/data-governance.html">Данные для AI-систем: подготовка и управление</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/evaluation.html">Оценка AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/guardrails-and-red-team.html">Guardrails и red team</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/human-oversight.html">Human oversight и UX проверки</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/infosec-and-legal.html">InfoSec и legal readiness для AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/legal-review-tracker.html">Legal review tracker</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/multimodal-systems.html">Мультимодальные AI-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/observability.html">Наблюдаемость AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/predictive-ml.html">Predictive и classical ML</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/privacy-and-incidents.html">Privacy и инциденты в AI-системах</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/problem-framing-and-model-choice.html">Постановка AI-задачи и выбор модели</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/prompting-and-context.html">Prompting и управление контекстом</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/rag-systems.html">RAG и retrieval-системы</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/risk-management.html">Управление рисками AI-систем</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/serving-and-operations.html">Model serving и production-эксплуатация</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/small-models-on-device.html">Небольшие модели и on-device inference</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/system-card-template.html">System card: шаблон</a></li>
+<li><a href="../../../../../../../docs/ai-engineering/training-and-adaptation.html">Обучение и адаптация моделей</a></li>
+<li><a href="../../../../../../../docs/automation.html">Автоматизация проекта</a></li>
+<li><a href="../../../../../../../docs/case-studies/quality-gates.html">Case study: покрытие локальных quality gates</a></li>
+<li><a href="../../../../../../../docs/ecosystem/repository-patterns.html">Обзор практик в репозиториях coding agents</a></li>
+<li><a href="../../../../../../../docs/fundamentals/llm-core.html">LLM: практическая база</a></li>
+<li><a href="../../../../../../../docs/mcp/tool-design.html">MCP tool design: контракт, lifecycle и evidence</a></li>
+<li><a href="../../../../../../../docs/opencode/skills-and-agents.html">Skills и агенты в OpenCode</a></li>
+<li><a href="../../../../../../../docs/opencode/token-optimization-plan.html">Оптимизация токенов и ресурсов в OpenCode</a></li>
+<li><a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">Release audit: 0.1.0-preview</a></li>
+<li><a href="../../../../../../../docs/plans/remediation-log.html">Журнал ремедиации</a></li>
+<li><a href="../../../../../../../docs/plans/remediation.html" class="active">План ремедиации репозитория</a></li>
+<li><a href="../../../../../../../docs/plans/self-review-1.0.0.html">Self-review 1.0.0</a></li>
+<li><a href="../../../../../../../docs/reference/third-party.html">Сторонние материалы и лицензии</a></li>
+<li><a href="../../../../../../../docs/sdlc/lifecycle.html">Жизненный цикл AI-разработки</a></li>
+<li><a href="../../../../../../../docs/sdlc/roles.html">Роли, skills и автономность</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/autonomy-plan.html">Autonomy plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/context-pack.html">Context pack: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/decision-log.html">Decision log: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/design.html">Design: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/eval-plan.html">Eval plan: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/incident-report.html">Incident report: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/learning-record.html">Learning record: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/release-checklist.html">Release checklist: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/review-package.html">Review package: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/risk-register.html">Risk register: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/skill-eval-case.html">Skill eval case: {{skill_id}} / {{case_id}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/system-card.html">System card: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-brief.html">Task brief: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/templates/task-contract.html">Task contract: {{title}}</a></li>
+<li><a href="../../../../../../../docs/sdlc/weaknesses.html">Слабости ИИ и контроли</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/access-policy.html">Закрытый контур</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/architecture.html">Архитектура «Ласточки»</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/faq.html">FAQ</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/limits.html">Ограничения</a></li>
+<li><a href="../../../../../../../examples/rag-offline/data/runbook.html">Runbook</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/autonomy-plan.html">Autonomy plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/context-pack.html">Context pack: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/decision-log.html">Decision log: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/design.html">Design: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/eval-plan.html">Eval plan: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/learning-record.html">Learning record: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/release-checklist.html">Release checklist: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/risk-register.html">Risk register: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/system-card.html">System card: Проверка длины входного значения</a></li>
+<li><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></li>
+</ul>
+</nav>
+<main>
+<article class="content">
+<h1 id="план-ремедиации-репозитория">План ремедиации репозитория</h1>
+<p><strong>Создан:</strong> 2026-12-09 <strong>Режим:</strong> одна задача за запуск, один PR на задачу. <strong>Владелец процесса:</strong> agent-assisted; решения человека фиксируются в колонке «Решение человека». <strong>Источник правил:</strong> <code>AGENTS.md</code>, <code>docs/QUALITY.md</code>, <code>docs/MAINTENANCE.md</code>, <code>docs/ROADMAP.md</code>.</p>
+<h2 id="как-пользоваться">Как пользоваться</h2>
+<ol>
+<li><code>STATUS</code> — показать таблицу без изменений.
+</li>
+<li><code>NEXT</code> — выполнить задачу с минимальным ID, у которой <code>status: todo</code> и все зависимости <code>done</code> или <code>waived</code>.
+</li>
+<li><code>Txx</code> — выполнить конкретную задачу.
+</li>
+<li><code>AUDIT</code> — обновить baseline и факты без исправлений.
+</li>
+<li>Один запуск — одна задача. Следующую задачу не начинать.
+</li>
+</ol>
+<p>Статусы: <code>todo</code>, <code>in_progress</code>, <code>blocked</code>, <code>done</code>, <code>waived</code>.</p>
+<ul>
+<li><code>waived</code> требует причину, владельца, дату и остаточный риск.
+</li>
+<li><code>blocked</code> требует, чего ждём и кто разблокирует.
+</li>
+<li><code>done</code> ставится только после проверок и записи evidence.
+</li>
+<li>Новые найденные пробелы добавляются как <code>T31+</code>, но не исправляются в текущем запуске.
+</li>
+</ul>
+<h2 id="baseline-на-2026-12-09">Baseline на 2026-12-09</h2>
+<p>Проверено в корне репозитория:</p>
+<table><tbody>
+<tr><td>Проверка</td><td>Результат</td></tr>
+<tr><td><code>git ls-files</code></td><td>131 отслеживаемый файл</td></tr>
+<tr><td>Документы в <code>docs/</code></td><td>62 Markdown-файла, около 37 тыс. слов</td></tr>
+<tr><td><code>python3 scripts/check_docs.py</code></td><td>PASS, 96 Markdown-файлов</td></tr>
+<tr><td><code>python3 -m unittest discover -s tests -p 'test_*.py'</code></td><td>PASS, 92 теста</td></tr>
+<tr><td><code>python3 scripts/sdlc.py check --all</code></td><td>PASS, 1 задача, gates pass/waived</td></tr>
+<tr><td><code>python3 scripts/reference_review.py --check</code></td><td>PASS после T02: 4 источника reviewed 2026-12-09</td></tr>
+<tr><td><code>python3 scripts/automate.py</code></td><td>PASS после T02</td></tr>
+<tr><td>Теги git</td><td>отсутствуют</td></tr>
+<tr><td>История</td><td>35 коммитов, основной автор один, плюс bot</td></tr>
+<tr><td><code>pyproject.toml</code>, <code>SECURITY</code>, <code>CONTRIBUTING</code>, <code>CHANGELOG</code></td><td>отсутствуют; <code>LICENSE</code> добавлена в <code>T01</code></td></tr>
+</tbody></table>
+<p>Проверены 2026-12-09 и внесены в baseline: <code>google-genai</code>, <code>huggingface-transformers</code>, <code>langchain</code>, <code>vllm</code>.</p>
+<p>Известные пробелы: нет runnable examples и измеренного эффекта; покрытие трендов неровное (A2A, computer use, voice/realtime, SLM/on-device, GraphRAG/vector DB, synthetic data, EU AI Act/GDPR/ISO 42001 и другие); нет docs site и English-версии; bus factor равен одному.</p>
+<h2 id="реестр-задач">Реестр задач</h2>
+<table><tbody>
+<tr><td>ID</td><td>P</td><td>Задача</td><td>Зависит от</td><td>Статус</td><td>Владелец</td><td>Обновлено</td><td>Критерий готовности</td><td>Решение человека</td><td>Evidence</td></tr>
+<tr><td>T00</td><td>P0</td><td>Реестр ремедиации и baseline</td><td>—</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td>Реестр и лог созданы; <code>check_docs</code> pass</td><td>—</td><td><code>docs/plans/remediation.md</code>, <code>docs/plans/remediation-log.md</code></td></tr>
+<tr><td>T01</td><td>P0</td><td>Лицензия</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td><code>LICENSE</code>, <code>NOTICE</code>/third-party, раздел в README; <code>check_docs</code> pass</td><td>MIT (выбрано 2026-12-09)</td><td><code>LICENSE</code>, <code>docs/reference/third-party.md</code>, README</td></tr>
+<tr><td>T02</td><td>P0</td><td>Зелёный reference review</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td>4 источника проверены; baseline обновлён; <code>automate.py</code> PASS</td><td>Review подтверждён; advisory не потребовался</td><td><code>docs/reference/review-log.json</code>, <code>automate.py</code> PASS</td></tr>
+<tr><td>T03</td><td>P0</td><td>Упаковка и версия</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td><code>pyproject.toml</code>, entry point, <code>--version</code>, <code>CHANGELOG.md</code>; tests pass</td><td>Без dev deps: только stdlib, backend setuptools</td><td><code>pyproject.toml</code>, <code>CHANGELOG.md</code>, CI job <code>packaging</code>, <code>automate.py</code> PASS</td></tr>
+<tr><td>T04</td><td>P0</td><td>Product scaffolding</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td>CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, issue templates, SUPPORT, GOVERNANCE</td><td>—</td><td>корневые документы, <code>.github/ISSUE_TEMPLATE/</code>, README</td></tr>
+<tr><td>T05</td><td>P0</td><td>README и positioning</td><td>T01, T03, T04</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td>README отвечает на 5 вопросов; demo; ROADMAP обновлён</td><td>Preview 0.1.0 (выбрано 2026-12-09)</td><td><code>README.md</code>, <code>docs/ROADMAP.md</code></td></tr>
+<tr><td>T06</td><td>P0</td><td>Legal/compliance map</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-09</td><td>EU AI Act/GDPR/ISO 42001 вопросы в tracker; no conclusions; release limitation</td><td>Вопросы подготовлены; ответы counsel остаются открытой зависимостью релиза</td><td><code>docs/ai-engineering/legal-review-tracker.md</code>, <code>docs/MAINTENANCE.md</code>, <code>docs/README.md</code></td></tr>
+<tr><td>T07</td><td>P1</td><td>Политика цитирования</td><td>T05</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>Решение по <code>AGENTS.md:4</code>; citations registry или inline links; QUALITY обновлён</td><td>Реестр ID без внешних ссылок (выбрано 2026-12-10)</td><td><code>AGENTS.md</code>, <code>docs/QUALITY.md</code>, <code>docs/reference/README.md</code>, <code>docs/agent-engineering/research-pipeline.md</code></td></tr>
+<tr><td>T08</td><td>P1</td><td>Расширить источники</td><td>T02, T07</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>+10–15 primary sources; sync; review log; reference green</td><td>Утверждены 13 источников (2026-12-10)</td><td><code>docs/reference/sources.json</code> (27), <code>generated/</code>, <code>review-log.json</code>, <code>reference_review.py --check</code> 0</td></tr>
+<tr><td>T09</td><td>P1</td><td>Supply chain</td><td>T03, T04</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>actions по SHA, Dependabot, CodeQL, secret scan, pin <code>@latest</code>, offline docs; CI green</td><td>Разрешён полный набор: CodeQL, Dependabot, локальный secret scan (2026-12-10)</td><td><code>.github/workflows/*</code> (SHA-пины), <code>codeql.yml</code>, <code>dependabot.yml</code>, <code>scripts/secret_scan.py</code>, <code>tests/test_secret_scan.py</code></td></tr>
+<tr><td>T10</td><td>P1</td><td>Python quality</td><td>T03</td><td>blocked</td><td>agent-assisted</td><td>2026-12-10</td><td>ruff, mypy/pyright, coverage, CI; violations fixed</td><td>Заблокировано 2026-12-10: PyPI недоступен, локальных копий ruff/mypy нет</td><td>журнал: попытки <code>uvx ruff</code>, поиск в кэшах</td></tr>
+<tr><td>T11</td><td>P1</td><td>Docs lint/link check</td><td>T03</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>markdownlint + external link check; CI; no false positives</td><td>—</td><td><code>.markdownlint-cli2.yaml</code>, <code>quality.yml</code> (lint step), formatted <code>remediation-log.md</code></td></tr>
+<tr><td>T12</td><td>P1</td><td>Evidence/case study</td><td>T02, T05</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>reproducible before/after; metrics; limitations; tracked</td><td>—</td><td><code>docs/case-studies/quality-gates.md</code>, <code>quality-gates.json</code>, <code>scripts/case_study_quality.py</code></td></tr>
+<tr><td>T13</td><td>P1</td><td>RAG example</td><td>T03, T12</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>offline runnable RAG + tests + README + synthetic data</td><td>—</td><td><code>examples/rag-offline/</code>, <code>tests/test_rag_example.py</code></td></tr>
+<tr><td>T14</td><td>P1</td><td>Agent/eval example</td><td>T03, T12</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>runnable agent + fake tools + eval harness + tests</td><td>—</td><td><code>examples/agent-eval/</code>, <code>tests/test_agent_eval.py</code></td></tr>
+<tr><td>T15</td><td>P1</td><td>Cost harness</td><td>T12</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>script measures tokens/time/retries; tests; no prices</td><td>—</td><td><code>examples/cost-harness/</code>, <code>tests/test_cost_harness.py</code></td></tr>
+<tr><td>T16</td><td>P2</td><td>Deepen RAG</td><td>T13</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>vector DB/hybrid/rerank/GraphRAG; eval; security</td><td>Scope: toy hybrid/rerank/graph; real DB/GraphRAG → T31</td><td><code>examples/rag-offline/</code> (hybrid, eval, access), <code>tests/test_rag_example.py</code>, <code>tests/test_rag_eval.py</code></td></tr>
+<tr><td>T17</td><td>P2</td><td>Deepen training</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>PEFT/LoRA/DPO/RLHF/synthetic/distill/speculative; no prices</td><td>—</td><td><code>docs/ai-engineering/training-and-adaptation.md</code>, <code>huggingface-peft</code>, <code>huggingface-trl</code></td></tr>
+<tr><td>T18</td><td>P2</td><td>Deepen multimodal</td><td>T00</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>generation/understanding, voice/realtime, eval, privacy, limits</td><td>—</td><td><code>docs/ai-engineering/multimodal-systems.md</code></td></tr>
+<tr><td>T19</td><td>P2</td><td>Trends: A2A + computer use</td><td>T07, T08</td><td>done</td><td>agent-assisted</td><td>2026-12-10</td><td>2 docs; sources; navigation</td><td>—</td><td><code>docs/agent-engineering/agent-to-agent-protocol.md</code>, <code>computer-use-agents.md</code>, <code>google-computer-use</code></td></tr>
+<tr><td>T20</td><td>P2</td><td>Trends: SLM/on-device + long context/memory</td><td>T07, T08</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td>2 docs; sources; navigation</td><td>—</td><td><code>small-models-on-device.md</code>, <code>long-context-and-memory.md</code>, <code>ollama</code>, <code>onnxruntime</code></td></tr>
+<tr><td>T21</td><td>P2</td><td>Trends: observability + guardrails/red team</td><td>T07, T08</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td>2 docs; sources; navigation</td><td>—</td><td><code>observability.md</code>, <code>guardrails-and-red-team.md</code>, <code>opentelemetry-genai</code>, <code>owasp-genai</code></td></tr>
+<tr><td>T22</td><td>P2</td><td>Trends: spec-driven + AI product UX</td><td>T07, T08</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td>2 docs; sources; navigation</td><td>—</td><td><code>spec-driven-development.md</code>, <code>ai-product-ux.md</code>, <code>spec-kit</code>, <code>microsoft-hax</code></td></tr>
+<tr><td>T23</td><td>P2</td><td>Docs site</td><td>T05, T11</td><td>blocked</td><td>agent-assisted</td><td>2026-12-11</td><td>MkDocs build + search + nav; CI build; deploy approval</td><td>Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца</td><td>проверка <code>mkdocs --version</code> и <code>pip download</code></td></tr>
+<tr><td>T24</td><td>P2</td><td>English</td><td>T05, T07</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td>EN summary + README; scope note; links</td><td>Scope: EN summary в <code>README.en.md</code>, глубокие руководства остаются русскими (решение владельца 2026-12-11)</td><td><code>README.en.md</code>, ссылки в <code>README.md</code>, строка в <code>docs/MAINTENANCE.md</code></td></tr>
+<tr><td>T25</td><td>P2</td><td>JSON Schema</td><td>T03</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td><code>task.schema.json</code>; <code>sdlc</code> validation; tests; migration</td><td>—</td><td><code>docs/sdlc/task.schema.json</code>, <code>scripts/sdlc.py</code>, 6 schema tests</td></tr>
+<tr><td>T26</td><td>P2</td><td>CLI UX</td><td>T03</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td><code>--version</code>, <code>init</code>, help, exit codes, JSON consistency; tests</td><td>—</td><td><code>scripts/sdlc.py</code>, <code>docs/sdlc/README.md</code>, 7 CLI tests</td></tr>
+<tr><td>T27</td><td>P2</td><td>Governance/bus factor</td><td>T04</td><td>todo</td><td>agent-assisted</td><td>—</td><td>GOVERNANCE, maintainers, labels, good-first-issues, external review request</td><td>Найти reviewer/approve</td><td>—</td></tr>
+<tr><td>T28</td><td>P2</td><td>Product decision</td><td>T05</td><td>todo</td><td>agent-assisted</td><td>—</td><td>positioning doc: methodology vs CLI vs SaaS; if SaaS, new backlog</td><td>Владелец</td><td>—</td></tr>
+<tr><td>T29</td><td>P0</td><td>Release v0.1.0-preview</td><td>T01–T06</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td>full P0 audit, CHANGELOG, release notes, tag; all checks pass</td><td>Разрешение на tag/release получено 2026-12-11</td><td><code>docs/plans/release-audit-0.1.0-preview.md</code>, tag <code>v0.1.0-preview</code>, GitHub release, CHANGELOG <code>[0.1.0-preview]</code></td></tr>
+<tr><td>T30</td><td>P2</td><td>Release v1.0.0</td><td>все P1/P2</td><td>todo</td><td>agent-assisted</td><td>—</td><td>full audit, all checks, docs site, evidence, tag</td><td>Разрешить release</td><td>—</td></tr>
+<tr><td>T31</td><td>P2</td><td>Real vector DB/GraphRAG</td><td>T16</td><td>done</td><td>agent-assisted</td><td>2026-12-11</td><td>real embeddings/vector DB, entity graph, eval on a real corpus</td><td>Apple on-device провайдер; remote — по ключу</td><td><code>examples/rag-real/</code>, <code>tests/test_rag_real.py</code>, eval 14 вопросов</td></tr>
+</tbody></table>
+<h2 id="принятые-решения">Принятые решения</h2>
+<ul>
+<li><strong>2026-12-09 — T01.</strong> Выбрана лицензия MIT для кода и документации. Copyright holder: <code>vampsolja</code>.
+</li>
+<li><strong>2026-12-09 — T02.</strong> 4 изменившихся источника проверены, baseline обновлён, advisory не потребовался.
+</li>
+</ul>
+<h2 id="блокеры">Блокеры</h2>
+<ul>
+<li><strong>T06 — legal review.</strong> Подготовка tracker не блокируется, но финальные выводы делает профильный специалист. До этого статус остаётся <code>pending counsel</code> или <code>not assessed</code>.
+</li>
+<li><strong>T27 — внешний reviewer.</strong> Нужен для <code>v1.0.0</code>; агент может подготовить governance и запрос, но приглашение и approve делает владелец.
+</li>
+<li><strong>T30 — release <code>v1.0.0</code>.</strong> Нужно явное разрешение и внешний reviewer по <code>T27</code>.
+</li>
+<li><strong>T23 — docs site.</strong> Нужен доступ к PyPI (MkDocs и тема) и явное разрешение на deploy; без этого возможен только локальный статический build после установки зависимостей.
+</li>
+<li><strong>Публичный репозиторий (2026-12-11).</strong> Репозиторий переведён в public владельцем; в историю нельзя добавлять секреты и личные материалы.
+</li>
+</ul>
+<h2 id="критерии-готовности-релиза">Критерии готовности релиза</h2>
+<h3 id="v0-1-0-preview">v0.1.0-preview</h3>
+<ul>
+<li>Все P0 закрыты или waived с владельцем и датой.
+</li>
+<li>Аудит и release notes: <a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">release-audit-0.1.0-preview.md</a>.
+</li>
+<li><code>automate.py</code> PASS.
+</li>
+<li>Есть LICENSE, SECURITY, CONTRIBUTING, CHANGELOG.
+</li>
+<li>README отвечает на 5 вопросов.
+</li>
+<li>Нет секретов, локальных путей и красных проверок.
+</li>
+<li>Legal review либо закрыт, либо явно ограничивает release.
+</li>
+</ul>
+<h3 id="v1-0-0">v1.0.0</h3>
+<ul>
+<li>Все P1/P2 закрыты или waived.
+</li>
+<li>CI зелёный, включая reference review, lint, типы и coverage.
+</li>
+<li>Есть runnable example и измеренный case study.
+</li>
+<li>Docs site собирается; English summary доступен.
+</li>
+<li>JSON Schema и CLI UX готовы.
+</li>
+<li>Трендовые пробелы закрыты или явно вынесены за scope с владельцем.
+</li>
+<li>Есть внешний reviewer или документированный план его привлечения.
+</li>
+</ul>
+<h2 id="правила-выполнения-задач">Правила выполнения задач</h2>
+<h3 id="документация">Документация</h3>
+<ul>
+<li>Русский язык, английские названия API и терминов сохраняются.
+</li>
+<li>Внутренние ссылки относительные; внешние адреса в Markdown не добавляются до <code>T07</code>.
+</li>
+<li>Нет меняющихся цен, рейтингов, модельных таблиц и тарифов.
+</li>
+<li>Утверждения маркируются по <code>docs/QUALITY.md</code>.
+</li>
+<li>Быстро меняющиеся страницы обновляются в <code>docs/MAINTENANCE.md</code>.
+</li>
+<li>После правок запускается <code>python3 scripts/check_docs.py</code>.
+</li>
+</ul>
+<h3 id="код">Код</h3>
+<ul>
+<li>Сохраняется стиль окружающего кода, добавляются тесты.
+</li>
+<li>Сначала узкие проверки, затем полный набор unit-тестов.
+</li>
+<li>Новые runtime-зависимости не добавляются.
+</li>
+<li>Dev-зависимости только pinned, документированные и после разрешения.
+</li>
+<li>Обновляются <code>--help</code>, README и CHANGELOG, если меняется поведение.
+</li>
+</ul>
+<h3 id="ci-и-безопасность">CI и безопасность</h3>
+<ul>
+<li>Минимальные <code>permissions</code>.
+</li>
+<li>Actions закрепляются по SHA.
+</li>
+<li>Секреты не попадают в логи и артефакты.
+</li>
+<li>Сетевые проверки выносятся в отдельный opt-in job; unit-тесты работают offline.
+</li>
+<li>Для новых actions и зависимостей нужно разрешение человека.
+</li>
+</ul>
+<h2 id="формат-записи-в-журнал">Формат записи в журнал</h2>
+<p>После каждой задачи в <code>docs/plans/remediation-log.md</code> добавляется запись:</p>
+<pre><code>## YYYY-MM-DD — Txx — done|blocked|waived
+
+Что изменено:
+- ...
+
+Проверки:
+- команда -&gt; exit code -&gt; ключевой вывод
+
+Evidence:
+- ...
+
+Остаточный риск / ограничения:
+- ...
+
+Rollback:
+- ...
+
+Следующая задача:
+- Tyy (не начинать в этом запуске)</code></pre>
+<h2 id="следующий-шаг">Следующий шаг</h2>
+<ul>
+<li><code>T29</code> закрыта: разрешение владельца получено, проведён полный прогон, созданы tag <code>v0.1.0-preview</code> и GitHub release.
+</li>
+<li>Аудит и release notes: <a href="../../../../../../../docs/plans/release-audit-0.1.0-preview.html">release-audit-0.1.0-preview.md</a>.
+</li>
+<li><code>T27</code>, <code>T28</code> и <code>T30</code> требуют решений владельца: внешний reviewer, позиционирование и release <code>v1.0.0</code>. <code>T24</code> закрыта: English scope зафиксирован как EN summary.
+</li>
+<li><code>T10</code> и <code>T23</code> остаются заблокированными: PyPI и dev-зависимости недоступны, deploy требует разрешения.
+</li>
+<li>Tag, GitHub release и публикация запрещены без отдельного разрешения.
+</li>
+</ul>
+</article>
+<div class="pager">
+<div><span>Предыдущая</span><a href="../../../../../../../index.html">AI SDLC Control Plane</a></div>
+<div style="text-align:right"><span>Следующая</span><a href="../../../../../../../examples/sdlc-demo/task-contract.html">Task contract: Проверка длины входного значения</a></div>
+</div>
+<footer class="site">Статическая документация, собранная scripts/build_site.py. Обновляется при изменении Markdown.</footer>
+</main>
+</div>
+<script>var SITE_ROOT = "../..";</script>
+<script src="search.js"></script>
+</body>
+</html>
