@@ -23,6 +23,10 @@
 - CLI получил `init` (алиас `new`), `--json` для `init`, `status`, `learn` и `migrate`, единые коды выхода и документированный контракт.
 - Добавлен RAG-пример на реальном корпусе: on-device embeddings, SQLite-векторы, BM25, entity graph и eval на документации.
 
+### Fixed
+
+- Packaging smoke в CI проверяет документированный код выхода `3` для открытых gates и код `1` для `check`.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

@@ -46,5 +46,10 @@ jobs:
       - name: Check installed CLI
         run: |
           sdlc --version
-          sdlc new ci-smoke --title "Packaging smoke" --owner ci --output work/ci-smoke
+          sdlc init ci-smoke --title "Packaging smoke" --owner ci --output work/ci-smoke
+          set +e
           sdlc status work/ci-smoke
+          status_code=$?
+          set -e
+          test "$status_code" -eq 3
+          sdlc check work/ci-smoke --json > /dev/null || test "$?" -eq 1

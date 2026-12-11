@@ -1067,3 +1067,48 @@
 **Следующая задача:**
 
 - `T24`, `T27`, `T28`, `T29` и `T30` требуют решений владельца; `T10` и `T23` заблокированы. Без внешних решений следующий шаг — подготовка release audit для `T29`, но tag/push/release запрещены без разрешения.
+
+## 2026-12-11 — T29 — подготовка (не закрыта)
+
+**Что изменено:**
+
+- Добавлен `docs/plans/release-audit-0.1.0-preview.md`: границы релиза, идентичность версии, локальные gates, статус CI, P0 readiness, блокеры, черновик release notes, rollback и вердикт.
+- `.github/workflows/quality.yml`: packaging smoke теперь проверяет документированный код `3` для `status` на задаче с открытыми gates и код `1` для `check --json`.
+- `CHANGELOG.md`: зафиксировано исправление packaging smoke.
+- `docs/plans/remediation.md`: `T29` переведена в `in_progress`; обновлены следующий шаг, блокеры и критерии preview.
+
+**Проверки:**
+
+- `python3 scripts/check_docs.py` -> 0, 124 Markdown-файла.
+- `npx --yes markdownlint-cli2@0.24.2 "**/*.md"` -> 0, 122 файла, 0 issues.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` -> 0, 200 тестов.
+- Те же тесты на Python 3.12.16 через `uv` -> 0, 200 тестов.
+- `python3 scripts/sdlc.py check --all` -> 0.
+- `python3 scripts/secret_scan.py` -> 0, 209 файлов.
+- `python3 scripts/reference_review.py --check` -> 0: 32 fingerprints, changed 0, new 0, missing 0, pending review 13.
+- `python3 scripts/automate.py` -> 0.
+- Симуляция packaging smoke: `status` -> 3, `check --json` -> 1.
+
+**CI:**
+
+- `Quality` на `0879771` падал на packaging: `sdlc status` возвращал `3`, а шаг с `bash -e` ожидал `0`. Исправление требует повторного запуска.
+- `CodeQL` на `0879771` падал потому, что code scanning не включён в настройках репозитория; это действие владельца.
+- Предыдущее падение markdownlint исправлено в `T25`.
+
+**Evidence:**
+
+- `docs/plans/release-audit-0.1.0-preview.md`.
+- `.github/workflows/quality.yml`.
+- `gh run view 48720760439 --log-failed`, `gh run view 48720760626 --log-failed`.
+
+**Остаточный риск / ограничения:**
+
+- Release не выполнен: нет разрешения на tag и GitHub release.
+- CodeQL останется красным до включения code scanning.
+- Ответы counsel по `T06` не получены; release notes не заменяют юридическую оценку.
+- `T23` docs site не входит в preview.
+- Локальная проверка packaging ограничена: editable install в CI падал после успешной сборки wheel; повторный запуск покажет результат исправления.
+
+**Rollback:**
+
+- Удалить audit-документ, вернуть прежний packaging smoke и `T29` в `todo`.
