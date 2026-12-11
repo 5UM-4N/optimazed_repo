@@ -92,6 +92,8 @@ sdlc status work/demo-task
 - [Long context и память](docs/agent-engineering/long-context-and-memory.md) — окно, память, сжатие и безопасность.
 - [Наблюдаемость AI-систем](docs/ai-engineering/observability.md) — traces, метрики, приватность телеметрии и SLO.
 - [Guardrails и red team](docs/ai-engineering/guardrails-and-red-team.md) — модель угроз, слои защиты и проверка обхода.
+- [AI product UX](docs/ai-engineering/ai-product-ux.md) — доверие, контроль, отказы и метрики взаимодействия.
+- [Spec-driven разработка](docs/agent-engineering/spec-driven-development.md) — спецификация как контракт для coding-агента.
 - [Cost harness](examples/cost-harness/README.md) — tokens, время и retries по записанным прогонам, без цен и валют.
 - [Самообучение агентов](docs/agent-engineering/self-learning.md) — как превращать corrections и failures в проверяемые правила.
 - [Skills и агенты OpenCode](docs/opencode/skills-and-agents.md) — роли и процедуры, созданные для работы с базой знаний.

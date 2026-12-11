@@ -38,6 +38,8 @@
 | [Serving и эксплуатация](ai-engineering/serving-and-operations.md) | Production serving, SLO, нагрузка, fallback, rollout, observability и privacy | Практическая процедура |
 | [Наблюдаемость AI-систем](ai-engineering/observability.md) | Traces, metrics, logs, атрибуты, приватность, SLO и стоимость телеметрии | Срез 11.12.2026; имена атрибутов сверять с соглашениями |
 | [Guardrails и red team](ai-engineering/guardrails-and-red-team.md) | Модель угроз, слои защиты, injection, процесс red team и метрики | Срез 11.12.2026; не заменяет security review |
+| [AI product UX](ai-engineering/ai-product-ux.md) | Раскрытие возможностей, доверие, контроль, отказы и метрики UX | Срез 11.12.2026; требует usability-тестов |
+| [Spec-driven разработка](agent-engineering/spec-driven-development.md) | Спецификация как контракт, критерии приёмки, трассировка и работа с агентом | Срез 11.12.2026; конкретный CLI не фиксируется |
 | [Agent gateway](ai-engineering/agent-gateway-operations.md) | Сессии, tenant isolation, capacity, metering, transport borders и graceful shutdown | Практическая процедура |
 | [Оценка AI-систем](ai-engineering/evaluation.md) | Offline/online eval, метрики, judges, safety testing и release gates | Практическая процедура |
 | [Управление AI-рисками](ai-engineering/risk-management.md) | Threat modeling, controls, eval gates, инциденты и governance | Практическая процедура; не юридическая рекомендация |

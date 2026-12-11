@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-11",
   "note": "Fingerprints are change signals, not approval. Set status to reviewed and reviewed_at only after checking the primary source.",
   "sources": [
     {
@@ -115,10 +115,10 @@
     {
       "source_id": "langchain",
       "topic": "rag-and-orchestration",
-      "sha256": "e4672f7088ffc2487e5e9208f6082394d59723a56fd3859727292daa3439fac4",
-      "characters": 230809,
+      "sha256": "996613fd4c857bf6ccc89a4a38eb744f7ee29b27774d9e6a929f971adb9f1c22",
+      "characters": 231517,
       "status": "baseline",
-      "baseline_at": "2026-12-10",
+      "baseline_at": "2026-12-11",
       "reviewed_at": null,
       "reviewer": null,
       "notes": "Fingerprint changed; content review pending."
@@ -126,10 +126,10 @@
     {
       "source_id": "langgraph",
       "topic": "agents-and-orchestration",
-      "sha256": "9c51d3b6d4622368585a4a2854367f303c6fc45275fe46c192754ff895a45abd",
-      "characters": 140943,
+      "sha256": "fa1cdb78338c5c14ebb084b4e830fbaac6c9bd11ae97a11e73e97b589e98233d",
+      "characters": 141651,
       "status": "baseline",
-      "baseline_at": "2026-12-10",
+      "baseline_at": "2026-12-11",
       "reviewed_at": null,
       "reviewer": null,
       "notes": "Fingerprint changed; content review pending."
@@ -146,6 +146,17 @@
       "notes": "Current official framework documentation checked 2026-12-02. RAG guide labels framework guidance as vendor-specific and uses it only as a pointer; no API claims to update."
     },
     {
+      "source_id": "microsoft-hax",
+      "topic": "product-and-ux",
+      "sha256": "05be7b2620e11d00221436ec222b2c2c787ad357771af03d2136e4cee9e93ed8",
+      "characters": 2939,
+      "status": "reviewed",
+      "baseline_at": "2026-12-11",
+      "reviewed_at": "2026-12-11",
+      "reviewer": "agent-assisted",
+      "notes": "Guidelines page checked 2026-12-11: 18 evidence-based guidelines for human-AI interaction, grouped by initial interaction, during interaction, when the system is wrong, and over time; workbook and design patterns. Author text summarizes principles without quoting the numbered list as a checklist."
+    },
+    {
       "source_id": "mlflow",
       "topic": "evaluation-and-operations",
       "sha256": "c597e4ba35e7413380c2d0a43fc02b2c5abbade875b40efb0e94c33f16ba724a",
@@ -159,13 +170,13 @@
     {
       "source_id": "model-context-protocol",
       "topic": "agent-tooling",
-      "sha256": "51941ad8d99bd474ad119dc9889f3cbbc047653748b63b13aba71966b0620c04",
-      "characters": 49460,
+      "sha256": "df63cfaf2900f909afc95ae7061002549eb8f9b34d92c9e3cdb5248e86e06d6d",
+      "characters": 50308,
       "status": "baseline",
-      "baseline_at": "2026-12-10",
+      "baseline_at": "2026-12-11",
       "reviewed_at": null,
       "reviewer": null,
-      "notes": "Fingerprint baseline; content review pending."
+      "notes": "Fingerprint changed; content review pending."
     },
     {
       "source_id": "neo4j-graphrag",
@@ -203,13 +214,13 @@
     {
       "source_id": "ollama",
       "topic": "inference-and-serving",
-      "sha256": "64d57e22c67ddd8eb14bd1009daa09e07d2ef1f8250c33641d1fc274ae27eba5",
-      "characters": 23984,
-      "status": "reviewed",
-      "baseline_at": "2026-12-10",
-      "reviewed_at": "2026-12-11",
-      "reviewer": "agent-assisted",
-      "notes": "Docs index checked 2026-12-11: local models on user hardware, cloud models, OpenAI/Anthropic-compatible API. Author text uses no model names or versions."
+      "sha256": "afda7ad0fcb77da7407ccc056e38555b9b9b3cbb2f3da86c84becb1360b455ae",
+      "characters": 24689,
+      "status": "baseline",
+      "baseline_at": "2026-12-11",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint changed; content review pending."
     },
     {
       "source_id": "onnxruntime",
@@ -258,10 +269,10 @@
     {
       "source_id": "promptfoo",
       "topic": "evaluation-and-operations",
-      "sha256": "c68ba0453be0121ed9f0ddafba6a06880bc57911995d0b498fb9fc877a761ee1",
-      "characters": 4265,
+      "sha256": "b383f7a04118226694d9cbc0cae0999cc0af80aacd66d8ffd1f732c984789f14",
+      "characters": 4276,
       "status": "baseline",
-      "baseline_at": "2026-12-10",
+      "baseline_at": "2026-12-11",
       "reviewed_at": null,
       "reviewer": null,
       "notes": "Fingerprint changed; content review pending."
@@ -269,13 +280,13 @@
     {
       "source_id": "pytorch",
       "topic": "data-and-training",
-      "sha256": "ffdf2f0ffd7f4ac74547a90b814719fc6339e63ae6e0ef28d1e6cb999f8ec1b3",
-      "characters": 23452,
-      "status": "reviewed",
-      "baseline_at": "2026-11-30",
-      "reviewed_at": "2026-12-02",
-      "reviewer": "agent-assisted",
-      "notes": "Current official PyTorch README checked 2026-12-02. Training guide points users to primary docs and asks them to verify versions/licenses; no code/API claims to update."
+      "sha256": "08f8538fa56c404ce97e2e770b4294bd482a751d9527bd0372970f5cb17c90f6",
+      "characters": 23263,
+      "status": "baseline",
+      "baseline_at": "2026-12-11",
+      "reviewed_at": null,
+      "reviewer": null,
+      "notes": "Fingerprint changed; content review pending."
     },
     {
       "source_id": "qdrant",
@@ -320,6 +331,17 @@
       "reviewed_at": null,
       "reviewer": null,
       "notes": "Fingerprint baseline; content review pending."
+    },
+    {
+      "source_id": "spec-kit",
+      "topic": "agent-tooling",
+      "sha256": "6f070c9d0898e94ae04edf2b119b01841bc516180cf0eb434dd6c8a31f8a558e",
+      "characters": 12980,
+      "status": "reviewed",
+      "baseline_at": "2026-12-11",
+      "reviewed_at": "2026-12-11",
+      "reviewer": "agent-assisted",
+      "notes": "README checked 2026-12-11: spec-driven flow from constitution and specification through plan, tasks, implementation and convergence; bug-fix and idea-assessment extensions; templates and presets. Author text describes the method, not CLI flags or version numbers."
     },
     {
       "source_id": "vllm",

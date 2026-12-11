@@ -6,7 +6,7 @@
 
 | Этап | Что учитывать | Текущее покрытие |
 |---|---|---|
-| Проблема и продукт | Пользовательская задача, критерии ценности, baseline без ИИ, цена ошибки, UX и human-in-the-loop | [Постановка задачи и выбор модели](problem-framing-and-model-choice.md); [human oversight](human-oversight.md) |
+| Проблема и продукт | Пользовательская задача, критерии ценности, baseline без ИИ, цена ошибки, UX и human-in-the-loop | [Постановка задачи и выбор модели](problem-framing-and-model-choice.md); [human oversight](human-oversight.md); [AI product UX](ai-product-ux.md) |
 | Данные | Источники, лицензии, согласие, качество, смещения, разметка, приватность, хранение и удаление | [Подготовка и управление данными](data-governance.md) |
 | Модель | Критерии выбора, возможности и ограничения, hosted/local, лицензия, контекст и мультимодальность | [Постановка задачи и выбор модели](problem-framing-and-model-choice.md); [predictive ML](predictive-ml.md); [мультимодальные системы](multimodal-systems.md); [LLM](../fundamentals/llm-core.md) |
 | Обучение и адаптация | Подготовка данных, fine-tuning, PEFT/LoRA, предпочтения, synthetic data, distillation, speculative decoding, воспроизводимость и сравнение с baseline | [Обучение и адаптация моделей](training-and-adaptation.md); [predictive ML](predictive-ml.md) |

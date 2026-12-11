@@ -1,0 +1,4 @@
+source_id=spec-kit
+topic=agent-tooling
+normalized_text_sha256=6f070c9d0898e94ae04edf2b119b01841bc516180cf0eb434dd6c8a31f8a558e
+normalized_text_characters=12980

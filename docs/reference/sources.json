@@ -148,5 +148,15 @@
     "id": "google-computer-use",
     "topic": "agents-and-orchestration",
     "url": "https://aistudio.google.com/docs/computer-use"
+  },
+  {
+    "id": "spec-kit",
+    "topic": "agent-tooling",
+    "url": "https://github.com/github/spec-kit"
+  },
+  {
+    "id": "microsoft-hax",
+    "topic": "product-and-ux",
+    "url": "https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/"
   }
 ]

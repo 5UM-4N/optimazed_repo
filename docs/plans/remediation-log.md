@@ -896,3 +896,44 @@
 **Следующая задача:**
 
 - `T22` (не начинать в этом запуске); spec-driven разработка и AI product UX.
+
+## 2026-12-11 — T22 — done
+
+**Что изменено:**
+
+- Добавлен `docs/agent-engineering/spec-driven-development.md`: когда SDD оправдан, артефакты (принципы, спецификация, план, задачи, реализация, сверка), качество критериев приёмки, спецификация как eval, работа с агентом, изменение спецификации, антипаттерны и чек-лист.
+- Добавлен `docs/ai-engineering/ai-product-ux.md`: калибровка доверия, раскрытие возможностей, неопределённость, контроль и исправление, обратная связь, состояния отказа, задержка, human oversight, доступность, метрики, антипаттерны и чек-лист.
+- Добавлены источники `spec-kit` и `microsoft-hax` (тема `product-and-ux`); оба помечены `reviewed` 2026-12-11.
+- Навигация: `README.md`, `docs/README.md`, `docs/ROADMAP.md` (раздел 12), `docs/ai-engineering/README.md`, `CHANGELOG.md`.
+
+**Проверки:**
+
+- `python3 scripts/check_docs.py` -> 0, 122 Markdown-файла.
+- `npx --yes markdownlint-cli2@0.24.2 "**/*.md"` -> 0, 120 файлов, 0 issues.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` -> 0, 166 тестов.
+- `python3 scripts/reference_review.py --check` -> 0: 32 fingerprints, changed 0, new 0, missing 0, pending review 13.
+- `python3 scripts/secret_scan.py` -> 0, 200 файлов, 0 находок.
+- `python3 scripts/automate.py` -> 0.
+
+**Evidence:**
+
+- `docs/agent-engineering/spec-driven-development.md`, `docs/ai-engineering/ai-product-ux.md`.
+- `docs/reference/sources.json` (32), `docs/reference/generated/spec-kit.txt`, `docs/reference/generated/microsoft-hax.txt`.
+- `docs/plans/remediation.md`, строка `T22`.
+
+**Остаточный риск / ограничения:**
+
+- Метод SDD не гарантирует корректность самой спецификации; полный набор артефактов избыточен для малых задач.
+- UX-материал не заменяет usability-тестирование и локализацию под домен и аудиторию.
+- Нет собственных измерений калибровки доверия и UX-метрик продукта.
+- При синхронизации изменились fingerprints `pytorch` и `ollama`, поэтому их статус автоматически вернулся в `baseline`; содержание в этой задаче не перепроверялось.
+- Также изменились fingerprints `langchain`, `langgraph`, `model-context-protocol` и `promptfoo`; они и раньше были `baseline`.
+- Star counts и другие меняющиеся показатели из источников в авторский текст не переносились.
+
+**Rollback:**
+
+- Удалить два документа и два generated-файла, убрать записи источников, навигацию и пункты ROADMAP, вернуть `T22` в `todo`; восстановить прежние fingerprints нельзя без повторной синхронизации.
+
+**Следующая задача:**
+
+- `T23` (не начинать в этом запуске); docs site. Deploy требует явного разрешения владельца.
