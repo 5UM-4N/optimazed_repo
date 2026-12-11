@@ -94,7 +94,7 @@ def markdownlint_probe(directory: Path) -> dict[str, object]:
     }
 
 
-def secret_probes(directory: Path) -> dict[str, object]:
+def secret_probes(root: Path) -> dict[str, object]:
     positives = {
         "private-key": "-----BEGIN " + "RSA PRIVATE KEY-----\n",
         "aws-access-key": "AKIA" + "A" * 16 + "\n",
@@ -114,12 +114,12 @@ def secret_probes(directory: Path) -> dict[str, object]:
     files: list[Path] = []
     expected: dict[str, bool] = {}
     for name, text in {**positives, **negatives}.items():
-        path = directory / f"{name}.txt"
+        path = root / f"{name}.txt"
         path.write_text(text, encoding="utf-8")
         files.append(path)
         expected[name] = name in positives
 
-    findings = secret_scan.scan_paths(files, directory)
+    findings = secret_scan.scan_paths(files, root)
     found = {finding["rule"] for finding in findings}
     detected_names = {Path(finding["path"]).stem for finding in findings}
 
@@ -151,13 +151,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     directory = Path(tempfile.mkdtemp(prefix=".case-study-", dir=ROOT))
+    secret_dir = Path(tempfile.mkdtemp(prefix="sdlc-secret-probe-"))
     try:
         repo = repo_scan_metrics()
         markdown_results, markdown_ms = timed(lambda: markdown_probes(directory))
-        secret_results, secret_ms = timed(lambda: secret_probes(directory))
+        secret_results, secret_ms = timed(lambda: secret_probes(secret_dir))
         lint_result = markdownlint_probe(directory)
     finally:
         shutil.rmtree(directory, ignore_errors=True)
+        shutil.rmtree(secret_dir, ignore_errors=True)
 
     report = {
         "generated_at": time.strftime("%Y-%m-%d"),
