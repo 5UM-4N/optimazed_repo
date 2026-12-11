@@ -68,7 +68,7 @@
 | T20 | P2 | Trends: SLM/on-device + long context/memory | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `small-models-on-device.md`, `long-context-and-memory.md`, `ollama`, `onnxruntime` |
 | T21 | P2 | Trends: observability + guardrails/red team | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `observability.md`, `guardrails-and-red-team.md`, `opentelemetry-genai`, `owasp-genai` |
 | T22 | P2 | Trends: spec-driven + AI product UX | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `spec-driven-development.md`, `ai-product-ux.md`, `spec-kit`, `microsoft-hax` |
-| T23 | P2 | Docs site | T05, T11 | todo | agent-assisted | — | MkDocs build + search + nav; CI build; deploy approval | Разрешить Pages/deploy | — |
+| T23 | P2 | Docs site | T05, T11 | blocked | agent-assisted | 2026-12-11 | MkDocs build + search + nav; CI build; deploy approval | Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца | проверка `mkdocs --version` и `pip download` | — |
 | T24 | P2 | English | T05, T07 | todo | agent-assisted | — | EN summary + README; scope note; links | Выбрать scope | — |
 | T25 | P2 | JSON Schema | T03 | todo | agent-assisted | — | `task.schema.json`; `sdlc` validation; tests; migration | — | — |
 | T26 | P2 | CLI UX | T03 | todo | agent-assisted | — | `--version`, `init`, help, exit codes, JSON consistency; tests | — | — |
@@ -88,6 +88,7 @@
 - **T06 — legal review.** Подготовка tracker не блокируется, но финальные выводы делает профильный специалист. До этого статус остаётся `pending counsel` или `not assessed`.
 - **T27 — внешний reviewer.** Нужен для `v1.0.0`; агент может подготовить governance и запрос, но приглашение и approve делает владелец.
 - **T29 и T30 — release.** Нужно явное разрешение на tag, push и публикацию.
+- **T23 — docs site.** Нужен доступ к PyPI (MkDocs и тема) и явное разрешение на deploy; без этого возможен только локальный статический build после установки зависимостей.
 
 ## Критерии готовности релиза
 
@@ -165,6 +166,6 @@ Rollback:
 
 ## Следующий шаг
 
-- `NEXT` выберет `T23` — минимальный ID с `status: todo` и выполненными зависимостями; для deploy нужен явный ответ владельца.
-- `T23` добавляет docs site (MkDocs build, search, nav) и CI build; deploy не выполняется без разрешения.
-- `T10` остаётся заблокированной до доступа к PyPI; `T31` и `T23` не требуют runtime-зависимостей.
+- `NEXT` пропустит `T23` (blocked) и выберет `T24` — но его scope требует решения владельца; без решения следующий исполнимый кандидат — `T25`.
+- `T25` добавляет JSON Schema задачи, валидацию в `sdlc`, тесты и миграцию.
+- `T10` и `T23` остаются заблокированными; `T31` и `T25` не требуют runtime-зависимостей.
