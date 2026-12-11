@@ -66,7 +66,7 @@
 | T18 | P2 | Deepen multimodal | T00 | done | agent-assisted | 2026-12-10 | generation/understanding, voice/realtime, eval, privacy, limits | — | `docs/ai-engineering/multimodal-systems.md` |
 | T19 | P2 | Trends: A2A + computer use | T07, T08 | done | agent-assisted | 2026-12-10 | 2 docs; sources; navigation | — | `docs/agent-engineering/agent-to-agent-protocol.md`, `computer-use-agents.md`, `google-computer-use` |
 | T20 | P2 | Trends: SLM/on-device + long context/memory | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `small-models-on-device.md`, `long-context-and-memory.md`, `ollama`, `onnxruntime` |
-| T21 | P2 | Trends: observability + guardrails/red team | T07, T08 | todo | agent-assisted | — | 2 docs; sources; navigation | — | — |
+| T21 | P2 | Trends: observability + guardrails/red team | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `observability.md`, `guardrails-and-red-team.md`, `opentelemetry-genai`, `owasp-genai` |
 | T22 | P2 | Trends: spec-driven + AI product UX | T07, T08 | todo | agent-assisted | — | 2 docs; sources; navigation | — | — |
 | T23 | P2 | Docs site | T05, T11 | todo | agent-assisted | — | MkDocs build + search + nav; CI build; deploy approval | Разрешить Pages/deploy | — |
 | T24 | P2 | English | T05, T07 | todo | agent-assisted | — | EN summary + README; scope note; links | Выбрать scope | — |
@@ -165,6 +165,6 @@ Rollback:
 
 ## Следующий шаг
 
-- `NEXT` выберет `T21` — минимальный ID с `status: todo` и выполненными зависимостями.
-- `T21` добавляет документы про observability и guardrails/red team с источниками и навигацией.
-- `T10` остаётся заблокированной до доступа к PyPI; `T31` и `T21` не требуют runtime-зависимостей.
+- `NEXT` выберет `T22` — минимальный ID с `status: todo` и выполненными зависимостями.
+- `T22` добавляет документы про spec-driven разработку и AI product UX с источниками и навигацией.
+- `T10` остаётся заблокированной до доступа к PyPI; `T31` и `T22` не требуют runtime-зависимостей.

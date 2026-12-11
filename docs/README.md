@@ -36,6 +36,8 @@
 | [Небольшие модели и on-device](ai-engineering/small-models-on-device.md) | Квантование, рантаймы, память, тепло, приватность и eval на устройстве | Срез 11.12.2026; без рейтингов и цен |
 | [Long context и память](agent-engineering/long-context-and-memory.md) | Окно, рабочий контекст, виды памяти, сжатие, eval и безопасность | Срез 11.12.2026; лимиты сверять с моделью |
 | [Serving и эксплуатация](ai-engineering/serving-and-operations.md) | Production serving, SLO, нагрузка, fallback, rollout, observability и privacy | Практическая процедура |
+| [Наблюдаемость AI-систем](ai-engineering/observability.md) | Traces, metrics, logs, атрибуты, приватность, SLO и стоимость телеметрии | Срез 11.12.2026; имена атрибутов сверять с соглашениями |
+| [Guardrails и red team](ai-engineering/guardrails-and-red-team.md) | Модель угроз, слои защиты, injection, процесс red team и метрики | Срез 11.12.2026; не заменяет security review |
 | [Agent gateway](ai-engineering/agent-gateway-operations.md) | Сессии, tenant isolation, capacity, metering, transport borders и graceful shutdown | Практическая процедура |
 | [Оценка AI-систем](ai-engineering/evaluation.md) | Offline/online eval, метрики, judges, safety testing и release gates | Практическая процедура |
 | [Управление AI-рисками](ai-engineering/risk-management.md) | Threat modeling, controls, eval gates, инциденты и governance | Практическая процедура; не юридическая рекомендация |

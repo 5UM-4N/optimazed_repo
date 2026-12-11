@@ -131,10 +131,10 @@
 
 - [x] A2A: обнаружение, задачи, аутентификация, мультиарендность и наблюдаемость.
 - [x] Computer use: петля шага, песочница, injection, eval и стоимость.
-- [ ] SLM/on-device и long context/memory.
 - [x] SLM/on-device: квантование, рантаймы, память, приватность и eval на устройстве.
 - [x] Long context и память: окно, память, сжатие и безопасность.
-- [ ] Observability и guardrails/red team.
+- [x] Observability: traces, метрики, приватность телеметрии и SLO.
+- [x] Guardrails и red team: слои защиты, injection и процесс проверки.
 - [ ] Spec-driven разработка и AI product UX.
 
 ## Правило приоритета

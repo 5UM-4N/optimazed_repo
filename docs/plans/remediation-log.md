@@ -857,3 +857,42 @@
 **Следующая задача:**
 
 - `T21` (не начинать в этом запуске); observability и guardrails/red team.
+
+## 2026-12-11 — T21 — done
+
+**Что изменено:**
+
+- Добавлен `docs/ai-engineering/observability.md`: три сигнала и eval как четвёртый, отличия от классического APM, модель span-ов, безопасные атрибуты, GenAI-соглашения, приватность телеметрии, кардинальность и стоимость, качество и дрейф, агенты и распределённые вызовы, SLO, антипаттерны и чек-лист.
+- Добавлен `docs/ai-engineering/guardrails-and-red-team.md`: модель угроз, слои защиты, prompt injection, процесс red team, набор тестов, метрики, агентные риски, production guardrails, антипаттерны и чек-лист.
+- Навигация: `README.md`, `docs/README.md`, `docs/ROADMAP.md` (раздел 12), `docs/ai-engineering/README.md` (безопасность и эксплуатация), `CHANGELOG.md`.
+- Новых источников не добавлено: использованы проверенные `opentelemetry-genai`, `owasp-genai`, `vllm`, `mlflow`, `nist-ai-rmf`.
+
+**Проверки:**
+
+- `python3 scripts/check_docs.py` -> 0, 120 Markdown-файлов.
+- `npx --yes markdownlint-cli2@0.24.2 "**/*.md"` -> 0, 118 файлов, 0 issues.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` -> 0, 166 тестов.
+- `python3 scripts/reference_review.py --check` -> 0: 30 fingerprints, changed 0, new 0, missing 0, pending review 11.
+- `python3 scripts/secret_scan.py` -> 0, 196 файлов, 0 находок.
+- `python3 scripts/automate.py` -> 0.
+
+**Evidence:**
+
+- `docs/ai-engineering/observability.md`, `docs/ai-engineering/guardrails-and-red-team.md`.
+- `docs/plans/remediation.md`, строка `T21`.
+
+**Остаточный риск / ограничения:**
+
+- Имена атрибутов и версии GenAI-соглашений не фиксируются; материал требует сверки с первоисточником.
+- Нет собственных измерений стоимости телеметрии, задержки guardrails и эффективности red team.
+- Каталог угроз концептуальный и не заменяет профильный security review.
+- Юридические аспекты тестирования, согласий и раскрытия уязвимостей не оценивались.
+- `promptfoo` и `inspect-ai` остаются в статусе `baseline`: их содержание в этой задаче не перепроверялось, поэтому конкретные возможности не заявляются.
+
+**Rollback:**
+
+- Удалить два документа, убрать навигацию и пункты ROADMAP, вернуть `T21` в `todo`.
+
+**Следующая задача:**
+
+- `T22` (не начинать в этом запуске); spec-driven разработка и AI product UX.

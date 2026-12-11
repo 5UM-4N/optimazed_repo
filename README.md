@@ -90,6 +90,8 @@ sdlc status work/demo-task
 - [Computer use](docs/agent-engineering/computer-use-agents.md) — управление интерфейсом, песочница и проверки безопасности.
 - [Небольшие модели и on-device](docs/ai-engineering/small-models-on-device.md) — квантование, рантаймы, приватность и eval на устройстве.
 - [Long context и память](docs/agent-engineering/long-context-and-memory.md) — окно, память, сжатие и безопасность.
+- [Наблюдаемость AI-систем](docs/ai-engineering/observability.md) — traces, метрики, приватность телеметрии и SLO.
+- [Guardrails и red team](docs/ai-engineering/guardrails-and-red-team.md) — модель угроз, слои защиты и проверка обхода.
 - [Cost harness](examples/cost-harness/README.md) — tokens, время и retries по записанным прогонам, без цен и валют.
 - [Самообучение агентов](docs/agent-engineering/self-learning.md) — как превращать corrections и failures в проверяемые правила.
 - [Skills и агенты OpenCode](docs/opencode/skills-and-agents.md) — роли и процедуры, созданные для работы с базой знаний.
