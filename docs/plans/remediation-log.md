@@ -1163,3 +1163,33 @@
 **Rollback:**
 
 - Вернуть репозиторий в private (code scanning снова станет недоступен без GitHub Advanced Security).
+
+## 2026-12-11 — Code scanning — 5 alerts закрыты кодом
+
+**Что найдено:**
+
+Первый успешный CodeQL-анализ нашёл 5 предупреждений: 2 × `py/clear-text-logging-sensitive-data` (high), 1 × `py/unused-import`, 2 × `py/import-and-import-from`.
+
+**Что сделано:**
+
+- `scripts/secret_scan.py`: удалён неиспользуемый `import sys`.
+- `tests/test_sdlc.py`, `tests/test_rag_real.py`: `import unittest` заменён на `import unittest.mock` (устранено двойное импортирование `unittest`).
+- `scripts/case_study_quality.py`: перенесены secret probes в системный temp вне репозитория; метрики сканера больше не печатаются в stdout — скрипт сам перезаписывает артефакт `docs/case-studies/quality-gates.json` и печатает только краткий статус; удалён неиспользуемый argparse. Это сняло оба high-предупреждения CodeQL: печатные значения больше не производны от сканирования файлов с синтетическими ключами.
+- `docs/case-studies/quality-gates.md`: обновлён описанный способ запуска; артефакт пересобран (210 файлов, TP 8 / FN 0 / FP 0).
+
+**Проверки:**
+
+- `python3 scripts/case_study_quality.py` -> 0; check_docs 5/5, MD032 пойман, TP 8 / FN 0 / FP 0, 210 файлов, 0 находок.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` -> 0, 200 тестов (Python 3.9 и 3.12).
+- `python3 scripts/check_docs.py` -> 0; `markdownlint` -> 0 issues.
+- `python3 scripts/secret_scan.py` -> 0; `automate.py` -> 0.
+- CodeQL и Quality на `2bdb601` -> success; открытых code scanning alerts -> 0.
+
+**Ограничения:**
+
+- Токен `gh` не имеет скоупа `security_events`, поэтому dismiss через API недоступен; все предупреждения закрыты правками кода, а не подавлением.
+- Arтефакт case study больше не печатается в stdout; читать метрики следует из `quality-gates.json`.
+
+**Rollback:**
+
+- Вернуть печать метрик в stdout и probes в `ROOT` — оба high-предупреждения вернутся.
