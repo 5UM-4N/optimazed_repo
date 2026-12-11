@@ -1,6 +1,6 @@
 # Release audit: 0.1.0-preview
 
-- Статус: аудит подготовлен; release не разрешён и не выполнен.
+- Статус: release выполнен 2026-12-11 (tag и GitHub release); аудит сохраняется как evidence.
 - Дата: 2026-12-11.
 - Владелец решения: `vampsolja`.
 - Риск: medium; tag и GitHub release без публикации пакета и deploy.
@@ -106,4 +106,4 @@
 
 ## Вердикт
 
-`0.1.0-preview` готов как кандидат после явного разрешения владельца на tag/release. Локальные gates, Quality и CodeQL зелёные. Для `v1.0.0` проект не готов: нет внешнего reviewer, docs site, ответов counsel и полного CI-истории.
+Разрешение владельца получено 2026-12-11. Перед tag выполнен полный прогон по репозиторию: compileall на Python 3.9 и 3.12, 200 тестов на обеих версиях, check_docs, markdownlint, secret scan, reference review, automate, SDLC check и smoke всех примеров. Tag и GitHub release созданы после зелёного CI. Для `v1.0.0` проект не готов: нет внешнего reviewer, docs site, ответов counsel и полного CI-истории.
