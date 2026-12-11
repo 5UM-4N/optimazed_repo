@@ -683,7 +683,7 @@ class SdlcTests(unittest.TestCase):
         example = Path(__file__).resolve().parents[1] / "examples" / "sdlc-demo"
         if not example.exists():
             self.skipTest("demo example is not created yet")
-        errors, warnings, manifest = sdlc.validate_task(example)
+        errors, _warnings, manifest = sdlc.validate_task(example)
         self.assertEqual(errors, [])
         self.assertIsNotNone(manifest)
         self.assertEqual(sdlc.next_gate(sdlc.gate_report(manifest)), None)

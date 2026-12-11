@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import typing
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
-
 
 DEFAULT_RUNS = Path(__file__).resolve().parent / "runs.jsonl"
 VALID_STATUSES = {"ok", "failed"}
@@ -59,7 +59,7 @@ def _non_negative_number(value: object, field: str, where: str) -> float:
 
 def parse_record(raw: object, where: str) -> RunRecord:
     if not isinstance(raw, dict):
-        raise ValueError(f"{where}: record must be an object")
+        raise TypeError(f"{where}: record must be an object")
     missing = REQUIRED_FIELDS - set(raw)
     if missing:
         raise ValueError(f"{where}: missing fields: {', '.join(sorted(missing))}")
@@ -121,7 +121,7 @@ def _validate_attempt_sequence(records: Iterable[RunRecord]) -> None:
             raise ValueError(f"task {task_id}: attempts must be contiguous from 1")
 
 
-def summarize(records: list[RunRecord]) -> dict[str, object]:
+def summarize(records: list[RunRecord]) -> dict[str, typing.Any]:
     if not records:
         raise ValueError("no records to summarize")
 
@@ -160,16 +160,16 @@ def summarize(records: list[RunRecord]) -> dict[str, object]:
     }
 
 
-def render(summary: dict[str, object]) -> str:
+def render(summary: dict[str, typing.Any]) -> str:
     lines = [
-        f"Tasks: {summary['tasks']}  attempts: {summary['attempts']}  "
+        f"Tasks: {summary['tasks']}  attempts: {summary['attempts']}  " +
         f"retries: {summary['retries']}  retried tasks: {summary['retried_tasks']}",
-        f"Success: {summary['successful_tasks']}/{summary['tasks']} "
+        f"Success: {summary['successful_tasks']}/{summary['tasks']} " +
         f"({summary['success_rate']:.2f})  failed attempts: {summary['failed_attempts']}",
-        f"Tokens: {summary['total_tokens']} "
-        f"(prompt {summary['prompt_tokens']}, completion {summary['completion_tokens']})  "
+        f"Tokens: {summary['total_tokens']} " +
+        f"(prompt {summary['prompt_tokens']}, completion {summary['completion_tokens']})  " +
         f"avg per task: {summary['avg_tokens_per_task']:.2f}",
-        f"Time: {summary['total_duration_ms']} ms  "
+        f"Time: {summary['total_duration_ms']} ms  " +
         f"avg per attempt: {summary['avg_duration_ms']} ms",
         "No prices or currency are computed.",
     ]

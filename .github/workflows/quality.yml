@@ -29,6 +29,14 @@ jobs:
         run: python3 scripts/prompt_inventory.py
       - name: Test local tooling
         run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Lint Python with ruff
+        run: |
+          python3 -m pip install --disable-pip-version-check "ruff==0.17.7"
+          ruff check scripts examples tests
+      - name: Type-check with pyright
+        run: npx --yes pyright@1.1.410 scripts examples tests
+      - name: Measure test coverage
+        run: python3 scripts/coverage_report.py --min 50
       - name: Scan for committed secrets
         run: python3 scripts/secret_scan.py
 

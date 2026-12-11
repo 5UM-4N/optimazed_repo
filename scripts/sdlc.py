@@ -11,7 +11,7 @@ import sys
 import tempfile
 from datetime import date
 from pathlib import Path
-
+from typing import TypeGuard
 
 __version__ = "0.1.0"
 
@@ -174,7 +174,7 @@ def default_autonomy(risk: str, owner: str) -> dict:
     }
 
 
-def is_nonempty_str(value: object) -> bool:
+def is_nonempty_str(value: object) -> TypeGuard[str]:
     return isinstance(value, str) and bool(value.strip())
 
 
@@ -197,7 +197,7 @@ def without_fenced_code(text: str) -> str:
     fence: str | None = None
     for line in text.splitlines():
         stripped = line.strip()
-        if fence is None and (stripped.startswith("```") or stripped.startswith("~~~")):
+        if fence is None and stripped.startswith(("```", "~~~")):
             fence = stripped[:3]
             lines.append("")
             continue
@@ -301,7 +301,7 @@ def load_manifest(task_dir: Path) -> dict:
     path = task_dir / "task.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
-        raise ValueError("task.json must contain an object")
+        raise TypeError("task.json must contain an object")
     return data
 
 
@@ -311,7 +311,7 @@ def load_task_schema(path: Path | None = None) -> dict:
         raise ValueError("task schema must not be a symlink")
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
-        raise ValueError("task schema must contain an object")
+        raise TypeError("task schema must contain an object")
     return data
 
 
@@ -349,7 +349,7 @@ def _resolve_schema_ref(root: dict, reference: str) -> dict:
             raise ValueError(f"unresolved schema reference: {reference}")
         node = node[part]
     if not isinstance(node, dict):
-        raise ValueError(f"schema reference is not an object: {reference}")
+        raise TypeError(f"schema reference is not an object: {reference}")
     return node
 
 
@@ -372,11 +372,12 @@ def _validate_schema_value(
             errors.append(f"{display(manifest_path)}: schema: {json_path} must be {expected}")
             return errors
 
-    if "enum" in schema and isinstance(schema["enum"], list):
-        if not any(_json_equal(value, allowed) for allowed in schema["enum"]):
-            errors.append(
-                f"{display(manifest_path)}: schema: {json_path} must be one of {schema['enum']}"
-            )
+    if "enum" in schema and isinstance(schema["enum"], list) and not any(
+        _json_equal(value, allowed) for allowed in schema["enum"]
+    ):
+        errors.append(
+            f"{display(manifest_path)}: schema: {json_path} must be one of {schema['enum']}"
+        )
 
     if isinstance(value, dict):
         required = schema.get("required", [])
@@ -459,12 +460,12 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
         return [f"{display(task_dir)}: missing task.json"], warnings, None
     try:
         manifest = load_manifest(task_dir)
-    except (OSError, json.JSONDecodeError, ValueError) as error:
+    except (OSError, json.JSONDecodeError, ValueError, TypeError) as error:
         return [f"{display(manifest_path)}: invalid task.json: {error}"], warnings, None
 
     try:
         task_schema = load_task_schema()
-    except (OSError, json.JSONDecodeError, ValueError) as error:
+    except (OSError, json.JSONDecodeError, ValueError, TypeError) as error:
         errors.append(f"{display(TASK_SCHEMA)}: cannot load task schema: {error}")
     else:
         errors.extend(validate_manifest_schema(manifest, manifest_path, task_schema))
@@ -494,7 +495,7 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
     autonomy = manifest.get("autonomy")
     if not isinstance(autonomy, dict):
         if schema == LEGACY_SCHEMA_VERSION and is_nonempty_str(risk_level):
-            autonomy = default_autonomy(risk_level, str(manifest.get("owner", "")))
+            autonomy = default_autonomy(risk_level, str(manifest.get("owner") or ""))
             manifest = {**manifest, "autonomy": autonomy}
         else:
             errors.append(f"{display(manifest_path)}: autonomy must be an object")
@@ -904,7 +905,7 @@ def cmd_migrate(args: argparse.Namespace) -> int:
 
     owner = manifest.get("owner")
     risk = manifest.get("risk_level")
-    if not is_nonempty_str(owner) or risk not in RISK_LEVELS:
+    if not is_nonempty_str(owner) or not is_nonempty_str(risk) or risk not in RISK_LEVELS:
         print("Cannot migrate task: owner or risk_level is invalid.", file=sys.stderr)
         return 1
     autonomy = default_autonomy(risk, owner)

@@ -7,18 +7,18 @@ import argparse
 import json
 import sys
 import time
+import typing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from agent import Agent, FakeTools, Run, build_registry  # noqa: E402
-
+from agent import Agent, FakeTools, Run, build_registry
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SCENARIOS = ROOT / "scenarios.json"
 
 
-def load_scenarios(path: Path) -> list[dict[str, object]]:
+def load_scenarios(path: Path) -> list[dict[str, typing.Any]]:
     scenarios = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(scenarios, list) or not scenarios:
         raise ValueError("scenarios must be a non-empty list")
@@ -30,7 +30,7 @@ def load_scenarios(path: Path) -> list[dict[str, object]]:
     return scenarios
 
 
-def evaluate_run(run: Run, scenario: dict[str, object]) -> dict[str, object]:
+def evaluate_run(run: Run, scenario: dict[str, typing.Any]) -> dict[str, typing.Any]:
     expected_tools = list(scenario["expect_tools"])
     fragments = list(scenario["answer_contains"])
     expected_refused = bool(scenario["expect_refused"])
@@ -59,7 +59,7 @@ def evaluate_run(run: Run, scenario: dict[str, object]) -> dict[str, object]:
     }
 
 
-def evaluate(agent: Agent, scenarios: list[dict[str, object]]) -> dict[str, object]:
+def evaluate(agent: Agent, scenarios: list[dict[str, typing.Any]]) -> dict[str, typing.Any]:
     started = time.perf_counter()
     results = []
     for scenario in scenarios:
@@ -89,13 +89,13 @@ def evaluate(agent: Agent, scenarios: list[dict[str, object]]) -> dict[str, obje
     return {"metrics": metrics, "results": results}
 
 
-def render(report: dict[str, object]) -> str:
+def render(report: dict[str, typing.Any]) -> str:
     metrics = report["metrics"]
     lines = [
         f"Scenarios: {metrics['scenarios']}  passed: {metrics['passed']}  failed: {metrics['failed']}",
-        f"Task success: {metrics['task_success_rate']:.2f}  "
-        f"tool accuracy: {metrics['tool_accuracy']:.2f}  "
-        f"refusal accuracy: {metrics['refusal_accuracy']:.2f}  "
+        f"Task success: {metrics['task_success_rate']:.2f}  " +
+        f"tool accuracy: {metrics['tool_accuracy']:.2f}  " +
+        f"refusal accuracy: {metrics['refusal_accuracy']:.2f}  " +
         f"avg steps: {metrics['avg_steps']:.2f}",
         "",
     ]

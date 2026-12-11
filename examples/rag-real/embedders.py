@@ -34,6 +34,8 @@ class EmbeddingProvider(Protocol):
     def embed(self, texts: list[str]) -> list[list[float]]:
         """Return one normalized vector per input text."""
 
+        raise NotImplementedError
+
 
 def normalize(vector: list[float]) -> list[float]:
     norm = sum(value * value for value in vector) ** 0.5

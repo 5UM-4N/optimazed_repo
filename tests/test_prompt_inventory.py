@@ -3,11 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "prompt_inventory.py"
 SPEC = importlib.util.spec_from_file_location("prompt_inventory", SCRIPT)
-INVENTORY = importlib.util.module_from_spec(SPEC)
+assert SPEC is not None
 assert SPEC.loader is not None
+INVENTORY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(INVENTORY)
 
 

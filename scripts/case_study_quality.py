@@ -9,15 +9,15 @@ import subprocess
 import sys
 import tempfile
 import time
+import typing
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "docs" / "case-studies" / "quality-gates.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import check_docs  # noqa: E402
-import secret_scan  # noqa: E402
+import check_docs
+import secret_scan
 
 
 def timed(function):
@@ -26,7 +26,7 @@ def timed(function):
     return result, round((time.perf_counter() - started) * 1000, 1)
 
 
-def markdown_probes(directory: Path) -> list[dict[str, object]]:
+def markdown_probes(directory: Path) -> list[dict[str, typing.Any]]:
     clean = directory / "clean.md"
     clean.write_text("# Clean\n\nText without defects.\n", encoding="utf-8")
 
@@ -67,7 +67,7 @@ def markdown_probes(directory: Path) -> list[dict[str, object]]:
     return results
 
 
-def markdownlint_probe(directory: Path) -> dict[str, object]:
+def markdownlint_probe(directory: Path) -> dict[str, typing.Any]:
     probe = directory / "list.md"
     probe.write_text("# List\n\nParagraph without blank line.\n- item\n", encoding="utf-8")
     command = [
@@ -83,6 +83,7 @@ def markdownlint_probe(directory: Path) -> dict[str, object]:
             capture_output=True,
             text=True,
             timeout=180,
+            check=False,
         )
     except (OSError, subprocess.SubprocessError) as error:
         return {"available": False, "reason": str(error)}
@@ -94,7 +95,7 @@ def markdownlint_probe(directory: Path) -> dict[str, object]:
     }
 
 
-def secret_probes(root: Path) -> dict[str, object]:
+def secret_probes(root: Path) -> dict[str, typing.Any]:
     positives = {
         "private-key": "-----BEGIN " + "RSA PRIVATE KEY-----\n",
         "aws-access-key": "AKIA" + "A" * 16 + "\n",
@@ -137,7 +138,7 @@ def secret_probes(root: Path) -> dict[str, object]:
     }
 
 
-def repo_scan_metrics() -> dict[str, object]:
+def repo_scan_metrics() -> dict[str, typing.Any]:
     files = secret_scan.tracked_files(ROOT)
     start = time.perf_counter()
     findings = secret_scan.scan_paths(files, ROOT)

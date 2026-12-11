@@ -15,6 +15,7 @@ import sqlite3
 import struct
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Self
 
 TOKEN = re.compile(r"[0-9a-zа-яё]+")
 RRF_K = 60
@@ -58,7 +59,7 @@ class VectorStore:
     def close(self) -> None:
         self.connection.close()
 
-    def __enter__(self) -> "VectorStore":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

@@ -19,6 +19,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+dev = [
+  "ruff==0.17.7",
+]
+
 [project.scripts]
 sdlc = "sdlc:main"
 
@@ -28,3 +33,10 @@ package-dir = { "" = "scripts" }
 
 [tool.setuptools.dynamic]
 version = { attr = "sdlc.__version__" }
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["SIM117"]

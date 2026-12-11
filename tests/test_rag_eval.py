@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples" / "rag-offline"))
 
-import eval_rag  # noqa: E402
-import rag  # noqa: E402
+import eval_rag
+import rag
 
 
 class BundledEvalTests(unittest.TestCase):

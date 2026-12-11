@@ -8,7 +8,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {
@@ -81,7 +81,7 @@ def walk_files(root: Path) -> list[Path]:
     return files
 
 
-def scan_text(relative: str, text: str) -> list[dict[str, object]]:
+def scan_text(relative: str, text: str) -> list[dict[str, Any]]:
     findings: list[dict[str, object]] = []
     for line_number, line in enumerate(text.splitlines(), start=1):
         for rule, pattern in PATTERNS:
@@ -98,7 +98,7 @@ def scan_text(relative: str, text: str) -> list[dict[str, object]]:
     return findings
 
 
-def scan_paths(paths: list[Path], root: Path) -> list[dict[str, object]]:
+def scan_paths(paths: list[Path], root: Path) -> list[dict[str, Any]]:
     findings: list[dict[str, object]] = []
     for path in paths:
         try:

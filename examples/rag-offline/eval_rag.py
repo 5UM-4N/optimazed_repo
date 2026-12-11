@@ -7,19 +7,19 @@ import argparse
 import json
 import sys
 import time
+import typing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import rag  # noqa: E402
-
+import rag
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_QUESTIONS = ROOT / "eval_questions.json"
 REQUIRED_FIELDS = {"id", "question", "role", "expected_sources", "answer_contains", "expect_refused"}
 
 
-def load_questions(path: Path) -> list[dict[str, object]]:
+def load_questions(path: Path) -> list[dict[str, typing.Any]]:
     questions = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(questions, list) or not questions:
         raise ValueError("questions must be a non-empty list")
@@ -32,7 +32,7 @@ def load_questions(path: Path) -> list[dict[str, object]]:
     return questions
 
 
-def evaluate(index: rag.Index, questions: list[dict[str, object]]) -> dict[str, object]:
+def evaluate(index: rag.Index, questions: list[dict[str, typing.Any]]) -> dict[str, typing.Any]:
     started = time.perf_counter()
     results = []
     for item in questions:
@@ -114,20 +114,20 @@ def evaluate(index: rag.Index, questions: list[dict[str, object]]) -> dict[str, 
     return {"metrics": metrics, "results": results}
 
 
-def _expects_refusal(question_id: object, questions: list[dict[str, object]]) -> bool:
+def _expects_refusal(question_id: object, questions: list[dict[str, typing.Any]]) -> bool:
     for item in questions:
         if item["id"] == question_id:
             return bool(item["expect_refused"])
     return False
 
 
-def render(report: dict[str, object]) -> str:
+def render(report: dict[str, typing.Any]) -> str:
     metrics = report["metrics"]
     lines = [
         f"Questions: {metrics['questions']}  passed: {metrics['passed']}  failed: {metrics['failed']}",
-        f"Recall@3: {metrics['recall_at_3']:.2f}  MRR: {metrics['mrr']:.2f}  "
-        f"answer accuracy: {metrics['answer_accuracy']:.2f}  "
-        f"refusal accuracy: {metrics['refusal_accuracy']:.2f}  "
+        f"Recall@3: {metrics['recall_at_3']:.2f}  MRR: {metrics['mrr']:.2f}  " +
+        f"answer accuracy: {metrics['answer_accuracy']:.2f}  " +
+        f"refusal accuracy: {metrics['refusal_accuracy']:.2f}  " +
         f"access violations: {metrics['access_violations']}",
         "",
     ]

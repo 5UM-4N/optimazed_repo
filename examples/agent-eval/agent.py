@@ -12,10 +12,10 @@ import ast
 import json
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
-
+from typing import Any
 
 DEFAULT_DATA = Path(__file__).resolve().parent / "data"
 MAX_STEPS = 3
@@ -38,7 +38,7 @@ def tokenize(text: str) -> list[str]:
 @dataclass(frozen=True)
 class ToolResult:
     ok: bool
-    data: object = None
+    data: Any = None
     error: str | None = None
 
 
@@ -46,9 +46,9 @@ class ToolResult:
 class Step:
     number: int
     tool: str
-    args: dict[str, object]
+    args: dict[str, Any]
     ok: bool
-    data: object = None
+    data: Any = None
     error: str | None = None
 
 
@@ -87,7 +87,7 @@ class ToolRegistry:
             return ToolResult(False, error=f"tool failed: {error}")
 
 
-def _load_json(path: Path) -> object:
+def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -146,7 +146,9 @@ class FakeTools:
         self.notes = _load_json(data_dir / "notes.json")
         self.tickets = _load_json(data_dir / "tickets.json")
         if not isinstance(self.notes, list) or not isinstance(self.tickets, dict):
-            raise ValueError("invalid synthetic data")
+            raise TypeError("invalid synthetic data")
+        self.notes = [note for note in self.notes if isinstance(note, dict)]
+        self.tickets = {key: value for key, value in self.tickets.items() if isinstance(value, dict)}
 
     def search_notes(self, query: str) -> ToolResult:
         terms = set(tokenize(query))
@@ -205,7 +207,7 @@ class Agent:
         answer, refused = self._compose(steps)
         return Run(question, tuple(steps), answer, refused)
 
-    def _plan(self, question: str) -> list[tuple[str, dict[str, object]]]:
+    def _plan(self, question: str) -> list[tuple[str, dict[str, Any]]]:
         ticket = _TICKET_RE.search(question)
         if ticket:
             return [("ticket_status", {"ticket_id": ticket.group(0)})]

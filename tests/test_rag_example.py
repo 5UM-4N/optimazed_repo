@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples" / "rag-offline"))
 
-import rag  # noqa: E402
+import rag
 
 
 class CorpusTests(unittest.TestCase):

@@ -19,9 +19,10 @@ import embedders as real_embedders
 import store as real_store
 
 SPEC = importlib.util.spec_from_file_location("rag_real_cli", RAG_DIR / "rag.py")
+assert SPEC is not None
+assert SPEC.loader is not None
 rag = importlib.util.module_from_spec(SPEC)
 sys.modules["rag_real_cli"] = rag
-assert SPEC.loader is not None
 SPEC.loader.exec_module(rag)
 
 
@@ -314,9 +315,8 @@ class ProviderTests(unittest.TestCase):
                 "RAG_EMBEDDING_API_KEY": "key",
             },
             clear=True,
-        ):
-            with self.assertRaises(real_embedders.EmbedderUnavailable):
-                real_embedders.RemoteEmbedder()
+        ), self.assertRaises(real_embedders.EmbedderUnavailable):
+            real_embedders.RemoteEmbedder()
 
     def test_apple_embedder_rejects_non_macos(self):
         with unittest.mock.patch.object(real_embedders.sys, "platform", "linux"):

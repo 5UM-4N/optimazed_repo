@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples" / "cost-harness"))
 
-import harness  # noqa: E402
+import harness
 
 
 def record(**overrides: object) -> dict[str, object]:
@@ -89,9 +89,8 @@ class ValidationTests(unittest.TestCase):
 
     def test_boolean_and_zero_attempt_are_rejected(self) -> None:
         for value in (True, 0, -1):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    harness.parse_record(record(attempt=value), "test:1")
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                harness.parse_record(record(attempt=value), "test:1")
 
     def test_missing_field_is_rejected(self) -> None:
         raw = record()
@@ -101,9 +100,8 @@ class ValidationTests(unittest.TestCase):
 
     def test_empty_ids_are_rejected(self) -> None:
         for field in ("run_id", "task_id"):
-            with self.subTest(field=field):
-                with self.assertRaises(ValueError):
-                    harness.parse_record(record(**{field: "  "}), "test:1")
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                harness.parse_record(record(**{field: "  "}), "test:1")
 
     def test_duplicate_run_and_attempt_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

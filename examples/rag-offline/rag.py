@@ -20,11 +20,11 @@ import json
 import math
 import re
 import sys
+import typing
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
-
 
 DEFAULT_DATA = Path(__file__).resolve().parent / "data"
 DEFAULT_TOP_K = 3
@@ -428,7 +428,7 @@ def answer_question(
     return Answer(question, extract_answer(question, results), tuple(results))
 
 
-def build_payload(answer: Answer) -> dict[str, object]:
+def build_payload(answer: Answer) -> dict[str, typing.Any]:
     return {
         "question": answer.question,
         "answer": answer.text,

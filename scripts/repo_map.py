@@ -10,7 +10,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-
 ALWAYS_SKIP = {
     ".git",
     ".hg",

@@ -42,6 +42,18 @@ python3 scripts/reference_review.py --check
 python3 scripts/automate.py
 ```
 
+Инструменты качества (Python 3.12, без PyPI не работают pip-установки, поэтому локально используется venv и pinned-версии):
+
+```bash
+source .venv/bin/activate
+python3 -m pip install -e ".[dev]"      # ruff 0.17.7, если PyPI доступен
+ruff check scripts examples tests       # иначе: бинарник ruff из релиза astral-sh/ruff в .venv/bin
+npx --yes pyright@1.1.410 scripts examples tests
+python3 scripts/coverage_report.py --min 50
+```
+
+`pyrightconfig.json` фиксирует Python 3.12 и пути импорта для `scripts` и `examples`. `coverage_report.py` измеряет line coverage через stdlib `trace` и падает ниже порога 50%.
+
 В pull request укажите фактические команды и результаты. Если проверка не запускалась, объясните причину и остаточный риск.
 
 ## Правила документов

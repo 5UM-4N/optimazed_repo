@@ -7,11 +7,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "sync_reference_docs.py"
 SPEC = importlib.util.spec_from_file_location("sync_reference_docs", SCRIPT)
-SYNC = importlib.util.module_from_spec(SPEC)
+assert SPEC is not None
 assert SPEC.loader is not None
+SYNC = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SYNC)
 
 
@@ -96,7 +96,7 @@ class SyncTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
-        SYNC.PATH_ROOT = root
+        SYNC.PATH_ROOT = root  # type: ignore[attr-defined]
         self.output_dir = root / "generated"
         self.output_dir.mkdir()
         self.sources_file = root / "sources.json"
@@ -105,8 +105,8 @@ class SyncTests(unittest.TestCase):
             {"id": "docs-b", "topic": "guides", "url": "https://b.example.test/"},
         ]
         self.sources_file.write_text(json.dumps(self.sources), encoding="utf-8")
-        SYNC.SOURCES_FILE = self.sources_file
-        SYNC.OUTPUT_DIR = self.output_dir
+        SYNC.SOURCES_FILE = self.sources_file  # type: ignore[attr-defined]
+        SYNC.OUTPUT_DIR = self.output_dir  # type: ignore[attr-defined]
 
     def test_keeps_previous_copy_when_one_source_fails(self):
         previous = (
@@ -157,14 +157,14 @@ class SyncTests(unittest.TestCase):
         real.mkdir()
         link = Path(self.temp.name) / "link"
         link.symlink_to(real, target_is_directory=True)
-        SYNC.OUTPUT_DIR = link
+        SYNC.OUTPUT_DIR = link  # type: ignore[attr-defined]
         with self.assertRaises(RuntimeError):
             SYNC.sync()
 
     def test_refuses_symlinked_sources_file(self):
         link = Path(self.temp.name) / "sources-link.json"
         link.symlink_to(self.sources_file)
-        SYNC.SOURCES_FILE = link
+        SYNC.SOURCES_FILE = link  # type: ignore[attr-defined]
         with self.assertRaises(RuntimeError):
             SYNC.sync()
 

@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", ".serena", ".venv", "harness2"}
 FORBIDDEN = re.compile(

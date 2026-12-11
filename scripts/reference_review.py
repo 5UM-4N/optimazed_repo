@@ -10,7 +10,6 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "docs/reference/generated"
 REGISTRY = ROOT / "docs/reference/sources.json"

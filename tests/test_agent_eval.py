@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples" / "agent-eval"))
 
-import agent  # noqa: E402
-import eval_harness  # noqa: E402
+import agent
+import eval_harness
 
 
 class ToolTests(unittest.TestCase):

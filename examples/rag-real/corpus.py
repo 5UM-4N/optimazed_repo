@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
 from hashlib import sha1
+from itertools import pairwise
 from pathlib import Path
 
 MAX_CHARS = 900
@@ -105,7 +106,7 @@ def _slug(text: str) -> str:
 
 
 def chunk_id(source: str, section: str, ordinal: int) -> str:
-    digest = sha1(f"{source}|{section}|{ordinal}".encode("utf-8")).hexdigest()[:12]
+    digest = sha1(f"{source}|{section}|{ordinal}".encode()).hexdigest()[:12]
     return f"{source}::{_slug(section)}::{ordinal}::{digest}"
 
 
@@ -196,7 +197,7 @@ def corpus_terms(chunks: list[Chunk]) -> set[str]:
     for chunk in chunks:
         words = [word for word in CYRILLIC_TOKEN.findall(chunk.text.lower()) if word not in CYRILLIC_STOPWORDS]
         candidates = set(words)
-        candidates.update(f"{left} {right}" for left, right in zip(words, words[1:]))
+        candidates.update(f"{left} {right}" for left, right in pairwise(words))
         document_frequency.update(candidates)
     threshold = max(3, round(len(chunks) * 0.04))
     ranked = [

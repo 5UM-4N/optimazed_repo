@@ -10,6 +10,7 @@ import json
 import re
 import socket
 import sys
+import typing
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -48,7 +49,7 @@ OPENER = urllib.request.build_opener(SafeRedirectHandler())
 class TextExtractor(HTMLParser):
     """Extract readable page text while excluding executable/style content."""
 
-    IGNORED = {"script", "style", "noscript", "svg"}
+    IGNORED: typing.ClassVar[set[str]] = {"script", "style", "noscript", "svg"}
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -208,7 +209,7 @@ def sync() -> None:
     for source in sources:
         try:
             snapshots[source["id"]] = render(source, fetch_text(source))
-        except Exception as error:
+        except (urllib.error.URLError, OSError, RuntimeError) as error:
             failures.append(f"{source['id']}: {error}")
             print(f"Warning: {failures[-1]}", file=sys.stderr)
     if not snapshots:
@@ -218,9 +219,8 @@ def sync() -> None:
         stale.unlink()
     source_ids = {source["id"] for source in sources}
     for stale in OUTPUT_DIR.glob("*.txt"):
-        if stale.stem not in snapshots:
-            if stale.stem not in source_ids or stale.is_symlink():
-                stale.unlink()
+        if stale.stem not in snapshots and (stale.stem not in source_ids or stale.is_symlink()):
+            stale.unlink()
     for source_id, content in snapshots.items():
         target = OUTPUT_DIR / f"{source_id}.txt"
         if target.is_symlink():

@@ -12,9 +12,8 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REPORT = ROOT / "reports" / "status.md"
@@ -65,6 +64,7 @@ def run_check(name: str, args: list[str], timeout: int) -> dict:
             command,
             cwd=ROOT,
             env=check_environment(),
+            check=False,
             text=True,
             capture_output=True,
             encoding="utf-8",
@@ -167,7 +167,7 @@ def summarize_repo_map(result: dict) -> dict:
 def build_report(checks: list[dict], human_items: list[str], repo_summary: dict) -> dict:
     failed = [check["name"] for check in checks if check["returncode"] != 0]
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "automated_checks": "fail" if failed else "pass",
         "failed_checks": failed,
         "checks": checks,
