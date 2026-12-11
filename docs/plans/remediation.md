@@ -74,7 +74,7 @@
 | T26 | P2 | CLI UX | T03 | done | agent-assisted | 2026-12-11 | `--version`, `init`, help, exit codes, JSON consistency; tests | — | `scripts/sdlc.py`, `docs/sdlc/README.md`, 7 CLI tests |
 | T27 | P2 | Governance/bus factor | T04 | todo | agent-assisted | — | GOVERNANCE, maintainers, labels, good-first-issues, external review request | Найти reviewer/approve | — |
 | T28 | P2 | Product decision | T05 | todo | agent-assisted | — | positioning doc: methodology vs CLI vs SaaS; if SaaS, new backlog | Владелец | — |
-| T29 | P0 | Release v0.1.0-preview | T01–T06 | in_progress | agent-assisted | 2026-12-11 | full P0 audit, CHANGELOG, release notes, tag; all checks pass | Разрешить tag/push/release; включить code scanning | `docs/plans/release-audit-0.1.0-preview.md`; локальные gates pass; Quality fix ждёт rerun |
+| T29 | P0 | Release v0.1.0-preview | T01–T06 | in_progress | agent-assisted | 2026-12-11 | full P0 audit, CHANGELOG, release notes, tag; all checks pass | Разрешить tag/push/release; включить code scanning | `docs/plans/release-audit-0.1.0-preview.md`; локальные gates pass; Quality зелёный; CodeQL ждёт code scanning |
 | T30 | P2 | Release v1.0.0 | все P1/P2 | todo | agent-assisted | — | full audit, all checks, docs site, evidence, tag | Разрешить release | — |
 | T31 | P2 | Real vector DB/GraphRAG | T16 | done | agent-assisted | 2026-12-11 | real embeddings/vector DB, entity graph, eval on a real corpus | Apple on-device провайдер; remote — по ключу | `examples/rag-real/`, `tests/test_rag_real.py`, eval 14 вопросов |
 
@@ -168,7 +168,7 @@ Rollback:
 ## Следующий шаг
 
 - Аудит `T29` подготовлен: [release-audit-0.1.0-preview.md](release-audit-0.1.0-preview.md). Локальные gates проходят, но release не разрешён.
-- Для `T29` осталось: явное разрешение на tag/release, включение code scanning и зелёный Quality после исправления packaging smoke.
+- Для `T29` осталось: явное разрешение на tag/release и включение code scanning; Quality на `cb7d313` зелёный.
 - `T24`, `T27`, `T28` и `T30` требуют решений владельца: scope English, внешний reviewer, позиционирование и release `v1.0.0`.
 - `T10` и `T23` остаются заблокированными: PyPI и dev-зависимости недоступны, deploy требует разрешения.
 - Tag, GitHub release и публикация запрещены без отдельного разрешения.
