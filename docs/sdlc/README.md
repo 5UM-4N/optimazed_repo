@@ -1,5 +1,7 @@
 # AI SDLC Control Plane
 
+> **English Overview:** An operational control plane for managing the full AI-assisted software development lifecycle. Rather than a generic checklist, it enforces structured artifacts (`task.json`, plans, verification, security/privacy/legal checks) and quality gates via `python3 scripts/sdlc.py` (`init`, `status`, `check`, `learn`, `migrate`) with machine-readable `--json` output and explicit exit codes (`0` pass, `1` error/open gate, `2` usage, `3` open gates in `status`). See [weaknesses](weaknesses.md), [lifecycle](lifecycle.md), and the [CLI contract](#cli-контракт) below.
+
 Операционный контур для управления полным циклом разработки с помощью ИИ. Это не курс и не каталог ссылок: продукт задаёт артефакты, роли, gates и проверки, которые делают обход verification, security, privacy, legal и human oversight видимым и требуют evidence.
 
 ## Зачем это нужно
