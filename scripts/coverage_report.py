@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_DIRS = ("scripts", "examples")
+EXCLUDED = {"scripts/coverage_report.py"}
 
 
 def collect_targets() -> list[Path]:
@@ -25,7 +26,12 @@ def collect_targets() -> list[Path]:
     for directory in TARGET_DIRS:
         root = ROOT / directory
         if root.is_dir():
-            files.extend(path for path in sorted(root.rglob("*.py")) if "__pycache__" not in path.parts)
+            files.extend(
+                path
+                for path in sorted(root.rglob("*.py"))
+                if "__pycache__" not in path.parts
+                and str(path.relative_to(ROOT)) not in EXCLUDED
+            )
     return files
 
 
