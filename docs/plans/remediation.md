@@ -69,7 +69,7 @@
 | T21 | P2 | Trends: observability + guardrails/red team | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `observability.md`, `guardrails-and-red-team.md`, `opentelemetry-genai`, `owasp-genai` |
 | T22 | P2 | Trends: spec-driven + AI product UX | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `spec-driven-development.md`, `ai-product-ux.md`, `spec-kit`, `microsoft-hax` |
 | T23 | P2 | Docs site | T05, T11 | blocked | agent-assisted | 2026-12-11 | MkDocs build + search + nav; CI build; deploy approval | Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца | проверка `mkdocs --version` и `pip download` |
-| T24 | P2 | English | T05, T07 | todo | agent-assisted | — | EN summary + README; scope note; links | Выбрать scope | — |
+| T24 | P2 | English | T05, T07 | done | agent-assisted | 2026-12-11 | EN summary + README; scope note; links | Scope: EN summary в `README.en.md`, глубокие руководства остаются русскими (решение владельца 2026-12-11) | `README.en.md`, ссылки в `README.md`, строка в `docs/MAINTENANCE.md` |
 | T25 | P2 | JSON Schema | T03 | done | agent-assisted | 2026-12-11 | `task.schema.json`; `sdlc` validation; tests; migration | — | `docs/sdlc/task.schema.json`, `scripts/sdlc.py`, 6 schema tests |
 | T26 | P2 | CLI UX | T03 | done | agent-assisted | 2026-12-11 | `--version`, `init`, help, exit codes, JSON consistency; tests | — | `scripts/sdlc.py`, `docs/sdlc/README.md`, 7 CLI tests |
 | T27 | P2 | Governance/bus factor | T04 | todo | agent-assisted | — | GOVERNANCE, maintainers, labels, good-first-issues, external review request | Найти reviewer/approve | — |
@@ -170,6 +170,6 @@ Rollback:
 
 - `T29` закрыта: разрешение владельца получено, проведён полный прогон, созданы tag `v0.1.0-preview` и GitHub release.
 - Аудит и release notes: [release-audit-0.1.0-preview.md](release-audit-0.1.0-preview.md).
-- `T24`, `T27`, `T28` и `T30` требуют решений владельца: scope English, внешний reviewer, позиционирование и release `v1.0.0`.
+- `T27`, `T28` и `T30` требуют решений владельца: внешний reviewer, позиционирование и release `v1.0.0`. `T24` закрыта: English scope зафиксирован как EN summary.
 - `T10` и `T23` остаются заблокированными: PyPI и dev-зависимости недоступны, deploy требует разрешения.
 - Tag, GitHub release и публикация запрещены без отдельного разрешения.

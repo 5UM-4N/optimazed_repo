@@ -10,6 +10,7 @@
 | [Синхронизируемые источники](reference/README.md) | Fingerprints и доступность страниц | 10.12.2026 (27 источников, 14 reviewed) | После каждого sync; при смене URL |
 | [Агенты и стоимость](agent-engineering/harnesses-and-costs.md) | Условия поставщиков, allowance, лимиты | 30.11.2026 | Перед покупкой, настройкой или сменой провайдера |
 | [AI SDLC Control Plane](sdlc/README.md) | CLI, gates, autonomy policy, шаблоны и пример | 02.12.2026 | При изменении `scripts/sdlc.py` или шаблонов |
+| [Английское резюме](../README.en.md) | Версия, команды, статус и ссылки на русские руководства | 11.12.2026 | При изменении README, версии или статуса релиза |
 | [Project MCP tools](mcp/README.md) | Graphify/Headroom package versions, локальная конфигурация и egress settings | 07.12.2026 | Перед upgrade или изменением MCP config |
 | [InfoSec и legal readiness](ai-engineering/infosec-and-legal.md) | Применимые требования и формулировки | 30.11.2026 (intake) | Перед релизом, при смене юрисдикции или продукта |
 | [Legal review tracker](ai-engineering/legal-review-tracker.md) | Статус вопросов юристу, evidence и ограничение релиза | 09.12.2026 (структура расширена; ответов counsel нет) | При каждом изменении scope или ответе counsel |
