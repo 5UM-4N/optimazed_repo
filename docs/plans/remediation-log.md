@@ -937,3 +937,44 @@
 **Следующая задача:**
 
 - `T23` (не начинать в этом запуске); docs site. Deploy требует явного разрешения владельца.
+
+## 2026-12-11 — T25 — done
+
+**Что изменено:**
+
+- Добавлен `docs/sdlc/task.schema.json` (JSON Schema 2020-12): обязательные поля, типы, enum для `risk_level`, `stage`, autonomy и gates, ограничения диапазонов, pattern для `id` и дат, запрет лишних свойств.
+- `scripts/sdlc.py`: загрузка схемы, stdlib-валидатор поддерживаемого подмножества (`type`, `enum`, `required`, `properties`, `additionalProperties`, `items`, `minItems`, `uniqueItems`, `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `$ref`) и интеграция в `validate_task`. Семантические правила (evidence hints, порядок release gates, approval для high risk) остались в Python.
+- `docs/sdlc/README.md`: описание схемы и границы между структурной и семантической проверкой.
+- `tests/test_sdlc.py`: 6 тестов на соответствие сгенерированного manifest, лишние свойства, типы/диапазоны/массивы, legacy v1 без autonomy, schema-valid результат `migrate` и отсутствие файла схемы.
+- `CHANGELOG.md`: запись о схеме и валидации.
+
+**Проверки:**
+
+- `python3 scripts/check_docs.py` -> 0, 122 Markdown-файла.
+- `npx --yes markdownlint-cli2@0.24.2 "**/*.md"` -> 0, 120 файлов, 0 issues.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` -> 0, 172 теста.
+- `python3 scripts/sdlc.py check --all` -> 0, gates pass/waived.
+- `python3 scripts/reference_review.py --check` -> 0: 32 fingerprints, changed 0, new 0, missing 0, pending review 13.
+- `python3 scripts/secret_scan.py` -> 0, 201 файл, 0 находок.
+- `python3 scripts/automate.py` -> 0.
+
+**Evidence:**
+
+- `docs/sdlc/task.schema.json`, `scripts/sdlc.py`, `tests/test_sdlc.py`.
+- `docs/plans/remediation.md`, строка `T25`.
+
+**Остаточный риск / ограничения:**
+
+- Валидатор реализует только подмножество JSON Schema, необходимое для этой схемы; это не универсальная реализация.
+- Схема проверяет структуру, но не достаточность evidence, не подлинность approval и не runtime-поведение агента.
+- Schema v1 намеренно допускает отсутствие `autonomy`; обязательность для v2 обеспечивает существующая проверка в Python.
+- Отдельной миграции данных не потребовалось: `migrate` уже приводит v1 к v2, а новые manifests сразу соответствуют схеме.
+- Внешний `jsonschema` не используется, чтобы сохранить отсутствие runtime-зависимостей.
+
+**Rollback:**
+
+- Удалить `docs/sdlc/task.schema.json`, убрать вызовы schema-валидации и новые тесты, вернуть `T25` в `todo`; существующие manifests при этом остаются валидными для прежней проверки.
+
+**Следующая задача:**
+
+- `T26` (не начинать в этом запуске); CLI UX.

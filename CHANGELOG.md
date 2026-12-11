@@ -19,6 +19,7 @@
 - Добавлены материалы по небольшим моделям на устройстве и по long context/памяти; источники `ollama` и `onnxruntime` проверены.
 - Добавлены материалы по наблюдаемости AI-систем и по guardrails/red team; источники `opentelemetry-genai` и `owasp-genai`.
 - Добавлены материалы по spec-driven разработке и AI product UX; источники `spec-kit` и `microsoft-hax`.
+- Добавлена JSON Schema `task.json` и структурная валидация в `scripts/sdlc.py`; миграция v1 проверяется тестами.
 
 ## [0.1.0] - 2026-12-09
 

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_DIR = ROOT / "docs" / "sdlc" / "templates"
 DEFAULT_WORK_DIR = ROOT / "work"
 DEFAULT_EXAMPLE_DIR = ROOT / "examples"
+TASK_SCHEMA = TEMPLATE_DIR.parent / "task.schema.json"
 
 TASK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
@@ -304,6 +305,148 @@ def load_manifest(task_dir: Path) -> dict:
     return data
 
 
+def load_task_schema(path: Path | None = None) -> dict:
+    path = path or TASK_SCHEMA
+    if path.is_symlink():
+        raise ValueError("task schema must not be a symlink")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("task schema must contain an object")
+    return data
+
+
+def _matches_type(value: object, expected: str) -> bool:
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "null":
+        return value is None
+    return True
+
+
+def _json_equal(left: object, right: object) -> bool:
+    if isinstance(left, bool) != isinstance(right, bool):
+        return False
+    return left == right
+
+
+def _resolve_schema_ref(root: dict, reference: str) -> dict:
+    if not reference.startswith("#/"):
+        raise ValueError(f"unsupported schema reference: {reference}")
+    node: object = root
+    for raw_part in reference[2:].split("/"):
+        part = raw_part.replace("~1", "/").replace("~0", "~")
+        if not isinstance(node, dict) or part not in node:
+            raise ValueError(f"unresolved schema reference: {reference}")
+        node = node[part]
+    if not isinstance(node, dict):
+        raise ValueError(f"schema reference is not an object: {reference}")
+    return node
+
+
+def _validate_schema_value(
+    value: object,
+    schema: dict,
+    json_path: str,
+    root: dict,
+    manifest_path: Path,
+    errors: list[str],
+) -> list[str]:
+    if "$ref" in schema:
+        target = _resolve_schema_ref(root, str(schema["$ref"]))
+        return _validate_schema_value(value, target, json_path, root, manifest_path, errors)
+
+    expected = schema.get("type")
+    if expected is not None:
+        options = expected if isinstance(expected, list) else [expected]
+        if not any(isinstance(option, str) and _matches_type(value, option) for option in options):
+            errors.append(f"{display(manifest_path)}: schema: {json_path} must be {expected}")
+            return errors
+
+    if "enum" in schema and isinstance(schema["enum"], list):
+        if not any(_json_equal(value, allowed) for allowed in schema["enum"]):
+            errors.append(
+                f"{display(manifest_path)}: schema: {json_path} must be one of {schema['enum']}"
+            )
+
+    if isinstance(value, dict):
+        required = schema.get("required", [])
+        if isinstance(required, list):
+            for key in required:
+                if isinstance(key, str) and key not in value:
+                    errors.append(f"{display(manifest_path)}: schema: {json_path}.{key} is required")
+        properties = schema.get("properties", {})
+        if not isinstance(properties, dict):
+            properties = {}
+        additional = schema.get("additionalProperties", True)
+        for key, item in value.items():
+            child_path = f"{json_path}.{key}"
+            if key in properties and isinstance(properties[key], dict):
+                _validate_schema_value(item, properties[key], child_path, root, manifest_path, errors)
+            elif additional is False:
+                errors.append(
+                    f"{display(manifest_path)}: schema: {child_path} is not an allowed property"
+                )
+            elif isinstance(additional, dict):
+                _validate_schema_value(item, additional, child_path, root, manifest_path, errors)
+    elif isinstance(value, list):
+        minimum_items = schema.get("minItems")
+        if isinstance(minimum_items, int) and len(value) < minimum_items:
+            errors.append(
+                f"{display(manifest_path)}: schema: {json_path} must have at least {minimum_items} item(s)"
+            )
+        items = schema.get("items")
+        if isinstance(items, dict):
+            for index, item in enumerate(value):
+                _validate_schema_value(item, items, f"{json_path}[{index}]", root, manifest_path, errors)
+        if schema.get("uniqueItems") is True:
+            for index, item in enumerate(value):
+                if any(_json_equal(item, other) for other in value[:index]):
+                    errors.append(
+                        f"{display(manifest_path)}: schema: {json_path}[{index}] must be unique"
+                    )
+    elif isinstance(value, str):
+        minimum_length = schema.get("minLength")
+        if isinstance(minimum_length, int) and len(value) < minimum_length:
+            errors.append(
+                f"{display(manifest_path)}: schema: {json_path} must have at least {minimum_length} character(s)"
+            )
+        maximum_length = schema.get("maxLength")
+        if isinstance(maximum_length, int) and len(value) > maximum_length:
+            errors.append(
+                f"{display(manifest_path)}: schema: {json_path} must have at most {maximum_length} character(s)"
+            )
+        pattern = schema.get("pattern")
+        if isinstance(pattern, str) and re.search(pattern, value) is None:
+            errors.append(f"{display(manifest_path)}: schema: {json_path} does not match {pattern}")
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        minimum = schema.get("minimum")
+        if isinstance(minimum, (int, float)) and value < minimum:
+            errors.append(f"{display(manifest_path)}: schema: {json_path} must be >= {minimum}")
+        maximum = schema.get("maximum")
+        if isinstance(maximum, (int, float)) and value > maximum:
+            errors.append(f"{display(manifest_path)}: schema: {json_path} must be <= {maximum}")
+
+    return errors
+
+
+def validate_manifest_schema(manifest: dict, manifest_path: Path, schema: dict | None = None) -> list[str]:
+    root = schema if schema is not None else load_task_schema()
+    try:
+        return _validate_schema_value(manifest, root, "$", root, manifest_path, [])
+    except ValueError as error:
+        return [f"{display(manifest_path)}: schema: {error}"]
+
+
 def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -318,6 +461,13 @@ def validate_task(task_dir: Path) -> tuple[list[str], list[str], dict | None]:
         manifest = load_manifest(task_dir)
     except (OSError, json.JSONDecodeError, ValueError) as error:
         return [f"{display(manifest_path)}: invalid task.json: {error}"], warnings, None
+
+    try:
+        task_schema = load_task_schema()
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        errors.append(f"{display(TASK_SCHEMA)}: cannot load task schema: {error}")
+    else:
+        errors.extend(validate_manifest_schema(manifest, manifest_path, task_schema))
 
     schema = manifest.get("schema_version")
     if not (

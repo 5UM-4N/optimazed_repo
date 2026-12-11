@@ -36,6 +36,7 @@ python3 scripts/sdlc.py check work/demo-task
 - [Слабости ИИ и контроли](weaknesses.md) — какие риски снижает продукт и какое evidence требует.
 - [Роли и skills](roles.md) — кто принимает решение и какие процедуры использует.
 - [Шаблоны](templates/README.md) — task contract, context pack, design, system card, autonomy plan, risk register, eval plan, release checklist, decision log и optional task/review/learning/incident records.
+- [`task.schema.json`](task.schema.json) — JSON Schema для `task.json`; структурная проверка выполняется в `scripts/sdlc.py`.
 - [Пример](../../examples/sdlc-demo/README.md) — синтетическая задача с pass и waived gates, показывающая границу evidence.
 - `scripts/sdlc.py` — создание workspace, status, проверка gates, миграция schema и learning record.
 
@@ -57,7 +58,7 @@ work/<task-id>/
 └── decision-log.md
 ```
 
-`task.json` хранит идентификатор, владельца, риск, уровень автономности, budgets и статусы gates. `autonomy-plan.md` задаёт разрешённые действия, scope, approvals, stop conditions и kill switch. CLI проверяет структуру policy и наличие approver/evidence перед high-risk release, но не аутентифицирует approver, не проверяет достоверность evidence, не создаёт sandbox и не enforce-ит runtime tools/budgets. Reviewer должен проверить approval через доверенный канал, а runtime — исполнять policy. Для schema v1 доступна команда `python3 scripts/sdlc.py migrate <task-dir>`; default — `approve` (для high risk — `suggest`). `learning-record.md` создаётся командой `learn`; `incident-report.md` добавляется при инциденте.
+`task.json` хранит идентификатор, владельца, риск, уровень автономности, budgets и статусы gates. Его структура описана в [`task.schema.json`](task.schema.json) (JSON Schema 2020-12): `sdlc.py check` проверяет типы, обязательные поля, enum-значения, диапазоны и запрет лишних свойств, а затем применяет семантические правила, которые схема не выражает (подсказки evidence, порядок release gates, approval для high risk). `autonomy-plan.md` задаёт разрешённые действия, scope, approvals, stop conditions и kill switch. CLI проверяет структуру policy и наличие approver/evidence перед high-risk release, но не аутентифицирует approver, не проверяет достоверность evidence, не создаёт sandbox и не enforce-ит runtime tools/budgets. Reviewer должен проверить approval через доверенный канал, а runtime — исполнять policy. Для schema v1 доступна команда `python3 scripts/sdlc.py migrate <task-dir>`; default — `approve` (для high risk — `suggest`). `learning-record.md` создаётся командой `learn`; `incident-report.md` добавляется при инциденте.
 
 ## Автоматизация
 

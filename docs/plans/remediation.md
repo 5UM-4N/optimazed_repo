@@ -68,9 +68,9 @@
 | T20 | P2 | Trends: SLM/on-device + long context/memory | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `small-models-on-device.md`, `long-context-and-memory.md`, `ollama`, `onnxruntime` |
 | T21 | P2 | Trends: observability + guardrails/red team | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `observability.md`, `guardrails-and-red-team.md`, `opentelemetry-genai`, `owasp-genai` |
 | T22 | P2 | Trends: spec-driven + AI product UX | T07, T08 | done | agent-assisted | 2026-12-11 | 2 docs; sources; navigation | — | `spec-driven-development.md`, `ai-product-ux.md`, `spec-kit`, `microsoft-hax` |
-| T23 | P2 | Docs site | T05, T11 | blocked | agent-assisted | 2026-12-11 | MkDocs build + search + nav; CI build; deploy approval | Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца | проверка `mkdocs --version` и `pip download` | — |
+| T23 | P2 | Docs site | T05, T11 | blocked | agent-assisted | 2026-12-11 | MkDocs build + search + nav; CI build; deploy approval | Заблокировано 2026-12-11: PyPI недоступен, MkDocs/Material не установлены; deploy требует разрешения владельца | проверка `mkdocs --version` и `pip download` |
 | T24 | P2 | English | T05, T07 | todo | agent-assisted | — | EN summary + README; scope note; links | Выбрать scope | — |
-| T25 | P2 | JSON Schema | T03 | todo | agent-assisted | — | `task.schema.json`; `sdlc` validation; tests; migration | — | — |
+| T25 | P2 | JSON Schema | T03 | done | agent-assisted | 2026-12-11 | `task.schema.json`; `sdlc` validation; tests; migration | — | `docs/sdlc/task.schema.json`, `scripts/sdlc.py`, 6 schema tests |
 | T26 | P2 | CLI UX | T03 | todo | agent-assisted | — | `--version`, `init`, help, exit codes, JSON consistency; tests | — | — |
 | T27 | P2 | Governance/bus factor | T04 | todo | agent-assisted | — | GOVERNANCE, maintainers, labels, good-first-issues, external review request | Найти reviewer/approve | — |
 | T28 | P2 | Product decision | T05 | todo | agent-assisted | — | positioning doc: methodology vs CLI vs SaaS; if SaaS, new backlog | Владелец | — |
@@ -166,6 +166,6 @@ Rollback:
 
 ## Следующий шаг
 
-- `NEXT` пропустит `T23` (blocked) и выберет `T24` — но его scope требует решения владельца; без решения следующий исполнимый кандидат — `T25`.
-- `T25` добавляет JSON Schema задачи, валидацию в `sdlc`, тесты и миграцию.
-- `T10` и `T23` остаются заблокированными; `T31` и `T25` не требуют runtime-зависимостей.
+- `NEXT` пропустит `T23` (blocked) и `T24` (нужно решение по scope) и выберет `T26`.
+- `T26` добавляет CLI UX: `--version`, `init`, help, коды выхода, единый JSON и тесты.
+- `T10` и `T23` остаются заблокированными; `T31` и `T26` не требуют runtime-зависимостей.

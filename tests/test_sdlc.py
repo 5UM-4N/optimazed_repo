@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -63,6 +64,88 @@ class SdlcTests(unittest.TestCase):
             errors, warnings, _ = sdlc.validate_task(task_dir)
             self.assertEqual(errors, [])
             self.assertIn("gate intake is pending", warnings)
+
+    def test_task_schema_matches_generated_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            manifest = sdlc.load_manifest(task_dir)
+            self.assertEqual(sdlc.validate_manifest_schema(manifest, task_dir / "task.json"), [])
+
+    def test_schema_rejects_unknown_properties(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["unexpected"] = True
+                data["gates"]["intake"]["extra"] = "x"
+
+            update_manifest(task_dir, mutate)
+            errors = sdlc.validate_manifest_schema(
+                sdlc.load_manifest(task_dir), task_dir / "task.json"
+            )
+            self.assertTrue(any("$.unexpected is not an allowed property" in error for error in errors))
+            self.assertTrue(
+                any("$.gates.intake.extra is not an allowed property" in error for error in errors)
+            )
+
+    def test_schema_rejects_invalid_types_ranges_and_arrays(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+
+            def mutate(data):
+                data["title"] = 42
+                data["autonomy"]["max_steps"] = 0
+                data["autonomy"]["filesystem_scope"] = []
+                data["autonomy"]["network_allowlist"] = [1]
+
+            update_manifest(task_dir, mutate)
+            errors = sdlc.validate_manifest_schema(
+                sdlc.load_manifest(task_dir), task_dir / "task.json"
+            )
+            self.assertTrue(any("$.title must be string" in error for error in errors))
+            self.assertTrue(any("$.autonomy.max_steps must be >= 1" in error for error in errors))
+            self.assertTrue(any("$.autonomy.filesystem_scope must have at least 1 item" in error for error in errors))
+            self.assertTrue(any("$.autonomy.network_allowlist[0] must be string" in error for error in errors))
+
+    def test_schema_allows_legacy_manifest_without_autonomy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            (task_dir / "autonomy-plan.md").unlink()
+
+            def legacy(data):
+                data["schema_version"] = 1
+                data.pop("autonomy")
+
+            update_manifest(task_dir, legacy)
+            manifest = sdlc.load_manifest(task_dir)
+            self.assertEqual(sdlc.validate_manifest_schema(manifest, task_dir / "task.json"), [])
+            errors, warnings, _ = sdlc.validate_task(task_dir)
+            self.assertEqual(errors, [])
+            self.assertTrue(any("schema v1" in warning for warning in warnings))
+
+    def test_migrated_manifest_matches_schema(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            (task_dir / "autonomy-plan.md").unlink()
+
+            def legacy(data):
+                data["schema_version"] = 1
+                data.pop("autonomy")
+
+            update_manifest(task_dir, legacy)
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = sdlc.main(["migrate", str(task_dir)])
+            self.assertEqual(code, 0)
+            manifest = sdlc.load_manifest(task_dir)
+            self.assertEqual(sdlc.validate_manifest_schema(manifest, task_dir / "task.json"), [])
+
+    def test_missing_task_schema_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task_dir = make_task(Path(directory))
+            missing = Path(directory) / "missing.schema.json"
+            with mock.patch.object(sdlc, "TASK_SCHEMA", missing):
+                errors, _, _ = sdlc.validate_task(task_dir)
+            self.assertTrue(any("cannot load task schema" in error for error in errors))
 
     def test_autonomy_defaults_are_conservative_and_machine_checkable(self):
         with tempfile.TemporaryDirectory() as directory:
