@@ -49,7 +49,7 @@
 | Workflow | Результат | Комментарий |
 |---|---|---|
 | Quality | success | packaging smoke проверяет `status` с кодом `3` и `check --json` с кодом `1` |
-| CodeQL | success | code scanning включён после того, как репозиторий стал публичным |
+| CodeQL | success | code scanning включён; открытых предупреждений нет, первые 5 найденных закрыты правками кода |
 
 На `0879771` Quality падал на packaging: smoke не ожидал документированный код `3`; исправление проверено зелёным запуском. CodeQL падал из-за того, что code scanning недоступен приватному репозиторию без GitHub Advanced Security; репозиторий стал публичным, code scanning включён, workflow CodeQL перезапущен и завершён успешно.
 
