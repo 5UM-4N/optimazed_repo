@@ -7,9 +7,8 @@ import platform
 import shutil
 import sys
 import tempfile
-import unittest
+import unittest.mock
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 RAG_DIR = ROOT / "examples" / "rag-real"
@@ -233,7 +232,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = write_corpus(Path(directory))
             db = Path(directory) / "index.sqlite3"
-            with mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
+            with unittest.mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
                 stdout = io.StringIO()
                 with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
                     code = rag.main(["index", "--corpus", str(root), "--db", str(db), "--json"])
@@ -253,7 +252,7 @@ class CliTests(unittest.TestCase):
             root = write_corpus(Path(directory))
             db = Path(directory) / "index.sqlite3"
             rag.build_index(root, db, FakeEmbedder())
-            with mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
+            with unittest.mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                     code = rag.main(["query", "квантовая хромодинамика", "--db", str(db), "--mode", "lexical"])
             self.assertEqual(code, 1)
@@ -268,7 +267,7 @@ class CliTests(unittest.TestCase):
                 json.dumps([{"id": "q", "question": "метрики", "expected_sources": ["alpha.md"]}]),
                 encoding="utf-8",
             )
-            with mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
+            with unittest.mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                     strict = rag.main(
                         [
@@ -286,7 +285,7 @@ class CliTests(unittest.TestCase):
 
     def test_missing_index_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
-            with mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
+            with unittest.mock.patch.object(rag, "get_embedder", return_value=FakeEmbedder()):
                 with contextlib.redirect_stderr(io.StringIO()):
                     code = rag.main(["stats", "--db", str(Path(directory) / "missing.sqlite3")])
             self.assertEqual(code, 1)
@@ -302,12 +301,12 @@ class CliTests(unittest.TestCase):
 
 class ProviderTests(unittest.TestCase):
     def test_remote_embedder_requires_environment(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
+        with unittest.mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(real_embedders.EmbedderUnavailable):
                 real_embedders.RemoteEmbedder()
 
     def test_remote_embedder_rejects_plain_http(self):
-        with mock.patch.dict(
+        with unittest.mock.patch.dict(
             os.environ,
             {
                 "RAG_EMBEDDING_BASE_URL": "http://example.com/v1",
@@ -320,7 +319,7 @@ class ProviderTests(unittest.TestCase):
                 real_embedders.RemoteEmbedder()
 
     def test_apple_embedder_rejects_non_macos(self):
-        with mock.patch.object(real_embedders.sys, "platform", "linux"):
+        with unittest.mock.patch.object(real_embedders.sys, "platform", "linux"):
             with self.assertRaises(real_embedders.EmbedderUnavailable):
                 real_embedders.AppleContextualEmbedder()
 

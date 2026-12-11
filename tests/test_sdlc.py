@@ -3,9 +3,8 @@ import io
 import json
 import sys
 import tempfile
-import unittest
+import unittest.mock
 from pathlib import Path
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -143,7 +142,7 @@ class SdlcTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             task_dir = make_task(Path(directory))
             missing = Path(directory) / "missing.schema.json"
-            with mock.patch.object(sdlc, "TASK_SCHEMA", missing):
+            with unittest.mock.patch.object(sdlc, "TASK_SCHEMA", missing):
                 errors, _, _ = sdlc.validate_task(task_dir)
             self.assertTrue(any("cannot load task schema" in error for error in errors))
 
