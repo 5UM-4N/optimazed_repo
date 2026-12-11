@@ -1,0 +1,66 @@
+name: Предложение
+description: Новый раздел, skill, шаблон, проверка или улучшение существующих материалов
+title: "[idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Предложение должно иметь критерий приёмки: что изменится и как это проверить.
+        Не прикладывайте секреты, персональные данные и закрытые материалы.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Проблема
+      description: Какой пробел или риск закрывает предложение; для кого это важно.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое изменение
+      description: Что добавить или изменить, в каком разделе или компоненте.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерий приёмки
+      description: Проверяемый результат; команды или ссылки на разделы, если применимо.
+      placeholder: |
+        - документ содержит ...
+        - проверка `...` проходит
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      options:
+        - Документация
+        - AI SDLC Control Plane
+        - Skills и агенты
+        - Скрипты и тесты
+        - CI и автоматизация
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Источник, измерение или воспроизводимый пример; укажите статус по docs/QUALITY.md.
+  - type: textarea
+    id: risks
+    attributes:
+      label: Риск и альтернативы
+      description: Что может сломаться, какие есть более простые варианты.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверки
+      options:
+        - label: Я проверил, что такого предложения нет в существующих issue и реестре задач
+          required: true
+        - label: Предложение не требует публикации приватных данных
+          required: true

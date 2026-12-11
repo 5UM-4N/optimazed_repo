@@ -280,6 +280,7 @@ def main(argv: list[str] | None = None) -> int:
         run_check("documentation", ["scripts/check_docs.py"], args.timeout),
         run_check("sdlc", ["scripts/sdlc.py", "check", "--all", "--json"], args.timeout),
         run_check("reference", ["scripts/reference_review.py", "--check", "--json"], args.timeout),
+        run_check("secrets", ["scripts/secret_scan.py", "--json"], args.timeout),
         run_check("tests", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], args.timeout),
         run_check("repo-map", ["scripts/repo_map.py", "--root", ".", "--json"], args.timeout),
         run_check("inventory", ["scripts/prompt_inventory.py"], args.timeout),

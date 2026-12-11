@@ -1,0 +1,12 @@
+gitignore: true
+ignores:
+  - "harness2/**"
+  - "node_modules/**"
+  - "reports/**"
+
+config:
+  MD013: false
+  MD024:
+    siblings_only: true
+  MD041: false
+  MD060: false

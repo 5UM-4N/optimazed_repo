@@ -5,8 +5,10 @@
 ## Что автоматизировано
 
 - проверка Markdown, ссылок, якорей и структуры;
+- lint Markdown по правилам `.markdownlint-cli2.yaml`;
 - проверка SDLC-артефактов и gates;
 - сравнение fingerprints с review baseline;
+- поиск закоммиченных секретов по шаблонам токенов и ключей;
 - unit tests;
 - локальная repo map;
 - inventory prompt/config-файлов;
@@ -41,6 +43,12 @@ Workflow `Project automation` запускается еженедельно и �
 - публикует отчёт в job summary;
 - загружает `reports/status.md` как artifact;
 - завершает job с ошибкой, если автоматическая проверка не прошла.
+
+Workflow `Quality` на push и pull request дополнительно запускает unit tests, проверку документации, `markdownlint-cli2` и `scripts/secret_scan.py`. `CodeQL` выполняет статический анализ Python, если в репозитории включён code scanning; `Dependabot` обновляет actions и Python-зависимости.
+
+Проверка ссылок работает по политике репозитория: внутренние ссылки и якоря валидируются, внешние адреса запрещены и считаются ошибкой. Сетевой обход внешних ссылок не выполняется, потому что таких ссылок в Markdown быть не должно.
+
+Все перечисленные проверки, кроме синхронизации источников, работают офлайн: `check_docs.py`, `secret_scan.py`, `sdlc.py`, `reference_review.py` и unit tests читают только файлы репозитория.
 
 Человек смотрит summary/artifact, разбирает `Human review queue` и принимает решение. Отдельный issue не создаётся, чтобы не засорять трекер при повторяющихся сбоях.
 

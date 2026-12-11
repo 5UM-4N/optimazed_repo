@@ -42,7 +42,7 @@
       },
       "browsermcp": {
         "type": "local",
-        "command": ["npx", "-y", "@browsermcp/mcp@latest"],
+        "command": ["npx", "-y", "@browsermcp/mcp@2.5.0"],
         "disabled": true
       }
     }

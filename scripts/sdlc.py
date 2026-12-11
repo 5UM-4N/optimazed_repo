@@ -13,6 +13,8 @@ from datetime import date
 from pathlib import Path
 
 
+__version__ = "0.1.0"
+
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_DIR = ROOT / "docs" / "sdlc" / "templates"
 DEFAULT_WORK_DIR = ROOT / "work"
@@ -771,6 +773,7 @@ def cmd_migrate(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     new_parser = subparsers.add_parser("new", help="create a task workspace from templates")
