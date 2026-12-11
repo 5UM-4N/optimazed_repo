@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import shutil
 import subprocess
@@ -146,9 +145,7 @@ def repo_scan_metrics() -> dict[str, object]:
     return {"files": len(files), "findings": len(findings), "duration_ms": elapsed}
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-
+def main() -> int:
     directory = Path(tempfile.mkdtemp(prefix=".case-study-", dir=ROOT))
     secret_dir = Path(tempfile.mkdtemp(prefix="sdlc-secret-probe-"))
     try:
