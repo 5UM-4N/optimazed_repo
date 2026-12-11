@@ -14,6 +14,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ARTIFACT = ROOT / "docs" / "case-studies" / "quality-gates.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_docs  # noqa: E402
@@ -147,8 +148,6 @@ def repo_scan_metrics() -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--json", action="store_true", help="print JSON instead of a short summary")
-    args = parser.parse_args(argv)
 
     directory = Path(tempfile.mkdtemp(prefix=".case-study-", dir=ROOT))
     secret_dir = Path(tempfile.mkdtemp(prefix="sdlc-secret-probe-"))
@@ -173,9 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         "repository": repo,
     }
 
-    if args.json:
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-        return 0
+    ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
+    ARTIFACT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     caught = sum(1 for case in markdown_results if case["caught"])
     print(f"check_docs: {caught}/{len(markdown_results)} probe(s) as expected in {markdown_ms} ms")
@@ -184,12 +182,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"markdownlint: {status} (exit {lint_result['exit_code']})")
     else:
         print(f"markdownlint: unavailable ({lint_result.get('reason')})")
-    print(
-        "secret_scan: "
-        f"TP={secret_results['true_positives']} FN={secret_results['false_negatives']} "
-        f"FP={secret_results['false_positives']}"
-    )
-    print(f"repository scan: {repo['files']} files, {repo['findings']} finding(s), {repo['duration_ms']} ms")
+    print(f"Metrics: {ARTIFACT.relative_to(ROOT)}")
     return 0
 
 

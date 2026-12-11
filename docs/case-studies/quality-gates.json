@@ -5,7 +5,7 @@
     "platform": "darwin"
   },
   "check_docs": {
-    "duration_ms": 1.4,
+    "duration_ms": 1.2,
     "cases": [
       {
         "case": "clean",
@@ -45,7 +45,7 @@
     "md032_reported": true
   },
   "secret_scan": {
-    "duration_ms": 1.7,
+    "duration_ms": 1.8,
     "synthetic_secrets": 8,
     "benign_samples": 3,
     "true_positives": 8,
@@ -65,6 +65,6 @@
   "repository": {
     "files": 210,
     "findings": 0,
-    "duration_ms": 77.3
+    "duration_ms": 75.3
   }
 }

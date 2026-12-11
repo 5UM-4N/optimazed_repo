@@ -18,11 +18,7 @@
 - Секреты: восемь токенов разных форматов (private key, AWS, GitHub token, GitHub PAT, OpenAI, Anthropic, Google API key, Slack) и три benign-образца (placeholder, короткое значение, обычный текст).
 - Сканирование репозитория: tracked и untracked-unignored файлы, без сетевых вызовов.
 
-Один запуск собирает метрики:
-
-```bash
-python3 scripts/case_study_quality.py --json > docs/case-studies/quality-gates.json
-```
+Один запуск собирает метрики и сам перезаписывает артефакт `docs/case-studies/quality-gates.json`; в stdout печатается только краткий статус без метрик сканера. Такое разделение снимает CodeQL-предупреждение о логировании данных, производных от сканирования файлов с синтетическими ключами.
 
 ## Результаты
 
