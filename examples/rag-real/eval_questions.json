@@ -1,0 +1,72 @@
+[
+  {
+    "id": "rag-ingestion",
+    "question": "Что проверять при ingestion и обновлении retrieval-корпуса?",
+    "expected_sources": ["rag-systems.md"]
+  },
+  {
+    "id": "rag-baseline",
+    "question": "Как сравнить lexical, vector и hybrid retrieval?",
+    "expected_sources": ["rag-systems.md"]
+  },
+  {
+    "id": "rag-injection",
+    "question": "Как защититься от prompt injection в найденных документах?",
+    "expected_sources": ["rag-systems.md", "guardrails-and-red-team.md"]
+  },
+  {
+    "id": "rag-readiness",
+    "question": "Когда RAG-система готова к ограниченному запуску?",
+    "expected_sources": ["rag-systems.md"]
+  },
+  {
+    "id": "observability-signals",
+    "question": "Какие сигналы наблюдаемости используют для AI-систем?",
+    "expected_sources": ["observability.md"]
+  },
+  {
+    "id": "observability-spans",
+    "question": "Как устроена иерархия span-ов для запроса к модели?",
+    "expected_sources": ["observability.md"]
+  },
+  {
+    "id": "observability-cost",
+    "question": "Как контролировать стоимость и кардинальность телеметрии?",
+    "expected_sources": ["observability.md"]
+  },
+  {
+    "id": "eval-dataset",
+    "question": "Как построить набор eval и отделить holdout?",
+    "expected_sources": ["evaluation.md"]
+  },
+  {
+    "id": "eval-metrics",
+    "question": "Какие метрики выбрать для классификации и извлечения информации?",
+    "expected_sources": ["evaluation.md"]
+  },
+  {
+    "id": "red-team-process",
+    "question": "Как проводить red team и фиксировать найденные обходы?",
+    "expected_sources": ["guardrails-and-red-team.md"]
+  },
+  {
+    "id": "guardrail-tools",
+    "question": "Что тестировать у агента с инструментами и allowlist?",
+    "expected_sources": ["guardrails-and-red-team.md"]
+  },
+  {
+    "id": "data-leakage",
+    "question": "Как разделять данные и не допускать утечек между train и test?",
+    "expected_sources": ["data-governance.md"]
+  },
+  {
+    "id": "data-reproducibility",
+    "question": "Какие метаданные хранить для воспроизводимости данных?",
+    "expected_sources": ["data-governance.md"]
+  },
+  {
+    "id": "data-minimization",
+    "question": "Как минимизировать персональные данные при подготовке набора?",
+    "expected_sources": ["data-governance.md"]
+  }
+]

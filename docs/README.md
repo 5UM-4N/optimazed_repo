@@ -8,6 +8,7 @@
 | [Автоматизация проекта](automation.md) | Weekly checks, сводный отчёт и human review queue | Автоматизировано; человек принимает решения |
 | [Case study: quality gates](case-studies/quality-gates.md) | Покрытие локальных проверок на синтетических пробах: метрики и ограничения | Измерено 10.12.2026; числа перепроверять при изменении проверок |
 | [Офлайн RAG-пример](../examples/rag-offline/README.md) | Hybrid retrieval, rerank, access filtering, graph expansion и eval на синтетическом корпусе | Пример; не production-система |
+| [RAG на реальном корпусе](../examples/rag-real/README.md) | On-device embeddings, SQLite-векторы, BM25, entity graph и eval на документации репозитория | Пример; macOS 14+ для локального провайдера |
 | [Офлайн agent/eval-пример](../examples/agent-eval/README.md) | Fake tools, allowlist, трассировка шагов и eval harness | Пример; метрики синтетические |
 | [Cost harness](../examples/cost-harness/README.md) | Токены, время и retries по JSONL-трассам без цен | Пример; вход — записанные прогоны |
 | [Основы LLM](fundamentals/llm-core.md) | Токены, контекст, инференс, сжатие и локальный запуск | Базовое руководство без текущих модельных рейтингов |

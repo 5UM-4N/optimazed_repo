@@ -76,7 +76,7 @@
 | T28 | P2 | Product decision | T05 | todo | agent-assisted | — | positioning doc: methodology vs CLI vs SaaS; if SaaS, new backlog | Владелец | — |
 | T29 | P0 | Release v0.1.0-preview | T01–T06 | todo | agent-assisted | — | full P0 audit, CHANGELOG, release notes, tag; all checks pass | Разрешить tag/push/release | — |
 | T30 | P2 | Release v1.0.0 | все P1/P2 | todo | agent-assisted | — | full audit, all checks, docs site, evidence, tag | Разрешить release | — |
-| T31 | P2 | Real vector DB/GraphRAG | T16 | todo | agent-assisted | — | real embeddings/vector DB, entity graph, eval on a real corpus | — | — |
+| T31 | P2 | Real vector DB/GraphRAG | T16 | done | agent-assisted | 2026-12-11 | real embeddings/vector DB, entity graph, eval on a real corpus | Apple on-device провайдер; remote — по ключу | `examples/rag-real/`, `tests/test_rag_real.py`, eval 14 вопросов |
 
 ## Принятые решения
 
@@ -166,6 +166,7 @@ Rollback:
 
 ## Следующий шаг
 
-- `NEXT` пропустит `T23` (blocked), а также `T24`, `T27`, `T28`, `T29` и `T30`, где нужны решения владельца.
-- Следующая техническая задача без внешних решений — `T31`: реальные embeddings/vector DB и entity GraphRAG.
-- `T10` и `T23` остаются заблокированными; `T31` требует доступного embedding-провайдера или локальной модели.
+- Все технические задачи реестра, кроме `T10` и `T23`, закрыты.
+- `T24`, `T27`, `T28`, `T29` и `T30` требуют решений владельца: scope English, внешний reviewer, позиционирование и разрешение на release.
+- `T10` и `T23` остаются заблокированными: PyPI и dev-зависимости недоступны, deploy требует разрешения.
+- Следующий исполнимый шаг без внешних решений — подготовка release audit для `T29`; tag, push и публикация запрещены без явного разрешения.
